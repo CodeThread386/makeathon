@@ -2577,7 +2577,7 @@ for (let i = 0; i < text.length; i++) { const c = text[i]; o += (" ·'’,.:-—
 return o;
 }
 qFaqs() {
-const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students, research scholars and working professionals."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Problem statements from industry partners will be released before the event."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
+const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Problem statements from industry partners will be released before the event."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
 return FAQ.map((f, i) => ({
 n: String(i + 1).padStart(2, '0'), q: f[0], a: f[1], open: s.open === i, exp: s.open === i ? 'true' : 'false',
 sign: s.open === i ? '−' : '+', on: s.open === i ? 'is-open' : '',
@@ -5363,7 +5363,7 @@ faqs
           <span class="mk-mfaq-q">Who can take part?</span>
           <span class="mk-mfaq-pm"></span>
         </button>
-        <div id="mk-mfaq-a2" class="mk-mfaq-a"><div><p>Teams of 3 to 5 members: undergraduate and postgraduate students, research scholars and working professionals.</p></div></div>
+        <div id="mk-mfaq-a2" class="mk-mfaq-a"><div><p>Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars.</p></div></div>
       </div>
       <div class="mk-mfaq-item">
         <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a3">

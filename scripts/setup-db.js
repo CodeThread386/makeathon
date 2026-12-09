@@ -12,7 +12,7 @@ await sql`
   )`;
 
 // the migrations are idempotent (CREATE ... IF NOT EXISTS), so re-running them is safe
-for (const name of ['001_subscription_rate_limits.sql', '002_registration.sql']) {
+for (const name of ['001_subscription_rate_limits.sql', '002_registration.sql', '003_personal_email.sql']) {
   const file = await readFile(new URL(`../db/migrations/${name}`, import.meta.url), 'utf8');
   const statements = file
     .replace(/--.*$/gm, '')

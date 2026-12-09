@@ -111,11 +111,11 @@ const actions = {
       INSERT INTO participants (
         email, full_name, phone, gender, dob, participant_type, affiliation, org_name, org_address,
         education_level, degree, branch, year_of_study, graduation_year, cgpa,
-        vit_campus, vit_reg_no, vit_email, residence, hostel_block, hostel_room, special_requirements)
+        vit_campus, vit_reg_no, vit_email, personal_email, residence, hostel_block, hostel_room, special_requirements)
       VALUES (
         ${email}, ${r.full_name}, ${r.phone}, ${r.gender}, ${r.dob}, ${r.participant_type}, ${r.affiliation},
         ${r.org_name}, ${r.org_address}, ${r.education_level}, ${r.degree}, ${r.branch}, ${r.year_of_study},
-        ${r.graduation_year}, ${r.cgpa}, ${r.vit_campus}, ${r.vit_reg_no}, ${r.vit_email}, ${r.residence},
+        ${r.graduation_year}, ${r.cgpa}, ${r.vit_campus}, ${r.vit_reg_no}, ${r.vit_email}, ${r.personal_email}, ${r.residence},
         ${r.hostel_block}, ${r.hostel_room}, ${r.special_requirements})
       ON CONFLICT (email) DO UPDATE SET
         full_name = EXCLUDED.full_name, phone = EXCLUDED.phone, gender = EXCLUDED.gender, dob = EXCLUDED.dob,
@@ -124,6 +124,7 @@ const actions = {
         education_level = EXCLUDED.education_level, degree = EXCLUDED.degree, branch = EXCLUDED.branch,
         year_of_study = EXCLUDED.year_of_study, graduation_year = EXCLUDED.graduation_year, cgpa = EXCLUDED.cgpa,
         vit_campus = EXCLUDED.vit_campus, vit_reg_no = EXCLUDED.vit_reg_no, vit_email = EXCLUDED.vit_email,
+        personal_email = EXCLUDED.personal_email,
         residence = EXCLUDED.residence, hostel_block = EXCLUDED.hostel_block, hostel_room = EXCLUDED.hostel_room,
         special_requirements = EXCLUDED.special_requirements, updated_at = now()`;
   },

@@ -26,7 +26,7 @@ function oneOf(src, key, label, options, required = true) {
     if (required) throw bad(key, `Choose ${label}`);
     return null;
   }
-  if (!options.includes(value)) throw bad(key, `Choose a valid ${label}`);
+  if (!options.includes(value)) throw bad(key, `Choose ${label} from the options given`);
   return value;
 }
 
@@ -36,7 +36,9 @@ function num(src, key, label, min, max, { required = true, integer = true } = {}
     if (required) throw bad(key, `${label} is required`);
     return null;
   }
-  const value = Number(raw);
+  const text = String(raw).trim();
+  // plain decimal digits only: Number() would also accept "0x8", "1e1" or "Infinity"
+  const value = /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
   if (!Number.isFinite(value) || (integer && !Number.isInteger(value)) || value < min || value > max) {
     throw bad(key, `${label} must be between ${min} and ${max}`);
   }
@@ -73,10 +75,10 @@ function studentLevel(p) {
 export function cleanProfile(input) {
   if (!input || typeof input !== 'object') throw bad('profile', 'Profile details are missing');
   const p = input;
-  const type = oneOf(p, 'participantType', 'whether you are a student, professional or researcher', ['student', 'professional', 'researcher']);
+  // Working professionals are not eligible; only students and research scholars can register.
+  const type = oneOf(p, 'participantType', 'whether you are a student or researcher', ['student', 'researcher']);
   const affiliation = oneOf(p, 'affiliation', 'internal (VIT) or external', ['internal', 'external']);
   const internal = affiliation === 'internal';
-  const studies = type === 'student' || type === 'researcher';
 
   const phone = str(p, 'phone', 'Phone number', { max: 20 });
   const digits = phone.replace(/\D/g, '');
@@ -102,14 +104,16 @@ export function cleanProfile(input) {
     org_name: null,
     org_address: null,
     education_level: type === 'student' ? studentLevel(p) : oneOf(p, 'educationLevel', 'an education level', EVENT.educationLevels, false),
-    degree: str(p, 'degree', 'Degree', { max: 80, required: studies }),
-    branch: str(p, 'branch', type === 'researcher' ? 'Research area' : 'Branch', { max: 100, required: studies }),
+    degree: str(p, 'degree', 'Degree', { max: 80 }),
+    branch: str(p, 'branch', type === 'researcher' ? 'Research area' : 'Branch', { max: 100 }),
     year_of_study: type === 'student' ? num(p, 'yearOfStudy', 'Year of study', 1, 6) : null,
-    graduation_year: num(p, 'graduationYear', 'Graduation year', 1960, 2035, { required: type === 'student' }),
+    // a student's expected graduation year cannot already be in the past
+    graduation_year: num(p, 'graduationYear', 'Graduation year', type === 'student' ? new Date().getUTCFullYear() : 1960, 2035, { required: type === 'student' }),
     cgpa: num(p, 'cgpa', 'CGPA', 0, 10, { required: type === 'student', integer: false }),
     vit_campus: null,
     vit_reg_no: null,
     vit_email: null,
+    personal_email: null,
     residence: null,
     hostel_block: null,
     hostel_room: null,
@@ -120,21 +124,18 @@ export function cleanProfile(input) {
     record.vit_campus = oneOf(p, 'vitCampus', 'your VIT campus', EVENT.campuses);
     record.vit_email = email(p, 'vitEmail', 'College email');
     record.org_name = `VIT ${record.vit_campus}`;
-    if (studies) {
-      const reg = str(p, 'vitRegNo', 'Registration number', { max: 15 }).replace(/\s/g, '').toUpperCase();
-      if (!/^\d{2}[A-Z]{3}\d{4,5}$/.test(reg)) throw bad('vitRegNo', 'Enter a registration number like 22BEC1234');
-      record.vit_reg_no = reg;
-      record.residence = oneOf(p, 'residence', 'hosteler or day scholar', ['hosteler', 'day_scholar']);
-      if (record.residence === 'hosteler') {
-        record.hostel_block = str(p, 'hostelBlock', 'Hostel block', { max: 20 });
-        record.hostel_room = str(p, 'hostelRoom', 'Room number', { max: 10 });
-      }
+    const reg = str(p, 'vitRegNo', 'Registration number', { max: 15 }).replace(/\s/g, '').toUpperCase();
+    if (!/^\d{2}[A-Z]{3}\d{4,5}$/.test(reg)) throw bad('vitRegNo', 'Enter a registration number like 22BEC1234');
+    record.vit_reg_no = reg;
+    record.residence = oneOf(p, 'residence', 'hosteler or day scholar', ['hosteler', 'day_scholar']);
+    if (record.residence === 'hosteler') {
+      record.hostel_block = str(p, 'hostelBlock', 'Hostel block', { max: 20 });
+      record.hostel_room = str(p, 'hostelRoom', 'Room number', { max: 10 });
     }
   } else {
-    const orgLabel = type === 'professional' ? 'Company name' : 'College / institution name';
-    const addrLabel = type === 'professional' ? 'Company address' : 'College address';
-    record.org_name = str(p, 'orgName', orgLabel, { min: 2, max: 120 });
-    record.org_address = str(p, 'orgAddress', addrLabel, { min: 5, max: 300, multiline: true });
+    record.org_name = str(p, 'orgName', 'College / institution name', { min: 2, max: 120 });
+    record.org_address = str(p, 'orgAddress', 'College address', { min: 5, max: 300, multiline: true });
+    record.personal_email = email(p, 'personalEmail', 'Personal email');
   }
   return record;
 }

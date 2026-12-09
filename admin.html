@@ -318,7 +318,7 @@ function renderStats() {
     ['Participants', P.length, internal + ' VIT · ' + (P.length - internal) + ' external', true],
     ['Teams', T.length, complete + ' ready (' + E.teamMin + '+) · ' + (T.length - complete) + ' need members'],
     ['Not in a team', noTeam, 'Profile saved, no team yet'],
-    ['Students', n('student'), n('professional') + ' professional' + (n('professional') === 1 ? '' : 's') + ' · ' + n('researcher') + ' researcher' + (n('researcher') === 1 ? '' : 's')],
+    ['Students', n('student'), n('researcher') + ' researcher' + (n('researcher') === 1 ? '' : 's') + (n('professional') ? ' · ' + n('professional') + ' professional (legacy)' : '')],
     ['Submissions', subs, 'of ' + T.length + ' teams'],
     ['Notify list', D.subscribers.length, 'Signed up on the site'],
   ];
@@ -357,15 +357,15 @@ const TABS = {
     ],
     filters: [
       { k: 'aff', opts: [['', 'Internal + external'], ['internal', 'VIT only'], ['external', 'External only']], test: (p, v) => p.affiliation === v },
-      { k: 'type', opts: [['', 'All types'], ['student', 'Students'], ['professional', 'Professionals'], ['researcher', 'Researchers']], test: (p, v) => p.participantType === v },
+      { k: 'type', opts: [['', 'All types'], ['student', 'Students'], ['researcher', 'Researchers']], test: (p, v) => p.participantType === v },
       { k: 'team', opts: [['', 'Any team status'], ['in', 'In a team'], ['none', 'No team']], test: (p, v) => (v === 'in' ? !!p.teamId : !p.teamId) },
     ],
-    text: (p) => [p.fullName, p.email, p.phone, p.orgName, p.vitRegNo, p.vitEmail, p.vitCampus, (teamOf(p) || {}).name].join(' '),
+    text: (p) => [p.fullName, p.email, p.phone, p.orgName, p.vitRegNo, p.vitEmail, p.personalEmail, p.vitCampus, (teamOf(p) || {}).name].join(' '),
     open: (p) => openParticipant(p),
     defaultSort: { k: 'created', d: -1 },
     csv: (rows) => [
-      ['ID', 'Name', 'Email', 'Phone', 'Gender', 'Date of birth', 'Type', 'Internal/External', 'College/Company', 'Address', 'VIT campus', 'Registration no', 'College email', 'Residence', 'Hostel block', 'Room', 'Education level', 'Degree', 'Branch/Area', 'Year of study', 'Graduation year', 'CGPA', 'Special requirements', 'Team', 'Team code', 'Team leader', 'Registered', 'Updated'],
-      ...rows.map((p) => { const t = teamOf(p); return [p.id, p.fullName, p.email, p.phone, p.gender, p.dob, TYPE[p.participantType], p.affiliation, p.orgName, p.orgAddress, p.vitCampus, p.vitRegNo, p.vitEmail, RES[p.residence] || '', p.hostelBlock, p.hostelRoom, p.educationLevel, p.degree, p.branch, p.yearOfStudy, p.graduationYear, p.cgpa, p.specialRequirements, t ? t.name : '', t ? t.inviteCode : '', t ? (t.leaderId === p.id ? 'yes' : 'no') : '', p.createdAt, p.updatedAt]; }),
+      ['ID', 'Name', 'Email', 'Phone', 'Gender', 'Date of birth', 'Type', 'Internal/External', 'College/Company', 'Address', 'VIT campus', 'Registration no', 'College email', 'Personal email', 'Residence', 'Hostel block', 'Room', 'Education level', 'Degree', 'Branch/Area', 'Year of study', 'Graduation year', 'CGPA', 'Special requirements', 'Team', 'Team code', 'Team leader', 'Registered', 'Updated'],
+      ...rows.map((p) => { const t = teamOf(p); return [p.id, p.fullName, p.email, p.phone, p.gender, p.dob, TYPE[p.participantType], p.affiliation, p.orgName, p.orgAddress, p.vitCampus, p.vitRegNo, p.vitEmail, p.personalEmail, RES[p.residence] || '', p.hostelBlock, p.hostelRoom, p.educationLevel, p.degree, p.branch, p.yearOfStudy, p.graduationYear, p.cgpa, p.specialRequirements, t ? t.name : '', t ? t.inviteCode : '', t ? (t.leaderId === p.id ? 'yes' : 'no') : '', p.createdAt, p.updatedAt]; }),
     ],
   },
   teams: {
@@ -557,7 +557,7 @@ function openParticipant(p) {
     sec('Personal', kv([['Gender', p.gender], ['Date of birth', fmtDay(p.dob) + ' · ' + age(p.dob) + ' years']])) +
     sec(internal ? 'VIT' : (p.participantType === 'professional' ? 'Company' : 'College'), kv(internal
       ? [['Campus', p.vitCampus], ['College email', p.vitEmail, true], ['Reg no', p.vitRegNo, true], ['Residence', RES[p.residence]], ['Hostel', p.residence === 'hosteler' ? 'Block ' + p.hostelBlock + ' · Room ' + p.hostelRoom : '']]
-      : [['Name', p.orgName], ['Address', p.orgAddress]])) +
+      : [['Name', p.orgName], ['Address', p.orgAddress], ['Personal email', p.personalEmail, true]])) +
     sec('Education', kv([['Level', p.educationLevel], ['Degree', p.degree], [p.participantType === 'researcher' ? 'Research area' : 'Branch', p.branch], ['Year of study', p.yearOfStudy], ['Graduation', p.graduationYear], ['CGPA', p.cgpa == null ? '' : Number(p.cgpa).toFixed(2), true]])) +
     sec('Special requirements', p.specialRequirements ? '<p class="prose">' + esc(p.specialRequirements) + '</p>' : '') +
     sec('Team', t ? '<button type="button" class="mrow" data-open="t:' + t.id + '"><span><b>' + esc(t.name) + '</b><small>' + esc(t.inviteCode) + ' · ' + t.memberCount + ' members' + (t.track ? ' · ' + esc(trackName.get(t.track)) : '') + '</small></span><span class="arr" aria-hidden="true">→</span></button>' : '<p class="dim">Not in a team yet.</p>') +
