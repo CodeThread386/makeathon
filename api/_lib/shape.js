@@ -21,6 +21,7 @@ export function profileOut(p) {
     vitCampus: p.vit_campus,
     vitRegNo: p.vit_reg_no,
     vitEmail: p.vit_email,
+    personalEmail: p.personal_email,
     residence: p.residence,
     hostelBlock: p.hostel_block,
     hostelRoom: p.hostel_room,

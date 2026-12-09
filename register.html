@@ -212,7 +212,7 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
         <div class="eyebrow">01 / Sign in</div>
         <h2 id="h-verify" tabindex="-1">Register for<br>Makeathon 2027.</h2>
         <p class="lede" id="verify-lede">Sign in with a Google account: personal Gmail, college or work. Registered already? Use the same account to continue.</p>
-        <p class="lede">Open to undergraduate and postgraduate students from any college, VIT included, plus research scholars and working professionals.</p>
+        <p class="lede">Open to undergraduate and postgraduate students from any college, VIT included, plus research scholars.</p>
         <div class="note bad auth-note" id="auth-note" role="alert" hidden></div>
         <div class="note auth-note" id="no-signin" hidden><span>Sign-in is not available right now. Please try again later, or write to <a class="ul" href="mailto:enquiry@makeathon.in" style="text-transform:none;letter-spacing:.02em">enquiry@makeathon.in</a>.</span></div>
         <div class="g-wrap" id="g-wrap" hidden>
@@ -274,7 +274,7 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
             <div class="lbl" id="lb-aff">Are you from VIT?</div>
             <div class="choices" role="radiogroup" aria-labelledby="lb-aff">
               <label class="choice"><input type="radio" name="affiliation" value="internal"><span><b>VIT · Internal</b><small>Students, scholars and staff of any VIT campus</small></span></label>
-              <label class="choice"><input type="radio" name="affiliation" value="external"><span><b>External</b><small>Students of other colleges, and professionals or researchers anywhere</small></span></label>
+              <label class="choice"><input type="radio" name="affiliation" value="external"><span><b>External</b><small>Students and research scholars of other colleges and institutions</small></span></label>
             </div>
             <div class="ferr"></div>
           </div>
@@ -282,7 +282,6 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
             <div class="lbl" id="lb-type">You are a</div>
             <div class="choices" role="radiogroup" aria-labelledby="lb-type">
               <label class="choice"><input type="radio" name="participantType" value="student"><span><b>Student</b><small>Undergraduate or postgraduate</small></span></label>
-              <label class="choice"><input type="radio" name="participantType" value="professional"><span><b>Professional</b><small>Working in industry</small></span></label>
               <label class="choice"><input type="radio" name="participantType" value="researcher"><span><b>Researcher</b><small>Research scholar or PhD</small></span></label>
             </div>
             <div class="ferr"></div>
@@ -290,9 +289,10 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
         </fieldset>
 
         <fieldset class="group" data-when="external">
-          <legend class="legend"><i>C</i><span data-text="orgGroup">College / company</span></legend>
+          <legend class="legend"><i>C</i><span data-text="orgGroup">College / institution</span></legend>
           <div class="grid">
             <div class="field wide" data-f="orgName"><label class="lbl" for="pf-orgName"><span data-text="orgName">College / institution name</span></label><input class="in" id="pf-orgName" name="orgName" autocomplete="organization" maxlength="120"><div class="ferr"></div></div>
+            <div class="field wide" data-f="personalEmail"><label class="lbl" for="pf-personalEmail">Personal email</label><input class="in" id="pf-personalEmail" name="personalEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" maxlength="254" placeholder="you@gmail.com"><div class="ferr"></div></div>
             <div class="field wide" data-f="orgAddress"><label class="lbl" for="pf-orgAddress"><span data-text="orgAddress">College address</span></label><textarea class="in" id="pf-orgAddress" name="orgAddress" rows="3" maxlength="300" placeholder="Street, city, state, PIN code"></textarea><div class="ferr"></div></div>
           </div>
         </fieldset>
@@ -621,7 +621,7 @@ let profileFilled = false;
 const REQ = {
   fullName: () => true, phone: () => true, gender: () => true, dob: () => true,
   affiliation: () => true, participantType: () => true,
-  orgName: (c) => c.external, orgAddress: (c) => c.external,
+  orgName: (c) => c.external, orgAddress: (c) => c.external, personalEmail: (c) => c.external,
   vitCampus: (c) => c.internal, vitEmail: (c) => c.internal,
   vitRegNo: (c) => c.internal && c.study, residence: (c) => c.internal && c.study,
   hostelBlock: (c) => c.hosteler, hostelRoom: (c) => c.hosteler,
@@ -641,7 +641,7 @@ function conds() {
   const aff = val('affiliation'), type = val('participantType');
   return {
     internal: aff === 'internal', external: aff === 'external', typed: !!type,
-    student: type === 'student', professional: type === 'professional', researcher: type === 'researcher',
+    student: type === 'student', researcher: type === 'researcher',
     study: type === 'student' || type === 'researcher', hosteler: val('residence') === 'hosteler',
   };
 }
@@ -657,12 +657,11 @@ function syncProfile() {
     lv.value = levels.includes(keep) ? keep : '';
   }
   $$('[data-when]', PF).forEach((el) => { el.hidden = !el.dataset.when.split(' ').every((k) => c[k]); });
-  const pro = c.professional;
   const text = {
-    orgGroup: pro ? 'Company' : 'College / institution',
-    orgName: pro ? 'Company name' : 'College / institution name',
-    orgAddress: pro ? 'Company address' : 'College address',
-    eduGroup: pro ? 'Highest qualification' : 'Education',
+    orgGroup: 'College / institution',
+    orgName: 'College / institution name',
+    orgAddress: 'College address',
+    eduGroup: 'Education',
     branch: c.researcher ? 'Research area' : 'Branch / specialisation',
     gradYear: c.student ? 'Expected graduation year' : 'Graduation year',
   };
