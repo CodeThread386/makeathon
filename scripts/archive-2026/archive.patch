@@ -39,18 +39,34 @@ index 55daa9a..6674fda 100644
                              </div>
                          </div>
                      </div>
+diff --git a/src/app/component/landingContent.tsx b/src/app/component/landingContent.tsx
+index ab857b5..0d0cd08 100644
+--- a/src/app/component/landingContent.tsx
++++ b/src/app/component/landingContent.tsx
+@@ -106,7 +106,8 @@ export default function LandingContent() {
+           {/* Brochure Button */}
+           <a
+             href="/assets/Makeathon'26 Brochure (Outreach).pdf"
+-            download="SELECT Makeathon 2026.pdf"
++            target="_blank"
++            rel="noopener"
+             className="cursor-target inline-flex items-center justify-center border border-white/15 bg-white/5 px-8 py-4 text-xs font-black uppercase tracking-[0.3em] text-white/85 backdrop-blur-md transition hover:bg-white/10"
+           >
+             Brochure
 diff --git a/src/app/component/navbar.tsx b/src/app/component/navbar.tsx
-index 8686562..09fd5f3 100644
+index 8686562..c7fe1dc 100644
 --- a/src/app/component/navbar.tsx
 +++ b/src/app/component/navbar.tsx
-@@ -25,7 +25,6 @@ export default function Navbar() {
+@@ -25,8 +25,8 @@ export default function Navbar() {
  
    const items = useMemo<NavItem[]>(
      () => [
 -      { label: "Status", href: "#live-dashboard" },
        { label: "Home", href: "#hero-pin" },
++      { label: "Winners", href: "#winners" },
        { label: "About US", href: "#about" },
        { label: "Guests", href: "#guests" },
+       { label: "Tracks", href: "#tracks" },
 diff --git a/src/app/component/timeline.tsx b/src/app/component/timeline.tsx
 index 2da8ff5..2c8fe4b 100644
 --- a/src/app/component/timeline.tsx
@@ -219,10 +235,167 @@ index caa8837..2eb06d2 100644
              </div>
            </div>
          </div>
+diff --git a/src/app/component/winners.tsx b/src/app/component/winners.tsx
+new file mode 100644
+index 0000000..38f7f39
+--- /dev/null
++++ b/src/app/component/winners.tsx
+@@ -0,0 +1,138 @@
++// Results of Makeathon '26 (26-27 March 2026), from the SELECT event report.
++// Added for the archive at /archive/2026. Photos live in scripts/archive-2026/winners/;
++// a team without `photo` shows a plain card.
++
++type Podium = {
++  place: string;
++  team: string;
++  project: string;
++  summary: string;
++  photo?: string;
++  alt?: string;
++};
++
++const PODIUM: Podium[] = [
++  {
++    place: "Winner",
++    team: "HackyChan",
++    project: "GPS-Denied Navigation for Soldiers",
++    summary:
++      "A navigation and coordination system that keeps soldiers located and in contact where GPS and conventional networks are unavailable or jammed.",
++    photo: "/assets/winners/hackychan.jpg",
++    alt: "Team HackyChan receiving the first-prize cheque on stage at Makeathon '26",
++  },
++  {
++    place: "Runner Up",
++    team: "Galgotia's",
++    project: "Quad MK-1",
++    summary:
++      "A search-and-rescue quadruped robot with a custom-built body, encoder-driven servos and a depth camera for mapping and avoiding obstacles in collapsed terrain.",
++    photo: "/assets/winners/galgotias.jpg",
++    alt: "Team Galgotia's receiving the runner-up cheque on stage at Makeathon '26",
++  },
++  {
++    place: "Second Runner Up",
++    team: "We Build this C",
++    project: "LITMUS",
++    summary:
++      "A portable ESP32 device that checks milk, water and fruit for adulteration with pH, turbidity and gas sensors, and sends the result to a phone app in under five minutes.",
++    photo: "/assets/winners/webuildthisc.jpg",
++    alt: "Team We Build this C receiving the third-prize cheque on stage at Makeathon '26",
++  },
++];
++
++const TOP_TEN: [number, string, string][] = [
++  [4, "Kivenetics", "Contactless monitoring of heartbeat and breathing from minute body movements."],
++  [5, "Circuit Sapiens", "An ESP32 vehicle-to-vehicle link that shares distance, speed and braking to prevent collisions."],
++  [6, "MooLogic", "A non-invasive clamp that spots livestock illness early from breath gases, saliva and temperature."],
++  [7, "Team Meow", "AIPAPS, an extra safety layer against runway incursions for pilots and air traffic control."],
++  [8, "Foresight", "RescueMesh, a live map-based SOS app that gives responders context, not just a location."],
++  [9, "No_cap", "MeshAlert, an offline Android mesh network for disaster communication without towers or GPS."],
++  [10, "Electronova", "An AI-supervised, rare-earth-free synchronous reluctance motor for electric vehicles."],
++];
++
++function Heading() {
++  return (
++    <div className="flex flex-col sm:flex-row items-center mb-10 sm:mb-14 gap-4 sm:gap-0">
++      <div className="hidden sm:block flex-1 h-0.75 bg-linear-to-r from-transparent via-[#18B8DA]/30 to-transparent" />
++      <div className="px-4 sm:px-8">
++        <div className="flex items-center justify-center gap-2 sm:gap-4">
++          <div className="hidden sm:flex gap-1">
++            <div className="w-1 h-1 bg-[#18B8DA]" />
++            <div className="w-1 h-1 bg-[#18B8DA]/60" />
++            <div className="w-1 h-1 bg-[#18B8DA]/30" />
++          </div>
++          <h2 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-ethnocentric text-white text-center">
++            The <span className="text-[#18B8DA]">Winners</span>
++          </h2>
++          <div className="hidden sm:flex gap-1">
++            <div className="w-1 h-1 bg-[#18B8DA]/30" />
++            <div className="w-1 h-1 bg-[#18B8DA]/60" />
++            <div className="w-1 h-1 bg-[#18B8DA]" />
++          </div>
++        </div>
++        <p className="text-center text-[#18B8DA]/60 text-sm sm:text-base md:text-xl font-mono mt-2 tracking-wider uppercase">
++          Results · 27 March 2026
++        </p>
++      </div>
++      <div className="hidden sm:block flex-1 h-0.75 bg-linear-to-r from-transparent via-[#18B8DA]/30 to-transparent" />
++    </div>
++  );
++}
++
++function PodiumCard({ p, first }: { p: Podium; first: boolean }) {
++  return (
++    <article
++      className={`flex flex-col border bg-[#00121F]/80 backdrop-blur-sm ${
++        first ? "border-[#18B8DA]" : "border-white/15"
++      }`}
++    >
++      {p.photo ? (
++        <div className="relative aspect-3/2 overflow-hidden border-b border-white/10">
++          {/* eslint-disable-next-line @next/next/no-img-element */}
++          <img src={p.photo} alt={p.alt ?? ""} loading="lazy" decoding="async" className="h-full w-full object-cover" />
++        </div>
++      ) : null}
++      <div className="flex flex-1 flex-col p-5 sm:p-6">
++        <div className={`font-mono text-xs uppercase tracking-[0.3em] ${first ? "text-[#18B8DA]" : "text-white/60"}`}>
++          {p.place}
++        </div>
++        <h3 className="mt-3 font-ethnocentric text-xl sm:text-2xl leading-tight text-white">{p.team}</h3>
++        <div className="mt-1 font-mono text-sm text-[#18B8DA]">{p.project}</div>
++        <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-white/80">{p.summary}</p>
++      </div>
++    </article>
++  );
++}
++
++export default function Winners() {
++  return (
++    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
++      <Heading />
++
++      <div className="grid gap-6 md:grid-cols-3">
++        {PODIUM.map((p, i) => (
++          <PodiumCard key={p.team} p={p} first={i === 0} />
++        ))}
++      </div>
++
++      <div className="mt-12 border border-white/10 bg-[#00121F]/80 backdrop-blur-sm">
++        <div className="border-b border-white/10 px-5 py-3 font-mono text-xs uppercase tracking-[0.3em] text-white/60">
++          Top 10 · places 4 to 10
++        </div>
++        <ol>
++          {TOP_TEN.map(([place, team, line]) => (
++            <li
++              key={team}
++              className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-white/5 px-5 py-3 last:border-b-0 sm:grid-cols-[3rem_12rem_1fr]"
++            >
++              <span className="font-mono text-[#18B8DA]">{String(place).padStart(2, "0")}</span>
++              <span className="font-semibold text-white">{team}</span>
++              <span className="col-start-2 text-sm text-white/70 sm:col-start-3">{line}</span>
++            </li>
++          ))}
++        </ol>
++      </div>
++    </div>
++  );
++}
 diff --git a/src/app/page.tsx b/src/app/page.tsx
-index fb83372..e0dcffd 100644
+index fb83372..ce03d55 100644
 --- a/src/app/page.tsx
 +++ b/src/app/page.tsx
+@@ -5,11 +5,11 @@ import { useEffect } from "react";
+ 
+ // Lazy-load heavy below-fold components to reduce initial JS bundle
+ const Tracks = dynamic(() => import("./component/tracks"));
++const Winners = dynamic(() => import("./component/winners"));
+ const TimelinePage = dynamic(() => import("./component/timeline"));
+ const FAQSection = dynamic(() => import("./component/faq"));
+ const Footer = dynamic(() => import("./component/footer"));
+ const OrganisingTeam = dynamic(() => import("./component/organisingTeam"));
+-const AnnouncementPopup = dynamic(() => import("./component/announcementPopup"), { ssr: false });
+ 
+ // SSR: false for WebGL/canvas components that cannot render on the server
+ const FloatingLines = dynamic(() => import("@/components/FloatingLines"), { ssr: false });
 @@ -17,7 +17,6 @@ const FloatingLines = dynamic(() => import("@/components/FloatingLines"), { ssr:
  import Navbar from "./component/navbar";
  import LandingContent from "./component/landingContent";
@@ -231,7 +404,7 @@ index fb83372..e0dcffd 100644
  
  export default function Page() {
    useEffect(() => {
-@@ -58,8 +57,6 @@ export default function Page() {
+@@ -58,10 +57,12 @@ export default function Page() {
        <div className="relative z-10">
          <Navbar />
  
@@ -239,4 +412,21 @@ index fb83372..e0dcffd 100644
 -
          <LandingContent />
  
++        <section id="winners" className="scroll-mt-20 py-20 sm:py-24">
++          <Winners />
++        </section>
++
          <section id="about" className="scroll-mt-20">
+           <AboutUs />
+         </section>
+@@ -85,9 +86,6 @@ export default function Page() {
+ 
+         <Footer />
+       </div>
+-
+-      {/* Announcement Popup */}
+-      <AnnouncementPopup />
+     </main>
+   );
+ }
+\ No newline at end of file

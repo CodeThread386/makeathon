@@ -2155,12 +2155,13 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <span aria-hidden="true" style="position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; border-left: 2px solid #EDF1EF; border-top: 2px solid #EDF1EF"></span>
 <span aria-hidden="true" style="position: absolute; right: 10px; bottom: 10px; width: 16px; height: 16px; border-right: 2px solid #EDF1EF; border-bottom: 2px solid #EDF1EF"></span>
 </div>
-<div style="position: absolute; left: calc(916px + {{xw2}}); top: 304px; width: 464px; opacity: {{rlOp}}; transform: translateY({{rlY}}); pointer-events: none">
+<div style="position: absolute; left: calc(916px + {{xw2}}); top: 304px; width: 464px; opacity: {{rlOp}}; transform: translateY({{rlY}}); pointer-events: {{rlPe}}">
 <div class="k-num" style="font-weight: 600; font-size: 168px; line-height: 0.82; letter-spacing: 0.02em">{{capNum}}</div>
 <div style="font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: 0.04em; margin-top: 26px">{{capTitle}}</div>
 <div class="k-mono" style="font-size: 13px; letter-spacing: 0.16em; color: #C1CBC6; margin-top: 12px">{{capSub}}</div>
 <div style="display: flex; gap: 8px; margin-top: 34px"><sc-for list="{{ticks}}" as="tk" hint-placeholder-count="6"><span style="width: 44px; height: 3px; background-color: {{tk.c}}"></span></sc-for></div>
 <div class="k-mono" style="font-size: 13px; letter-spacing: 0.16em; color: #9BACA4; margin-top: 18px">MAKEATHON '26 · VIT VELLORE</div>
+<a href="./archive/2026/" class="k-mono k-ul" style="display: inline-block; margin-top: 26px; font-size: 13px; letter-spacing: 0.16em; color: #F2B84B">VISIT MAKEATHON 2026 <span class="k-arr" aria-hidden="true">→</span></a>
 </div>
 
 <div class="{{nxCls}}" style="position: absolute; left: 60px; top: 200px; width: 540px; opacity: {{nxOp}}; transform: translateY({{nxY}}); pointer-events: none">
@@ -2181,7 +2182,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <div style="display: flex; align-items: center; gap: 14px; margin-top: 28px; width: 584px; box-sizing: border-box; border: 1px solid #F2B84B; padding: 18px 20px"><span aria-hidden="true" style="flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background-color: #F2B84B; box-shadow: 0px 0px 10px rgba(242,184,75,0.9); animation: k-pulse 2s ease-in-out infinite"></span><span class="k-mono" style="font-size: 15px; letter-spacing: 0.16em; color: #F2B84B">REGISTRATIONS · STARTING SOON</span></div>
 <div class="k-mono" style="display: flex; gap: 30px; margin-top: 26px; font-size: 13px; letter-spacing: 0.16em">
 <a href="#contact" class="k-ul" onClick="{{goFaq}}" style="color: #F2B84B">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
-<a href="./makeathon-2027-brochure.pdf" download class="k-ul">DOWNLOAD BROCHURE</a>
+<a href="./makeathon-2027-brochure.pdf" target="_blank" rel="noopener" class="k-ul">VIEW BROCHURE</a>
 </div>
 </div>
 
@@ -2215,7 +2216,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <h2 id="contact" style="margin: 12px 0px 0px; font-weight: 600; font-size: 76px; line-height: 1; letter-spacing: 0.02em"><span class="k-ln"><span style="transition-delay: 0.06s">GET IN TOUCH.</span></span></h2>
 <div style="margin-top: 20px"><div style="padding: 10px 0px; border-top: 1px solid rgba(237,241,239,0.2)"><div class="k-mono" style="font-size: 13px; letter-spacing: 0.14em; color: #9BACA4">STUDENT CONVENER</div><div style="font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.3">Prakul K Hebbur · 9844120276</div></div><div style="padding: 10px 0px; border-top: 1px solid rgba(237,241,239,0.2)"><div class="k-mono" style="font-size: 13px; letter-spacing: 0.14em; color: #9BACA4">STUDENT CONVENER</div><div style="font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.3">Riddhi Tambi</div></div><div style="padding: 10px 0px; border-top: 1px solid rgba(237,241,239,0.2)"><div class="k-mono" style="font-size: 13px; letter-spacing: 0.14em; color: #9BACA4">FACULTY CONVENER</div><div style="font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.3">Dr. K Satish Kumar · Dr. Marimuthu R</div></div><div style="padding: 10px 0px; border-top: 1px solid rgba(237,241,239,0.2)"><div class="k-mono" style="font-size: 13px; letter-spacing: 0.14em; color: #9BACA4">EMAIL</div><div style="font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.3"><a href="mailto:enquiry@makeathon.in">enquiry@makeathon.in</a></div></div><div style="padding: 10px 0px; border-top: 1px solid rgba(237,241,239,0.2)"><div class="k-mono" style="font-size: 13px; letter-spacing: 0.14em; color: #9BACA4">ADDRESS</div><div style="font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.3">School of Electrical Engineering, VIT Vellore, Tamil Nadu 632014</div></div></div>
 <a href="mailto:enquiry@makeathon.in?subject=Makeathon%202027%20partnership" ref="{{qMagC}}" class="k-btn" style="display: flex; justify-content: space-between; margin-top: 18px; background-color: #F2B84B; color: #17261F; padding: 14px 22px; font-weight: 600; font-size: 20px; letter-spacing: 0.12em">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
-<div class="k-mono" style="display: flex; gap: 28px; margin-top: 18px; font-size: 13px; letter-spacing: 0.16em"><a href="https://makeathon.in" target="_blank" rel="noopener" class="k-ul">MAKEATHON.IN</a><a href="./makeathon-2027-brochure.pdf" download class="k-ul">BROCHURE</a></div>
+<div class="k-mono" style="display: flex; gap: 28px; margin-top: 18px; font-size: 13px; letter-spacing: 0.16em"><a href="https://makeathon.in" target="_blank" rel="noopener" class="k-ul">MAKEATHON.IN</a><a href="./makeathon-2027-brochure.pdf" target="_blank" rel="noopener" class="k-ul">BROCHURE</a></div>
 </div>
 </div>
 <div class="{{d3Cls}}" id="hosts" style="position: absolute; left: 0px; top: 0px; right: 0px; height: 900px; opacity: {{hsOp}}; transform: translateY({{hsY}}); visibility: {{hsV}}">
@@ -5008,7 +5009,7 @@ upTxt, upC: done ? '#F2B84B' : '#C1CBC6', upD: done || upl > 0 ? '#F2B84B' : (ty
 okCls: rv(O.okOp, sp > 13.8), okOp: O.okOp.toFixed(3), okY: (-30 * ss(13.95, 14.25, sp)).toFixed(1) + 'px', ebOk: T('ok', 'THE RUN'),
 arCls: rv(O.arOp, sp > 17), ebAr: T('ar', "ARCHIVE · MAKEATHON '26"), arOp: O.arOp.toFixed(3), arY: (-30 * ss(18.7, 19.0, sp)).toFixed(1) + 'px',
 cnOp: (ss(14.6, 14.9, sp) * (1 - ss(15.55, 15.85, sp))).toFixed(3), cnY: ((1 - ss(14.6, 14.9, sp)) * 30 - 30 * ss(15.55, 15.85, sp)).toFixed(1) + 'px',
-rlOp: (ss(15.75, 16.05, sp) * (1 - ss(18.4, 18.7, sp))).toFixed(3), rlY: ((1 - ss(15.75, 16.05, sp)) * 30).toFixed(1) + 'px',
+rlOp: (ss(15.75, 16.05, sp) * (1 - ss(18.4, 18.7, sp))).toFixed(3), rlPe: ss(15.75, 16.05, sp) * (1 - ss(18.4, 18.7, sp)) > 0.5 ? 'auto' : 'none', rlY: ((1 - ss(15.75, 16.05, sp)) * 30).toFixed(1) + 'px',
 rsY: rsY.toFixed(1) + 'px', rsOp, ticks, capNum: pad2(rn + 1), capTitle: REEL[rn][0].toUpperCase(), capSub: REEL[rn][1].toUpperCase(),
 nxCls: rv(O.nxOp, sp > 21), ebNx: T('nx', "WHAT'S NEXT"), ebSp: T('nx', 'SPECIFICATION · MAKEATHON 2027'), nxOp: O.nxOp.toFixed(3), nxY: (-30 * ss(21.2, 21.6, sp)).toFixed(1) + 'px',
 scanY: (46 + scan * 8 * 58).toFixed(1) + 'px', scanOp: scan > 0 && scan < 1 ? 1 : 0,
@@ -5202,6 +5203,7 @@ faqs
       <figcaption class="mk-mreel-cap" aria-hidden="true"><span class="mk-mreel-item"><b>01</b><strong>THE OPENING</strong><em>DAY 1 · INAUGURATION</em></span><span class="mk-mreel-item"><b>02</b><strong>THE HALL</strong><em>ERA SEHZIYAN AUDITORIUM</em></span><span class="mk-mreel-item"><b>03</b><strong>THE BUILD</strong><em>PROTOTYPES IN PROGRESS</em></span><span class="mk-mreel-item"><b>04</b><strong>THE REVIEWS</strong><em>STAGED DESIGN REVIEWS</em></span><span class="mk-mreel-item"><b>05</b><strong>THE DEMOS</strong><em>WORKING PROTOTYPES</em></span><span class="mk-mreel-item"><b>06</b><strong>THE WINNERS</strong><em>DAY 2 · VALEDICTORY</em></span></figcaption>
       <div class="mk-mreel-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </figure>
+    <div class="mk-mlinks"><a href="./archive/2026/">VISIT MAKEATHON 2026 →</a></div>
   </section>
 
   <!-- Next edition section -->
@@ -5441,7 +5443,7 @@ faqs
 
       <div class="mk-mlinks">
         <a href="mailto:enquiry@makeathon.in?subject=Makeathon%202027%20partnership">PARTNER WITH US →</a>
-        <a href="./makeathon-2027-brochure.pdf" download class="mk-mlink-dim">DOWNLOAD BROCHURE</a>
+        <a href="./makeathon-2027-brochure.pdf" target="_blank" rel="noopener" class="mk-mlink-dim">VIEW BROCHURE</a>
       </div>
     </div>
   </div>
