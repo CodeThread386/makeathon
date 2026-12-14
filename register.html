@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register · Makeathon 2027</title>
-<meta name="description" content="Registration for Makeathon 2027 is starting soon: sign in with Google, form or join a team of 3 to 5, pick a track and submit your build.">
+<meta name="description" content="Register for Makeathon 2027: sign in with Google, form or join a team of 3 to 5, pick a track and problem statement, choose your hardware and submit your build.">
 <meta name="theme-color" content="#17261F">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/barlow-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -91,15 +91,98 @@
 .track .tn{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--dim)}
 .track b{font-size:26px}
 .ps{margin-top:26px}
+.ps-list{display:grid;gap:10px}
+.ps-opt>span{gap:6px;padding:16px 18px 16px 20px}
+.ps-id{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--dim)}
+.ps-opt b{font-size:23px;line-height:1.1}
+.ps-more{display:none;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:17px;line-height:1.42;color:var(--mute)}
+.ps-more em{display:block;margin-bottom:5px;font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--amber);text-transform:uppercase}
+.ps-opt input:checked+span .ps-more{display:block}
+.ps-opt input:checked+span .ps-id{color:var(--amber)}
 
-.comp{display:grid;gap:8px}
-.comp-row{display:grid;grid-template-columns:minmax(0,2.3fr) 96px minmax(0,2fr) 46px;grid-template-areas:"name qty notes x";gap:8px;align-items:start}
-.comp-row .c-name{grid-area:name}.comp-row .c-qty{grid-area:qty}.comp-row .c-notes{grid-area:notes}.comp-row .x{grid-area:x}
-.comp-head{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
-.comp-row .in{height:48px;font-size:15px}
-.x{width:46px;height:48px;border:1px solid var(--line);background:none;color:var(--dim);font-size:22px;line-height:1;cursor:pointer;transition:color .2s ease,border-color .2s ease}
-.x:hover{color:var(--err);border-color:var(--err)}
-.add{margin-top:14px}
+/* components: search the parts list, build the team's list */
+#p-components{container-type:inline-size}
+.pk-grid{display:grid;gap:22px}
+.pk-find{min-width:0}
+.pk-search{position:relative}
+.pk-search .in{height:58px;padding:0 50px 0 48px;font-size:17px}
+.pk-ico{position:absolute;left:17px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:var(--amber);pointer-events:none}
+.pk-clear{position:absolute;right:4px;top:4px;width:50px;height:50px;border:none;background:none;color:var(--dim);font-size:26px;line-height:1;cursor:pointer}
+.pk-clear:hover{color:var(--ink)}
+.pk-hint{margin-top:10px;font-size:16px;line-height:1.35;color:var(--dim)}
+.pk-hint b{font-weight:600;color:var(--mute)}
+.pk-filter{margin-top:14px}
+.pk-filter .in{height:50px;font-size:15px}
+.pk-status{margin:18px 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.pk-scroll{max-height:min(540px,62vh);min-height:220px;overflow-y:auto;border:1px solid var(--line);background-color:rgba(23,38,31,.5)}
+.pk-results{list-style:none;margin:0;padding:0}
+.pk-head{position:sticky;top:0;z-index:1;padding:9px 16px;border-bottom:1px solid var(--line);background-color:var(--deep);font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--amber);text-transform:uppercase}
+.pk-row{border-bottom:1px solid var(--line)}
+.pk-row:last-child{border-bottom:none}
+.pk-main{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:9px 12px 9px 16px;border:none;background:none;color:var(--ink);font:inherit;text-align:left}
+button.pk-main{cursor:pointer;transition:background-color .2s ease}
+button.pk-main:hover{background-color:var(--amber-soft)}
+button.pk-main:focus-visible{outline-offset:-3px}
+.pk-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-name{font-size:21px;line-height:1.15;font-weight:500;overflow-wrap:anywhere}
+.pk-name mark{background:none;color:var(--amber);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.pk-tick{margin-left:9px;font-family:var(--mono);font-size:15px;color:var(--ok)}
+.pk-cat{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.pk-add{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(242,184,75,.7);color:var(--amber);font-size:25px;line-height:1;transition:background-color .25s ease,color .25s ease}
+button.pk-main:hover .pk-add{background-color:var(--amber);color:var(--bg)}
+.pk-row.on{background-color:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber)}
+.pk-custom{border-top:1px dashed var(--line2)}
+.pk-empty{padding:26px 18px 18px;font-size:19px;color:var(--mute)}
+.pk-empty b{color:var(--ink);font-weight:600}
+.pk-step{display:inline-flex;flex:0 0 auto;border:1px solid var(--line2)}
+.pk-step button{width:38px;height:40px;border:none;background:none;color:var(--amber);font-size:22px;line-height:1;cursor:pointer;transition:background-color .2s ease}
+.pk-step button:hover{background-color:var(--amber-soft)}
+.pk-qty{width:46px;height:40px;padding:0;border:none;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;background-color:rgba(23,38,31,.5);color:var(--ink);font-family:var(--mono);font-size:15px;text-align:center;outline:none;-moz-appearance:textfield}
+.pk-qty:focus{background-color:rgba(23,38,31,.95);box-shadow:inset 0 0 0 1px var(--amber)}
+.card.pk-mine{padding:0;min-width:0}
+.pk-mine-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.pk-mine-h h3{font-size:28px}
+.pk-tot{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--mute)}
+.pk-list{list-style:none;margin:0;padding:0}
+.pk-li{padding:13px 18px 15px;border-bottom:1px solid var(--line)}
+.pk-li-top{display:flex;align-items:flex-start;gap:10px}
+.pk-li-name{flex:1 1 auto;min-width:0;font-size:21px;line-height:1.15;font-weight:500;overflow-wrap:anywhere}
+.pk-li-sub{margin-top:4px}
+.pk-li-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:11px}
+.pk-li .ul{font-family:var(--mono);font-size:12px;letter-spacing:.14em}
+.in.pk-note{height:44px;margin-top:10px;font-size:14px}
+.pk-x{flex:0 0 auto;width:34px;height:34px;margin:-4px -6px 0 0;border:1px solid transparent;background:none;color:var(--dim);font-size:23px;line-height:1;cursor:pointer;transition:color .2s ease,border-color .2s ease}
+.pk-x:hover{color:var(--err);border-color:var(--err)}
+.pk-mine-empty{padding:30px 22px 34px;font-size:18px;line-height:1.4;color:var(--dim)}
+.pk-mine-empty b{display:block;margin-bottom:6px;color:var(--mute);font-size:21px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pk-mine-f{padding:12px 18px;font-family:var(--mono);font-size:12px;letter-spacing:.12em}
+.pk-bar{position:sticky;bottom:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:24px;padding:12px 14px 12px 18px;border:1px solid var(--line2);background-color:rgba(18,32,25,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pk-bar-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-count{font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.pk-state{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--dim)}
+.pk-state.dirty{color:var(--amber)}
+.pk-state.dirty::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background-color:var(--amber);transform:rotate(45deg)}
+.pk-bar-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
+.pk-bar .btn{height:48px}
+.pk-bar .btn[disabled]{opacity:.45}
+.pk-review{display:none}
+body.pk-on .toast{bottom:104px}
+@container (min-width:700px){
+  .pk-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+  .card.pk-mine{position:sticky;top:84px}
+  .pk-list{max-height:calc(100vh - 330px);overflow-y:auto}
+}
+@container (max-width:699px){.pk-review{display:inline-flex}}
+@media (max-width:640px){
+  .pk-step button{width:42px;height:44px}.pk-qty{height:44px}
+  .pk-bar{flex-wrap:nowrap;gap:10px;padding:10px 12px}
+  .pk-bar-l{flex:1 1 auto}
+  .pk-bar-r{flex:0 0 auto;flex-wrap:nowrap;gap:12px}
+  .pk-bar .btn{padding:0 16px;font-size:17px;letter-spacing:.1em}
+  .pk-count{font-size:17px;letter-spacing:.04em;white-space:nowrap}
+  .pk-state{font-size:10.5px;letter-spacing:.04em}
+  .pk-review{font-size:11px;letter-spacing:.1em}
+}
 .ro-table{width:100%;border-collapse:collapse;font-size:18px}
 .ro-table th{padding:0 12px 10px 0;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.16em;color:var(--dim);text-align:left;text-transform:uppercase}
 .ro-table td{padding:12px 12px 12px 0;border-top:1px solid var(--line);vertical-align:top}
@@ -129,8 +212,6 @@
   .grid{grid-template-columns:minmax(0,1fr)}
   .member{grid-template-columns:46px minmax(0,1fr)}
   .m-act{grid-column:2}
-  .comp-head{display:none}
-  .comp-row{grid-template-columns:minmax(0,1fr) 78px 46px;grid-template-areas:"name qty x" "notes notes notes";padding-bottom:12px;border-bottom:1px solid var(--line)}
   .code{font-size:26px}
   .actions .btn{flex:1 1 auto}
 }
@@ -363,7 +444,6 @@ const STEPS = ['verify', 'profile', 'team', 'track', 'components', 'submission']
 let S = null;          // GET /api/register response; null while signed out
 let current = null;    // visible step
 let pendingEmail = '';
-let compRows = null;   // the components editor's rows, kept while switching steps
 let joinCode = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 let providers = null;  // sign-in methods the server offers: { enabled: Google, email: emailed codes }
 // /api/google sends people back with ?auth=… when Google sign-in did not complete
@@ -494,6 +574,7 @@ function go(step, opts) {
   current = step;
   document.body.classList.toggle('signin-view', step === 'verify');
   STEPS.forEach((k) => { $('#p-' + k).hidden = k !== current; });
+  document.body.classList.remove('pk-on');
   RENDER[step]();
   renderSteps();
   const url = location.pathname + location.search + '#' + step;
@@ -518,7 +599,7 @@ function apply(next, msg) {
 }
 
 function signedOut(msg) {
-  S = null; compRows = null; profileFilled = false;
+  S = null; compList = null; pk.q = ''; pk.cat = ''; profileFilled = false;
   showEmailForm();
   go('verify');
   if (msg) toast(msg, true);
@@ -829,7 +910,7 @@ async function teamAction(btn) {
   await busy(btn, async () => {
     try {
       const next = await reg(act, id ? { participantId: id } : {});
-      compRows = null;
+      compList = null;
       apply(next, { leaveTeam: 'You left the team', removeMember: who + ' was removed', makeLeader: who + ' is now the leader' }[act]);
     } catch (err) { fail(err); }
   });
@@ -846,99 +927,389 @@ function psBlock(track, value, disabled) {
   if (!track.statements.length) {
     return '<div class="note ps"><span><b>Problem statements for ' + esc(track.name) + ' are not out yet.</b> They are being finalised with industry partners and will appear here. Save the track now and pick a statement once they are released.</span></div>';
   }
-  return '<div class="field ps" data-f="problemStatement"><label class="lbl" for="in-ps">Problem statement</label><select class="in" id="in-ps" name="problemStatement"' + (disabled ? ' disabled' : '') + '><option value="">Select a problem statement</option>' +
-    track.statements.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === value ? ' selected' : '') + '>' + esc(s.id + ' · ' + s.title) + '</option>').join('') + '</select><div class="ferr"></div></div>';
+  return '<div class="field ps" data-f="problemStatement"><div class="lbl" id="lb-ps">Problem statement <em>' + track.statements.length + ' for ' + esc(track.name) + '</em></div>' +
+    '<div class="ps-list" role="radiogroup" aria-labelledby="lb-ps">' +
+    track.statements.map((s) => '<label class="choice ps-opt"><input type="radio" name="problemStatement" value="' + esc(s.id) + '"' + (s.id === value ? ' checked' : '') + (disabled ? ' disabled' : '') + '>' +
+      '<span><span class="ps-id">' + esc(s.id) + '</span><b>' + esc(s.title) + '</b><small>' + esc(s.problem) + '</small>' +
+      '<span class="ps-more"><em>Who faces it and what we expect</em>' + esc(s.brief) + '</span></span></label>').join('') +
+    '</div><div class="ferr"></div></div>';
 }
 function renderTrack() {
   const P = $('#p-track'), t = S.team, E = S.event, lead = t.isLeader;
   const tiles = E.tracks.map((tr, i) => {
-    const sub = tr.ownProblem ? 'Bring your own problem' : tr.statements.length ? tr.statements.length + ' problem statements' : 'Statements to be announced';
+    const sub = esc(tr.focus || (tr.ownProblem ? 'Bring your own problem' : tr.statements.length ? tr.statements.length + ' problem statements' : 'Statements to be announced'));
     return '<label class="choice track"><input type="radio" name="track" value="' + esc(tr.id) + '"' + (t.track === tr.id ? ' checked' : '') + (lead ? '' : ' disabled') + '><span><span class="tn">' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(tr.name) + '</b><small>' + sub + '</small></span></label>';
   }).join('');
-  P.innerHTML = head('04', 'track', 'Track', 'Pick your<br>track.', 'Five themed tracks and Open Innovation. The problem statement can be chosen once statements are released.') +
+  P.innerHTML = head('04', 'track', 'Track', 'Pick your<br>track.', 'Five technical tracks and Open Innovation. Pick a track, then one of its four problem statements. You can change both until registration closes.') +
     (lead ? '' : readOnlyNote()) +
     '<form id="f-track" novalidate><div class="field" data-f="track"><div class="tracks" role="radiogroup" aria-label="Tracks">' + tiles + '</div><div class="ferr"></div></div>' +
     '<div id="ps-slot">' + psBlock(trackOf(t), t.problemStatement, !lead) + '</div>' +
     '<div class="actions">' + (lead ? '<button class="btn" type="submit">Save track ' + ARR + '</button><span class="form-msg" aria-live="polite"></span>' : '') + nextBtn('components', 'Next: components') + '</div></form>';
   const f = $('#f-track');
   f.addEventListener('change', (e) => {
+    if (e.target.name === 'problemStatement') { const fl = fieldFor(f, 'problemStatement'); fl.classList.remove('is-err'); $('.ferr', fl).textContent = ''; return; }
     if (e.target.name !== 'track') return;
     const tr = E.tracks.find((x) => x.id === e.target.value);
     const keep = tr && tr.id === t.track ? t.problemStatement : '';
     $('#ps-slot').innerHTML = psBlock(tr, keep, !lead);
-    fieldFor(f, 'track').classList.remove('is-err');
+    const tf = fieldFor(f, 'track'); tf.classList.remove('is-err'); $('.ferr', tf).textContent = '';
   });
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f);
     const picked = $('input[name=track]:checked', f);
     if (!picked) { markErr(fieldFor(f, 'track'), 'Choose a track'); return; }
-    const ps = $('#in-ps', f);
+    const own = $('#in-ps', f), chosen = $('input[name=problemStatement]:checked', f);
+    const ps = own ? own.value.trim() : chosen ? chosen.value : '';
+    const tr = E.tracks.find((x) => x.id === picked.value);
+    if (tr && tr.statements.length && !ps) { const fl = fieldFor(f, 'problemStatement'); markErr(fl, 'Choose a problem statement'); fl.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     await busy($('.btn[type=submit]', f), async () => {
-      try { apply(await reg('track', { track: picked.value, problemStatement: ps ? ps.value.trim() : '' }), 'Track saved'); }
+      try { apply(await reg('track', { track: picked.value, problemStatement: ps }), 'Track saved'); }
       catch (err) { fail(err, f); }
     });
   });
 }
 
 // ---------- 05 components ----------
-function compRowHtml(r, i) {
-  return '<div class="comp-row" data-i="' + i + '">' +
-    '<input class="in c-name" aria-label="Component ' + (i + 1) + '" maxlength="80" placeholder="e.g. ESP32 dev board" value="' + esc(r.name) + '">' +
-    '<input class="in c-qty" aria-label="Quantity for component ' + (i + 1) + '" type="number" inputmode="numeric" min="1" max="100" value="' + esc(r.qty) + '">' +
-    '<input class="in c-notes" aria-label="Notes for component ' + (i + 1) + '" maxlength="160" placeholder="Model, rating or notes (optional)" value="' + esc(r.notes) + '">' +
-    '<button type="button" class="x" data-rm="' + i + '" aria-label="Remove component ' + (i + 1) + '">×</button></div>';
+// The parts list is /hardware-components.csv (Category, Component, Keywords). Teams search or browse it and add
+// parts with a tap; anything that is not on it can be added as a custom part. Saved as [{ name, qty, notes }].
+const MAX_PARTS = 40, MAX_QTY = 100;
+let CAT = null;          // the parsed parts list, null until it has loaded
+let catLoading = null;   // the load in flight
+let compList = null;     // the team's working list while editing: [{ key, name, qty, notes, noteOpen }]
+let compBase = '';       // snapshot of the saved list, to tell whether anything is unsaved
+const pk = { q: '', cat: '' };   // search text and category filter ('' is all)
+
+const fold = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+const squash = (s) => fold(s).replace(/[^a-z0-9]+/g, '');
+const keyOf = (name) => fold(name).replace(/\s+/g, ' ').trim();
+
+// Small RFC 4180 reader: quoted cells, doubled quotes, commas and line breaks inside quotes, a BOM, CRLF.
+function parseCsv(text) {
+  text = String(text).replace(/^﻿/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
 }
-function readRows() {
-  return $$('#p-components .comp-row:not(.comp-head)').map((row) => ({ name: $('.c-name', row).value, qty: $('.c-qty', row).value, notes: $('.c-notes', row).value }));
+
+function loadCatalogue(force) {
+  if (CAT && !force) return Promise.resolve(CAT);
+  if (catLoading && !force) return catLoading;
+  catLoading = (async () => {
+    try {
+      const res = await fetch('/hardware-components.csv', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = parseCsv(await res.text());
+      const header = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+      const ci = header.indexOf('component'), gi = header.indexOf('category'), ki = header.indexOf('keywords');
+      if (ci < 0) throw new Error('no Component column');
+      const seen = new Set(), items = [], cats = [];
+      for (const r of rows) {
+        const name = (r[ci] || '').replace(/\s+/g, ' ').trim().slice(0, 80), key = keyOf(name);
+        if (!name || seen.has(key)) continue;
+        seen.add(key);
+        const cat = ((gi >= 0 && r[gi]) || 'Other').trim() || 'Other';
+        if (!cats.includes(cat)) cats.push(cat);
+        const hay = fold(name + ' ' + (ki >= 0 ? r[ki] || '' : '') + ' ' + cat);
+        items.push({ key, name, cat, nameF: fold(name), nameQ: squash(name), hay, hayQ: squash(hay) });
+      }
+      if (!items.length) throw new Error('empty list');
+      CAT = { items, cats, byKey: new Map(items.map((i) => [i.key, i])), failed: false };
+    } catch (e) {
+      CAT = { items: [], cats: [], byKey: new Map(), failed: true };
+    }
+    catLoading = null;
+    return CAT;
+  })();
+  return catLoading;
 }
+
+// Every word typed must match the name, its keywords or its category; "esp32cam" also finds "ESP32-CAM".
+// Best first: name starts with the text, then a word of the name starts with it, then anywhere in the name.
+const searchTokens = (q) => fold(q).split(/[^a-z0-9.]+/).filter((t) => squash(t));
+function runSearch(toks, q) {
+  const qs = squash(q), out = [];
+  CAT.items.forEach((it, idx) => {
+    let rank = 0;
+    if (toks.length) {
+      if (!toks.every((t) => it.hay.includes(t) || it.hayQ.includes(squash(t)))) return;
+      const words = it.nameF.split(/[^a-z0-9.]+/);
+      if (it.nameQ.startsWith(qs)) rank = 0;
+      else if (toks.every((t) => words.some((w) => w.startsWith(t)))) rank = 1;
+      else if (toks.every((t) => it.nameF.includes(t) || it.nameQ.includes(squash(t)))) rank = 2;
+      else rank = 3;
+    }
+    out.push({ it, rank, idx });
+  });
+  return toks.length ? out.sort((a, b) => a.rank - b.rank || a.idx - b.idx) : out;
+}
+function markName(name, toks) {
+  const f = fold(name);
+  if (!toks.length || f.length !== name.length) return esc(name);
+  const on = new Array(name.length).fill(false);
+  toks.forEach((t) => { let i = f.indexOf(t); while (i >= 0) { for (let j = i; j < i + t.length; j++) on[j] = true; i = f.indexOf(t, i + t.length); } });
+  let out = '', open = false;
+  for (let i = 0; i < name.length; i++) { if (on[i] !== open) { out += open ? '</mark>' : '<mark>'; open = on[i]; } out += esc(name[i]); }
+  return out + (open ? '</mark>' : '');
+}
+
+// ----- the working list
+const listFind = (key) => compList.find((r) => r.key === key);
+const listSnapshot = () => JSON.stringify(compList.map((r) => [r.name, r.qty, r.notes.trim()]));
+const compDirty = () => !!compList && listSnapshot() !== compBase;
+const unitsIn = () => compList.reduce((s, r) => s + r.qty, 0);
+const clampQty = (n) => Math.max(1, Math.min(MAX_QTY, Math.round(Number(n)) || 1));
+
+function initList(t) {
+  compList = [];
+  t.components.forEach((c) => {   // an older free-text list may repeat a part: fold repeats into one row
+    const key = keyOf(c.name), have = listFind(key);
+    if (have) { have.qty = clampQty(have.qty + (Number(c.qty) || 1)); have.notes = [have.notes, c.notes].filter(Boolean).join('; ').slice(0, 160); return; }
+    compList.push({ key, name: c.name, qty: clampQty(c.qty), notes: c.notes || '', noteOpen: false });
+  });
+  compBase = listSnapshot();
+}
+function addPart(name) {
+  const key = keyOf(name), have = listFind(key);
+  if (have) {
+    if (have.qty >= MAX_QTY) { toast('Up to ' + MAX_QTY + ' of one part', true); return null; }
+    have.qty++; return have;
+  }
+  if (compList.length >= MAX_PARTS) { toast('A list holds up to ' + MAX_PARTS + ' different parts', true); return null; }
+  const it = CAT.byKey.get(key), row = { key, name: it ? it.name : name, qty: 1, notes: '', noteOpen: false };
+  compList.unshift(row);   // newest first, so the part just added is the one in view
+  return row;
+}
+
+// ----- painting
+function stepHtml(r, pre) {
+  const k = esc(r.key), n = esc(r.name);
+  return '<div class="pk-step" role="group" aria-label="Quantity of ' + n + '">' +
+    '<button type="button" data-dec="' + k + '" data-fk="' + pre + 'm:' + k + '" aria-label="One fewer ' + n + '">−</button>' +
+    '<input class="pk-qty" data-qty="' + k + '" inputmode="numeric" autocomplete="off" maxlength="3" value="' + r.qty + '" aria-label="Quantity of ' + n + '">' +
+    '<button type="button" data-inc="' + k + '" data-fk="' + pre + 'p:' + k + '" aria-label="One more ' + n + '">+</button></div>';
+}
+function rowHtml(it, toks, showCat) {
+  const have = listFind(it.key);
+  const txt = '<span class="pk-txt"><span class="pk-name">' + markName(it.name, toks) + (have ? '<span class="pk-tick" aria-hidden="true">✓</span>' : '') + '</span>' +
+    (showCat ? '<span class="pk-cat">' + esc(it.cat) + '</span>' : '') + '</span>';
+  if (have) return '<li class="pk-row on"><div class="pk-main">' + txt + stepHtml(have, 'r') + '</div></li>';
+  return '<li class="pk-row"><button type="button" class="pk-main" data-add="' + esc(it.key) + '" data-fk="ra:' + esc(it.key) + '" aria-label="Add ' + esc(it.name) + ' to your list">' + txt + '<span class="pk-add" aria-hidden="true">+</span></button></li>';
+}
+
+function paintResults(resetScroll) {
+  const q = pk.q.trim(), toks = searchTokens(q), all = runSearch(toks, q);
+  const shown = pk.cat ? all.filter((m) => m.it.cat === pk.cat) : all;
+  const counts = new Map();
+  all.forEach((m) => counts.set(m.it.cat, (counts.get(m.it.cat) || 0) + 1));
+  const sel = $('#pk-catsel');
+  sel.innerHTML = '<option value="">All categories (' + all.length + ')</option>' +
+    CAT.cats.map((c) => '<option value="' + esc(c) + '">' + esc(c) + ' (' + (counts.get(c) || 0) + ')</option>').join('');
+  sel.value = pk.cat;
+
+  let html = '';
+  if (!q && !pk.cat) {
+    CAT.cats.forEach((c) => {
+      html += '<li class="pk-head">' + esc(c) + '</li>' + shown.filter((m) => m.it.cat === c).map((m) => rowHtml(m.it, toks, false)).join('');
+    });
+  } else {
+    html = shown.map((m) => rowHtml(m.it, toks, !pk.cat)).join('');
+  }
+  const offerCustom = q.length >= 2 && !CAT.byKey.has(keyOf(q));
+  if (!shown.length) html = '<li class="pk-empty">' + (CAT.failed ? 'The parts list is not available. Type a part name to add it.' : q ? 'No part on the list matches <b>' + esc(q) + '</b>' + (pk.cat && all.length ? '. ' + all.length + ' in other categories.' : '.') : 'Nothing here.') + '</li>';
+  if (offerCustom) {
+    html += '<li class="pk-row pk-custom"><button type="button" class="pk-main" data-custom="1" data-fk="cu" aria-label="Add ' + esc(q) + ' as a custom part"><span class="pk-txt"><span class="pk-name">Add “' + esc(q) + '” as a custom part</span><span class="pk-cat">Not on the list? Add it by name</span></span><span class="pk-add" aria-hidden="true">+</span></button></li>';
+  }
+  $('#pk-results').innerHTML = html;
+  $('#pk-status').textContent = q
+    ? shown.length + (shown.length === 1 ? ' match' : ' matches') + (pk.cat ? ' in ' + pk.cat : '')
+    : pk.cat ? shown.length + ' parts in ' + pk.cat : CAT.items.length ? CAT.items.length + ' parts · ' + CAT.cats.length + ' categories' : '';
+  $('#pk-clear').hidden = !pk.q;
+  if (resetScroll) $('#pk-scroll').scrollTop = 0;
+}
+
+function paintMine() {
+  const n = compList.length;
+  const li = (r) => {
+    const k = esc(r.key), nm = esc(r.name), it = CAT.byKey.get(r.key), showNote = r.noteOpen || !!r.notes;
+    return '<li class="pk-li"><div class="pk-li-top"><span class="pk-li-name">' + nm + '</span>' +
+      '<button type="button" class="pk-x" data-rm="' + k + '" data-fk="lx:' + k + '" aria-label="Remove ' + nm + ' from your list">×</button></div>' +
+      '<div class="pk-li-sub">' + (it ? '<span class="pk-cat">' + esc(it.cat) + '</span>' : '<span class="tag plain">Custom</span>') + '</div>' +
+      '<div class="pk-li-ctl">' + stepHtml(r, 'l') + (showNote ? '' : '<button type="button" class="ul" data-note="' + k + '" data-fk="ln:' + k + '">+ Add note</button>') + '</div>' +
+      (showNote ? '<input class="in pk-note" data-notein="' + k + '" data-fk="ln:' + k + '" maxlength="160" placeholder="Model, rating or a note (optional)" aria-label="Note for ' + nm + '" value="' + esc(r.notes) + '">' : '') + '</li>';
+  };
+  $('#pk-mine').innerHTML = '<div class="pk-mine-h"><h3>Your list</h3><span class="pk-tot">' + n + ' / ' + MAX_PARTS + ' parts</span></div>' +
+    (n ? '<ul class="pk-list" id="pk-list">' + compList.map(li).join('') + '</ul><div class="pk-mine-f"><button type="button" class="ul" id="pk-clearall">Clear all</button></div>'
+      : '<div class="pk-mine-empty"><b>Nothing here yet.</b>Search or browse the parts list and tap a part to add it. Quantities and notes are set here.</div>');
+}
+
+function paintBar() {
+  const n = compList.length, u = unitsIn(), dirty = compDirty(), t = S.team;
+  $('#pk-count').textContent = n ? n + (n === 1 ? ' part' : ' parts') + ' · ' + u + (u === 1 ? ' unit' : ' units') : 'No parts yet';
+  const st = $('#pk-state');
+  st.className = 'pk-state' + (dirty ? ' dirty' : '');
+  st.textContent = dirty ? 'Unsaved changes' : t.componentsUpdatedAt ? 'Saved ' + fmtDate(t.componentsUpdatedAt) : 'Add parts, then save';
+  const btn = $('#pk-save');
+  btn.disabled = !dirty;
+  btn.innerHTML = dirty ? 'Save list ' + ARR : 'Saved';
+  $('#pk-review').hidden = !n;
+}
+
+// Repaints everything, then puts keyboard focus back where it was (or on `want` when that control is gone).
+function paintAll(want, resetScroll) {
+  const f = $('#f-comp'), cur = document.activeElement, had = cur && f.contains(cur) && cur.dataset ? cur.dataset.fk : '';
+  paintResults(resetScroll); paintMine(); paintBar();
+  const target = want || had;
+  if (target) {
+    const el = $$('[data-fk]', f).find((e) => e.dataset.fk === target);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+const say = (msg) => { const l = $('#pk-live'); if (l) l.textContent = msg; };
+
 function renderComponents() {
   const P = $('#p-components'), t = S.team, lead = t.isLeader, open = S.event.componentsOpen;
-  const lede = 'List the parts your team needs from the lab: boards, sensors, modules, motors, power supplies. Hardware is allotted from this list, so be specific.';
+  const readLede = 'The parts your team has asked the lab for: boards, sensors, modules, motors and power. Hardware is allotted from this list.';
   if (!lead || !open) {
     const rows = t.components.map((c, i) => '<tr><td class="n">' + String(i + 1).padStart(2, '0') + '</td><td>' + esc(c.name) + '</td><td class="n">' + esc(c.qty) + '</td><td class="dim">' + esc(c.notes || '') + '</td></tr>').join('');
-    P.innerHTML = head('05', 'components', 'Components', 'Parts you<br>need.', lede) +
+    P.innerHTML = head('05', 'components', 'Components', 'Parts you<br>need.', readLede) +
       (!open ? '<div class="note ro-note"><span>The components form is closed.</span></div>' : readOnlyNote()) +
       (rows ? '<table class="ro-table"><thead><tr><th>#</th><th>Component</th><th>Qty</th><th>Notes</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="muted">No components listed yet.</p>') +
       '<div class="actions">' + nextBtn('submission', 'Next: submission') + '</div>';
     return;
   }
-  if (!compRows) {
-    compRows = t.components.map((c) => ({ name: c.name, qty: String(c.qty), notes: c.notes || '' }));
-    while (compRows.length < 3) compRows.push({ name: '', qty: '1', notes: '' });
+  const lede = 'Search the lab’s parts list and tap a part to add it. Hardware is allotted from this list, so add everything your team plans to use, in the quantity the whole team needs.';
+  if (!CAT) {
+    P.innerHTML = head('05', 'components', 'Components', 'Parts you<br>need.', lede) + '<div class="loading"><span class="spin" aria-hidden="true"></span>LOADING THE PARTS LIST</div>';
+    loadCatalogue().then(() => { if (current === 'components' && !$('#f-comp')) renderComponents(); });
+    return;
   }
+  if (!compList) initList(t);
+  document.body.classList.add('pk-on');
+
   P.innerHTML = head('05', 'components', 'Components', 'Parts you<br>need.', lede) +
-    '<form id="f-comp" novalidate><div class="comp"><div class="comp-row comp-head" aria-hidden="true"><span>Component</span><span>Qty</span><span>Notes</span><span></span></div>' +
-    compRows.map(compRowHtml).join('') + '</div>' +
-    '<button type="button" class="btn btn-o btn-sm add" id="b-addc">+ Add component</button>' +
-    '<div class="actions"><button class="btn" type="submit">Save list ' + ARR + '</button>' +
-    (t.componentsUpdatedAt ? '<span class="stamp">Saved ' + esc(fmtDate(t.componentsUpdatedAt)) + '</span>' : '') +
-    '<span class="form-msg" aria-live="polite"></span>' + nextBtn('submission', 'Next: submission') + '</div></form>';
-  const f = $('#f-comp');
-  f.addEventListener('input', () => { compRows = readRows(); });
+    (CAT.failed ? '<div class="note warn" style="margin-bottom:22px"><span><b>The parts list did not load.</b> You can still add a part by typing its name. <button type="button" class="ul" id="pk-retry">Try again</button></span></div>' : '') +
+    '<form id="f-comp" novalidate autocomplete="off"><div class="pk-grid">' +
+    '<section class="pk-find" aria-label="Find parts">' +
+    '<div class="pk-search"><svg class="pk-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>' +
+    '<label class="sr" for="pk-q">Search parts</label>' +
+    '<input class="in" id="pk-q" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="Search: esp32, servo, gps, sensor" value="' + esc(pk.q) + '">' +
+    '<button type="button" class="pk-clear" id="pk-clear" aria-label="Clear search" hidden>×</button></div>' +
+    '<p class="pk-hint">Type a part, a model number or what it does. <b>Enter</b> adds the top result. Not on the list? Type its name and add it as a custom part.</p>' +
+    '<div class="pk-filter"><select class="in" id="pk-catsel" aria-label="Filter by category"></select></div>' +
+    '<div class="pk-status" id="pk-status"></div>' +
+    '<div class="pk-scroll" id="pk-scroll"><ul class="pk-results" id="pk-results"></ul></div></section>' +
+    '<aside class="card pk-mine" id="pk-mine" aria-label="Your list"></aside></div>' +
+    '<div class="pk-bar"><div class="pk-bar-l"><b class="pk-count" id="pk-count"></b><span class="pk-state" id="pk-state"></span></div>' +
+    '<div class="pk-bar-r"><span class="form-msg" aria-live="polite"></span><button type="button" class="ul pk-review" id="pk-review">Review list <span aria-hidden="true">↓</span></button>' +
+    '<button class="btn" type="submit" id="pk-save">Save list ' + ARR + '</button></div></div>' +
+    '<div class="sr" id="pk-live" aria-live="polite"></div></form>' +
+    '<div class="actions">' + nextBtn('submission', 'Next: submission') + '</div>';
+
+  const f = $('#f-comp'), q = $('#pk-q');
+  paintAll(null, true);
+
+  const byKey = (k) => listFind(k);
+  const afterAdd = (row, focusAfter) => { if (row) { say('Added ' + row.name + '. ' + compList.length + ' parts in your list.'); paintAll(focusAfter); } };
+  function addTopResult() {
+    const text = pk.q.trim();
+    if (!text) return;
+    const top = runSearch(searchTokens(text), text).filter((m) => !pk.cat || m.it.cat === pk.cat)[0];
+    if (!top) { toast('No match. Use “Add as a custom part” if it is not on the list.', true); return; }
+    const row = addPart(top.it.name);
+    if (!row) return;
+    pk.q = ''; q.value = '';
+    toast('Added ' + row.name);
+    paintAll('', true); q.focus();
+  }
+  function removeRow(key) {
+    const i = compList.findIndex((r) => r.key === key), name = compList[i].name;
+    compList.splice(i, 1);
+    say('Removed ' + name + '.');
+    paintAll('');
+    const xs = $$('.pk-x', f);
+    (xs[Math.min(i, xs.length - 1)] || q).focus({ preventScroll: true });
+  }
+
   f.addEventListener('click', (e) => {
-    const rm = e.target.closest('[data-rm]');
-    if (!rm) return;
-    compRows = readRows(); compRows.splice(Number(rm.dataset.rm), 1);
-    if (!compRows.length) compRows.push({ name: '', qty: '1', notes: '' });
-    renderComponents();
+    const b = e.target.closest('button');
+    if (!b || !f.contains(b)) return;
+    if (b.dataset.add != null) {
+      const it = CAT.byKey.get(b.dataset.add), row = it && addPart(it.name);
+      afterAdd(row, 'rp:' + b.dataset.add);
+    } else if (b.dataset.custom) {
+      const name = pk.q.trim().replace(/\s+/g, ' ').slice(0, 80), row = addPart(name);
+      if (row) { pk.q = ''; q.value = ''; toast('Added ' + row.name + ' as a custom part'); say('Added custom part ' + row.name + '.'); paintAll('', true); q.focus(); }
+    } else if (b.dataset.inc != null) {
+      const r = byKey(b.dataset.inc);
+      if (r.qty >= MAX_QTY) { toast('Up to ' + MAX_QTY + ' of one part', true); return; }
+      r.qty++; paintAll();
+    } else if (b.dataset.dec != null) {
+      const r = byKey(b.dataset.dec);
+      if (r.qty > 1) { r.qty--; paintAll(); }
+      else if (b.dataset.fk.startsWith('r')) { compList.splice(compList.indexOf(r), 1); say('Removed ' + r.name + '.'); paintAll('ra:' + r.key); }
+      else removeRow(r.key);
+    } else if (b.dataset.rm != null) removeRow(b.dataset.rm);
+    else if (b.dataset.note != null) { byKey(b.dataset.note).noteOpen = true; paintAll('ln:' + b.dataset.note); }
+    else if (b.id === 'pk-clear') { pk.q = ''; q.value = ''; paintAll('', true); q.focus(); }
+    else if (b.id === 'pk-clearall') {
+      if (!window.confirm('Remove all ' + compList.length + ' parts from your list?')) return;
+      compList.length = 0; say('List cleared.'); paintAll(''); q.focus();
+    } else if (b.id === 'pk-review') $('#pk-mine').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#b-addc').addEventListener('click', () => {
-    compRows = readRows();
-    if (compRows.length >= 40) { toast('List at most 40 components', true); return; }
-    compRows.push({ name: '', qty: '1', notes: '' });
-    renderComponents();
-    const rows = $$('#p-components .comp-row:not(.comp-head)');
-    $('.c-name', rows[rows.length - 1]).focus();
+
+  f.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el === q) { pk.q = q.value; paintResults(true); }
+    else if (el.dataset.qty != null) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 3);
+      const n = Number(el.value);
+      if (n >= 1 && n <= MAX_QTY) { byKey(el.dataset.qty).qty = n; paintBar(); }
+    } else if (el.dataset.notein != null) { byKey(el.dataset.notein).notes = el.value; paintBar(); }
   });
+  f.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.id === 'pk-catsel') { pk.cat = el.value; paintResults(true); }
+    else if (el.dataset.qty != null) { const r = byKey(el.dataset.qty); r.qty = clampQty(el.value); paintAll(); }
+  });
+  f.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.key === 'Enter' && el.tagName === 'INPUT') {   // Enter never submits the form by accident
+      e.preventDefault();
+      if (el === q) addTopResult(); else el.blur();
+    } else if (el === q && e.key === 'Escape' && pk.q) { pk.q = ''; q.value = ''; paintResults(true); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const nav = [q, ...$$('#pk-results button.pk-main', f)], i = nav.indexOf(el);
+      if (i < 0) return;
+      e.preventDefault();
+      const next = nav[e.key === 'ArrowDown' ? Math.min(i + 1, nav.length - 1) : Math.max(i - 1, 0)];
+      next.focus({ preventScroll: true });
+      if (next !== q) next.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  const retry = $('#pk-retry');
+  if (retry) retry.addEventListener('click', async () => { CAT = null; await loadCatalogue(true); if (current === 'components') renderComponents(); });
+
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f);
-    const items = readRows().filter((r) => r.name.trim()).map((r) => ({ name: r.name.trim(), qty: Number(r.qty || 1), notes: r.notes.trim() }));
-    await busy($('.btn[type=submit]', f), async () => {
-      try { compRows = null; apply(await reg('components', { items }), items.length ? 'Component list saved' : 'Component list cleared'); }
-      catch (err) { compRows = readRows(); fail(err, f); }
+    if (!compDirty()) return;
+    const items = compList.map((r) => ({ name: r.name, qty: r.qty, notes: r.notes.trim() }));
+    await busy($('#pk-save'), async () => {
+      try { const next = await reg('components', { items }); compList = null; apply(next, items.length ? 'Component list saved' : 'Component list cleared'); }
+      catch (err) { fail(err, f); }
     });
   });
 }
+// a list that has not been saved is lost on reload, so ask first
+window.addEventListener('beforeunload', (e) => { if (compDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- 06 submission ----------
 function renderSubmission() {

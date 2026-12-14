@@ -13,3 +13,6 @@ coverage/
 makeathon-2027.pdf
 .neon
 .env.local
+# source documents (the site serves every file in the root, and these hold the lab's real stock counts)
+*.xlsx
+*.docx

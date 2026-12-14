@@ -1,0 +1,204 @@
+Category,Component,Keywords
+Microcontrollers & Boards,Arduino Mega 2560,arduino mega atmega2560
+Microcontrollers & Boards,Arduino Nano,arduino nano atmega328
+Microcontrollers & Boards,Arduino Uno R3,arduino uno atmega328
+Microcontrollers & Boards,ESP32 DevKit V1,esp32 esp-32 wifi bluetooth iot
+Microcontrollers & Boards,ESP32-CAM,esp32 cam camera wifi
+Microcontrollers & Boards,ESP8266 NodeMCU,esp8266 nodemcu wifi iot
+Microcontrollers & Boards,Raspberry Pi 4,rpi pi4 raspberry linux computer
+Microcontrollers & Boards,Raspberry Pi microSD Card (16-32GB),raspberry pi sd card storage operating system
+Microcontrollers & Boards,Raspberry Pi Power Supply and Cable,raspberry pi power adapter charger usb-c
+Microcontrollers & Boards,Raspberry Pi Zero 2 W,rpi zero 2 raspberry wifi
+Microcontrollers & Boards,Raspberry Pi Zero W,rpi zero raspberry wifi
+Microcontrollers & Boards,STM32 Development Board,stm32 arm cortex
+Microcontrollers & Boards,USB to UART Adapter (CP2102 / CH340),usb serial ttl uart programmer ftdi converter
+Sensors,5kg Load Cell,load cell weight scale strain
+Sensors,ACS712 Current Sensor (5A),acs712 current hall
+Sensors,ACS712 Current Sensor (30A),acs712 current hall
+Sensors,BME280 Environmental Sensor,bme280 temperature humidity pressure weather
+Sensors,BMP180 / BMP280 Pressure Sensor,bmp180 bmp280 barometer pressure altitude
+Sensors,DHT11 Temperature and Humidity Sensor,dht11 temperature humidity weather
+Sensors,DHT22 Temperature and Humidity Sensor,dht22 am2302 temperature humidity weather
+Sensors,DS18B20 Temperature Sensor,ds18b20 temperature waterproof probe 1-wire
+Sensors,ECG Electrodes,ecg electrode heart biomedical lead wire
+Sensors,Flame Sensor,flame fire detection
+Sensors,Gas Sensor Module,gas sensor mq module leak
+Sensors,HX711 Load Cell Amplifier Module,hx711 weight scale amplifier
+Sensors,INA219 DC Current Sensor,ina219 current voltage power monitor
+Sensors,INMP441 I2S Microphone,inmp441 microphone i2s audio
+Sensors,IR Array Thermal Camera (MLX9064x),mlx90640 mlx90641 thermal camera infrared
+Sensors,KY-038 Sound Sensor,ky038 sound microphone noise
+Sensors,LDR (Light Dependent Resistor),ldr light photoresistor
+Sensors,LDR Module,ldr light sensor module
+Sensors,LM35 Temperature Sensor,lm35 analog temperature
+Sensors,MAX4466 Microphone Amplifier Module,max4466 microphone amplifier audio
+Sensors,MQ-2 Gas Sensor,mq2 smoke lpg gas
+Sensors,MQ-3 Alcohol Gas Sensor,mq3 alcohol breath gas
+Sensors,MQ-4 Methane Gas Sensor,mq4 methane natural gas
+Sensors,MQ-8 Hydrogen Gas Sensor,mq8 hydrogen gas
+Sensors,MQ-135 Air Quality Sensor,mq135 air quality co2 ammonia gas pollution
+Sensors,pH Electrode,ph probe water quality
+Sensors,Piezo Electric Disk,piezo vibration knock
+Sensors,Raspberry Pi Camera Module,rpi camera vision
+Sensors,Soil Moisture Sensor,soil moisture hw-080 hw080 plant irrigation agriculture
+Sensors,TCS3200 Color Sensor,tcs3200 colour rgb
+Sensors,TDS Sensor,tds meter water quality
+Sensors,Temperature Probe (Contact),temperature sensor contact probe thermistor
+Sensors,Vibration Sensor,vibration shock tilt
+Sensors,Voltage Sensor Module (up to 25V),voltage divider measure
+Sensors,Water Flow Sensor,flow meter yf-s201 water
+Sensors,Water Turbidity Sensor,turbidity water quality
+Distance & Motion Sensors,HC-SR04 Ultrasonic Sensor,hcsr04 ultrasonic distance sonar
+Distance & Motion Sensors,IR Obstacle Detection Sensor,ir infrared obstacle line follower module reader 2-pin 3-pin 4-pin
+Distance & Motion Sensors,IR Photodiode,infrared photodiode
+Distance & Motion Sensors,IR Proximity Sensor,ir infrared proximity
+Distance & Motion Sensors,IR Receiver,infrared remote receiver tsop
+Distance & Motion Sensors,Laser Distance Sensor,laser range
+Distance & Motion Sensors,Limit Switch / Microswitch,limit switch microswitch endstop
+Distance & Motion Sensors,PIR Motion Sensor,pir human motion hc-sr501
+Distance & Motion Sensors,RCWL-0516 Microwave Radar Sensor,microwave radar doppler motion rcwl0516
+Distance & Motion Sensors,Time-of-Flight (ToF) Imager,tof imager depth
+Distance & Motion Sensors,VL53L0X Time-of-Flight Sensor,tof vl53l0x laser range distance
+Distance & Motion Sensors,Wheel Encoder Pair,encoder speed odometry robot
+"Motion, Orientation & GPS",ADXL345 Accelerometer,adxl345 acceleration tilt
+"Motion, Orientation & GPS",GPS Antenna,gps antenna patch coaxial 1575.42
+"Motion, Orientation & GPS",GPS Module,gps receiver location mt5212
+"Motion, Orientation & GPS",HMC5883L Magnetometer,hmc5883l gy-271 compass magnetometer
+"Motion, Orientation & GPS",MPU6050 Gyroscope and Accelerometer,mpu6050 imu gyro accelerometer 6-axis
+"Motion, Orientation & GPS",MPU9250 9-axis IMU,mpu9250 imu gyro accelerometer magnetometer
+"Motion, Orientation & GPS",NEO-7M GPS Module,neo7m neo 7m gps location
+"Motion, Orientation & GPS",NEO-M8N GPS Module,neo m8n gps location
+"Motion, Orientation & GPS",QMC5883L Compass Module,qmc5883l digital compass magnetometer
+Motors & Drivers,4-Wheel Metal Chassis,robot car chassis wheels
+Motors & Drivers,28BYJ-48 Stepper Motor,28byj48 stepper
+Motors & Drivers,BO Gear Motor,bo motor gear geared yellow robot
+Motors & Drivers,Coin Vibration Motor,vibration motor haptic
+Motors & Drivers,DC Geared Motor (L),dc geared gear motor
+Motors & Drivers,DC Geared Motor (T),dc geared gear motor
+Motors & Drivers,DC Motor,dc motor
+Motors & Drivers,DC Motor (Centre Shaft),dc motor centre center shaft
+Motors & Drivers,L293D Motor Driver Module,l293d h-bridge motor driver
+Motors & Drivers,L298N Motor Driver Module,l298n h-bridge motor driver dual dc stepper
+Motors & Drivers,L-Shaped BO Motor,bo motor l shaped gear robot
+Motors & Drivers,MG995 Servo Motor,mg995 servo
+Motors & Drivers,MG996R Servo Motor,mg996r servo
+Motors & Drivers,Motor Driver Board,motor driver board
+Motors & Drivers,NEMA 17 Stepper Motor with Driver,nema17 stepper cnc precision
+Motors & Drivers,PCA9685 16-Channel PWM Servo Driver,pca9685 servo driver pwm 16 channel
+Motors & Drivers,Robotic Arm Chassis,mechanical arm robot
+Motors & Drivers,S3003 Servo Motor,s3003 servo
+Motors & Drivers,Servo Horns (Plastic),servo horn arm
+Motors & Drivers,SG90 Micro Servo Motor,sg90 servo micro
+Motors & Drivers,TB6612FNG / DRV8833 Motor Driver Module,tb6612fng drv8833 motor driver small robot
+Motors & Drivers,ULN2003 Stepper Motor Driver,uln2003 stepper driver
+Motors & Drivers,"Wheels, Caster Wheels and Motor Mounting Kit",robot wheel caster mount kit
+Power & Batteries,1-Channel Relay Module,relay 5v switch channel
+Power & Batteries,2-Port Battery Holder,battery holder case
+Power & Batteries,5V USB Power Adapter (2-3A),usb adapter charger 5v regulated
+Power & Batteries,9V Battery,9v battery
+Power & Batteries,9V Battery Holder,battery holder clip snap
+Power & Batteries,12V DC Power Adapter (2-5A),dc adapter 12v motor supply
+Power & Batteries,7805 Voltage Regulator,7805 ic7805 5v regulator
+Power & Batteries,18650 Li-ion Cell with Holder,18650 lithium cell battery holder
+Power & Batteries,AMS1117 Voltage Regulator,ams1117 3.3v regulator
+Power & Batteries,Battery Charger / Balance Charger,charger balance battery
+Power & Batteries,Lead-Acid Battery,battery lead acid
+Power & Batteries,"Li-ion Battery (3.7V, 500mAh)",li-ion lithium battery cell 3.7v micro
+Power & Batteries,Li-ion BMS Protection Board (1S / 2S / 3S),bms battery protection pack
+Power & Batteries,LM2596 DC-DC Buck Converter,lm2596 buck step down converter
+Power & Batteries,MB102 Breadboard Power Supply Module,mb102 breadboard power 5v 3.3v
+Power & Batteries,MT3608 DC-DC Boost Converter,mt3608 boost step up converter mp3608
+Power & Batteries,Multi-Output Power Supply Board,power supply board multi output
+Power & Batteries,Power Supply,power supply adapter
+Power & Batteries,Solar Panel,solar panel energy
+Power & Batteries,Step-Down Transformer,transformer ac step down
+Power & Batteries,TP4054 Li-ion Charger Module,tp4054 lithium charger
+Power & Batteries,TP4056 Li-ion Charger Module (Type-C),tp4056 lithium charger usb li-ion
+Power & Batteries,TP5000 Li Battery Charging Module,tp5000 lithium charger
+Power & Batteries,XL4015 High-Power Buck Converter,xl4015 buck step down converter high power
+Power & Batteries,XL6009 DC-DC Boost Converter,xl6009 boost step up converter
+Displays & Controls,2.8 inch TFT LCD Display,tft lcd screen ili9341 touch
+Displays & Controls,4x4 Matrix Keypad,keypad keyboard buttons input
+Displays & Controls,16x2 LCD Display with I2C Module,lcd 1602 i2c screen character
+Displays & Controls,Blue LEDs,led blue light
+Displays & Controls,Buzzer Module,buzzer alarm beeper sound
+Displays & Controls,LED Ring,led ring neopixel ws2812
+Displays & Controls,LEDs (Assorted Packet),led light diode
+Displays & Controls,Mini LED Torch,led torch flashlight light
+Displays & Controls,OLED Display,oled ssd1306 0.96 inch i2c screen
+Displays & Controls,Push Button / Tactile Switch,push button click switch tactile
+Displays & Controls,Rotary Potentiometer,potentiometer pot knob dial
+Displays & Controls,Toggle Switch,toggle switch 3-pin 4-pin
+Wireless & Communication,Bluetooth Module,bluetooth hc-05 hc-06 wireless serial
+Wireless & Communication,Encoder / Decoder Module,enc dec encoder decoder rf remote
+Wireless & Communication,LoRa Module,lora long range wireless
+Wireless & Communication,NRF24L01 Wireless Module,nrf24l01 nrf24 radio wireless 2.4ghz
+Wireless & Communication,RF Transmitter-Receiver Module (433 MHz),rf wireless transmitter receiver 433mhz radio
+Wireless & Communication,RFID RC522 Reader Module,rfid rc522 mfrc522 nfc card tag reader
+Wireless & Communication,SIM800A GSM/GPRS Module,sim800a gsm gprs sms call
+Wireless & Communication,SIM800L GSM Module,sim800l gsm sms call
+Wireless & Communication,SIM900A GSM Modem,sim900a gsm sms call
+Wireless & Communication,XBee S2 RF Transceiver,xbee zigbee wireless rf
+Cables & Adapters,Coaxial Cable,coax coaxial antenna cable
+Cables & Adapters,Extension Board (Surge Protected),extension board power strip socket
+Cables & Adapters,Flat Ribbon Cable (40-core),ribbon cable flat 40
+Cables & Adapters,HDMI Cable,hdmi display cable
+Cables & Adapters,HDMI to Mini-HDMI Adapter,hdmi mini otg adapter
+Cables & Adapters,USB Hub,usb hub ports
+Cables & Adapters,USB-A Female to Micro-USB Adapter (OTG),otg adapter usb micro
+Cables & Adapters,USB-A to Micro-USB Cable,micro usb cable
+Cables & Adapters,USB-A to Mini-USB Cable,mini usb cable
+Cables & Adapters,USB-A to USB-B Cable (Printer Type),usb b cable arduino uno printer
+Cables & Adapters,USB-A to USB-C Cable,usb c type-c cable
+Electronic Components,1uF Capacitor,capacitor 1uf microfarad
+Electronic Components,4.7uF Capacitor,capacitor 4.7uf microfarad
+Electronic Components,10uF Capacitor,capacitor 10uf microfarad
+Electronic Components,47uF Capacitor,capacitor 47uf microfarad
+Electronic Components,100uF Capacitor,capacitor 100uf microfarad
+Electronic Components,220 ohm Resistor,resistor 220r 220 ohm
+Electronic Components,220uF Capacitor,capacitor 220uf microfarad
+Electronic Components,1000uF Capacitor,capacitor 1000uf microfarad
+Electronic Components,7408 AND Gate IC,7408 and gate logic ic
+Electronic Components,BC547 NPN Transistor,bc547 npn transistor
+Electronic Components,Capacitor Assortment Box,capacitor capacitors kit box
+Electronic Components,"Diode Assortment (1N4007, 1N4148, Schottky)",diode diodes 1n4007 1n4148 schottky
+Electronic Components,DS3231 RTC Module,ds3231 rtc real time clock
+Electronic Components,IGBT (G4PC50W),igbt g4pc50w power transistor
+Electronic Components,IRF540 N-Channel MOSFET,irf540 mosfet power transistor
+Electronic Components,IRFZ44N N-Channel MOSFET,irfz44n mosfet power transistor
+Electronic Components,LM324 Op-Amp,lm324 op amp opamp operational amplifier
+Electronic Components,LM393 Comparator Module,lm393 comparator sensor module
+Electronic Components,Logic Level Shifter (3.3V / 5V),logic level shifter converter 3.3v 5v
+Electronic Components,MCP3008 ADC IC,mcp3008 adc analog digital converter
+Electronic Components,MicroSD Card (8-32GB),microsd sd card storage logging
+Electronic Components,Optocoupler,optocoupler optoisolator isolation
+Electronic Components,Resistor Assortment Box,resistor resistors kit box
+Electronic Components,SD Card Reader Module,sd card reader module storage logging
+Electronic Components,Zener Diode,zener diode
+Prototyping & Tools,2-Pin PCB Connector,connector 2 pin pcb
+Prototyping & Tools,Component Storage Box,storage box organiser organizer
+Prototyping & Tools,Digital Multimeter,multimeter meter test measure
+Prototyping & Tools,Dupont / JST Connector Kit (with Crimp Pins),dupont jst connector crimp
+Prototyping & Tools,Fuses (Assorted),fuse fuses
+Prototyping & Tools,"Hand Tool Kit (Cutters, Strippers, Pliers, Screwdrivers)",tools cutter stripper pliers screwdriver
+Prototyping & Tools,Heat Sink,heatsink heat sink cooling
+Prototyping & Tools,Helping Hands / PCB Holder,helping hands pcb holder third hand
+Prototyping & Tools,Hook-Up / Silicone Wire Assortment,hook up wire silicone red wire
+Prototyping & Tools,Hot Glue Gun and Glue Sticks,hot glue gun sticks
+Prototyping & Tools,"Jumper Wires (M-M, M-F, F-F)",jumper wires dupont male female
+Prototyping & Tools,Perfboard / General-Purpose PCB,perfboard protoboard pcb solder board
+Prototyping & Tools,Pin Headers (Male Berg Strip),headers berg strip pins
+Prototyping & Tools,Screw Terminal Blocks,terminal block screw terminal
+Prototyping & Tools,Solder Wick,solder wick desoldering braid
+Prototyping & Tools,Solder Wire,solder wire soldering
+Prototyping & Tools,Soldering Iron / Soldering Station,soldering iron station
+Prototyping & Tools,Solderless Breadboard (Large),breadboard bb large
+Prototyping & Tools,Solderless Breadboard (Medium),breadboard bb medium
+Prototyping & Tools,Solderless Breadboard (Small),breadboard bb small
+Mechanical & Consumables,Acrylic / Foam Board / Plywood Sheet,acrylic foam board plywood sheet fabrication
+Mechanical & Consumables,"Bearings, Shaft Couplers and Collars",bearing shaft coupler collar
+Mechanical & Consumables,Heat-Resistant Work Mat,work mat heat resistant
+Mechanical & Consumables,Heat-Shrink Tubing,heat shrink tubing sleeve
+Mechanical & Consumables,"M3 / M4 Screws, Nuts, Spacers and Standoffs",screws nuts bolts spacers standoffs m3 m4 fasteners
+Mechanical & Consumables,Safety Glasses,safety glasses goggles
+Mechanical & Consumables,"Tape, Zip Ties and Velcro",tape insulation double sided zip tie velcro
