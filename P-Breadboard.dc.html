@@ -2071,7 +2071,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <a href="#next" class="k-nl {{nOn.d}}" aria-current="{{nAc.d}}" onClick="{{goNext}}" onMouseEnter="{{nh.d}}">{{nv.d}}</a>
 <a href="#why" class="k-nl {{nOn.g}}" aria-current="{{nAc.g}}" onClick="{{goTracks}}" onMouseEnter="{{nh.g}}">{{nv.g}}</a>
 <a href="#faq" class="k-nl {{nOn.e}}" aria-current="{{nAc.e}}" onClick="{{goFaq}}" onMouseEnter="{{nh.e}}">{{nv.e}}</a>
-<a href="/register" ref="{{qMagA}}" class="k-btn k-ncta {{ctaCls}}" tabindex="{{ctaTab}}" onMouseEnter="{{nh.f}}" style="background-color: #F2B84B; color: #17261F; font-weight: 500">{{nv.f}}</a>
+<a href="#notify" ref="{{qMagA}}" class="k-btn k-ncta {{ctaCls}}" tabindex="{{ctaTab}}" onClick="{{goNotify}}" onMouseEnter="{{nh.f}}" style="background-color: #F2B84B; color: #17261F; font-weight: 500">{{nv.f}}</a>
 </nav>
 </header>
 
@@ -2087,7 +2087,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <div><dt>HOSTED BY</dt><dd>SELECT · VIT VELLORE</dd></div>
 <div><dt>DATES</dt><dd style="display: flex; align-items: center; gap: 8px; color: #F2B84B"><span class="k-led" style="width: 7px; height: 7px; border-radius: 50%; background-color: #F2B84B"></span>19–20 JAN 2027</dd></div>
 </dl>
-<a href="/register" class="k-btnO k-mono" tabindex="{{heroTab}}" style="pointer-events: {{hPe}}">REGISTER NOW <span class="k-arr" aria-hidden="true">→</span></a>
+<a href="#notify" class="k-btnO k-mono" onClick="{{goNotify}}" tabindex="{{heroTab}}" style="pointer-events: {{hPe}}">STARTING SOON <span class="k-arr" aria-hidden="true">→</span></a>
 </div>
 </div>
 </div>
@@ -2177,9 +2177,9 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 
 <div class="{{suCls}}" style="position: absolute; left: calc(796px + {{xw2}}); top: 186px; width: 600px; opacity: {{suOp}}; transform: translateY({{suY}}); pointer-events: {{suPe}}">
 <div class="k-mono k-eb" style="font-size: 14px; letter-spacing: 0.18em; color: #F2B84B">{{ebSu}}</div>
-<h2 id="notify" style="margin: 12px 0px 0px; font-weight: 600; font-size: 132px; line-height: 0.92; letter-spacing: 0.02em"><span class="k-ln"><span>REGISTRATIONS</span></span><span class="k-ln"><span style="transition-delay: 0.09s; color: #F2B84B">OPEN.</span></span></h2>
-<p style="margin: 22px 0px 0px; max-width: 540px; font-size: 24px; line-height: 1.42; color: #C1CBC6">Registrations for Makeathon 2027 are now open. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
-<a href="/register" style="display: flex; align-items: center; gap: 14px; margin-top: 28px; width: 584px; box-sizing: border-box; border: 1px solid #F2B84B; padding: 18px 20px; text-decoration: none"><span aria-hidden="true" style="flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background-color: #F2B84B; box-shadow: 0px 0px 10px rgba(242,184,75,0.9); animation: k-pulse 2s ease-in-out infinite"></span><span class="k-mono" style="font-size: 15px; letter-spacing: 0.16em; color: #F2B84B">REGISTRATIONS OPEN · REGISTER NOW <span class="k-arr" aria-hidden="true">→</span></span></a>
+<h2 id="notify" style="margin: 12px 0px 0px; font-weight: 600; font-size: 132px; line-height: 0.92; letter-spacing: 0.02em"><span class="k-ln"><span>STARTING</span></span><span class="k-ln"><span style="transition-delay: 0.09s; color: #F2B84B">SOON.</span></span></h2>
+<p style="margin: 22px 0px 0px; max-width: 540px; font-size: 24px; line-height: 1.42; color: #C1CBC6">Registrations for Makeathon 2027 are not open yet. The registration link and problem statements will be announced here soon.</p>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 28px; width: 584px; box-sizing: border-box; border: 1px solid #F2B84B; padding: 18px 20px"><span aria-hidden="true" style="flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background-color: #F2B84B; box-shadow: 0px 0px 10px rgba(242,184,75,0.9); animation: k-pulse 2s ease-in-out infinite"></span><span class="k-mono" style="font-size: 15px; letter-spacing: 0.16em; color: #F2B84B">REGISTRATIONS · STARTING SOON</span></div>
 <div class="k-mono" style="display: flex; gap: 30px; margin-top: 26px; font-size: 13px; letter-spacing: 0.16em">
 <a href="#contact" class="k-ul" onClick="{{goFaq}}" style="color: #F2B84B">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
 <a href="./makeathon-2027-brochure.pdf" target="_blank" rel="noopener" class="k-ul">VIEW BROCHURE</a>
@@ -2244,7 +2244,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <a href="#top" class="k-ul" onClick="{{goTop}}" style="color: #F2B84B">BACK TO TOP ↑</a>
 </div>
 <div class="k-mono" style="position: absolute; left: 0px; right: 0px; top: 560px; display: flex; justify-content: center; gap: 22px">
-<a href="/register" class="k-btnO">REGISTER NOW <span class="k-arr" aria-hidden="true">→</span></a>
+<a href="#notify" class="k-btnO" onClick="{{goNotify}}">STARTING SOON <span class="k-arr" aria-hidden="true">→</span></a>
 <a href="#contact" class="k-btnO" onClick="{{goFaq}}" style="border-color: rgba(237,241,239,0.45); color: #EDF1EF">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
 </div>
 </div>
@@ -4985,7 +4985,7 @@ hintTxt: 'DRAG TO TURN · POINT AT THE SENSOR ·',
 goTop: this.qGo(0), goAbout: this.qGo(this.qAt.about), goBuild: this.qGo(this.qAt.build), goArchive: this.qGo(this.qAt.archive), goNext: this.qGo(this.qAt.next), goNotify: this.qGo(this.qAt.notify), goFaq: this.qGo(this.qAt.faq), goTracks: this.qGo(this.qAt.why), goEnd: this.qGo(-1),
 wmR: ((1 - wmF) * 100).toFixed(2) + '%', wmX: (wmF * 1008).toFixed(1) + 'px', wmEo: wmF > 0.002 && wmF < 0.995 ? 1 : 0,
 syTxt: T('sy', synced ? 'IT WORKS · SEE YOU AT THE BENCH' : 'BOOTING'), syC: synced ? '#F2B84B' : '#9BACA4', syD: synced ? '#F2B84B' : '#9BACA4', syG: synced ? '0px 0px 10px rgba(242,184,75,0.9)' : 'none',
-nv: { g: T('n6', 'WHY'), a: T('n0', 'ABOUT'), b: T('n1', 'THE BUILD'), c: T('n2', 'ARCHIVE'), d: T('n3', "WHAT'S NEXT"), e: T('n4', 'FAQ'), f: T('n5', 'REGISTER NOW') },
+nv: { g: T('n6', 'WHY'), a: T('n0', 'ABOUT'), b: T('n1', 'THE BUILD'), c: T('n2', 'ARCHIVE'), d: T('n3', "WHAT'S NEXT"), e: T('n4', 'FAQ'), f: T('n5', 'STARTING SOON') },
 k: k.toFixed(4), sw: (1440 + 2 * xw).toFixed(1) + 'px', xw: xw.toFixed(1) + 'px', xw2: (2 * xw).toFixed(1) + 'px', yh: yh.toFixed(1) + 'px',
 bootNum: (16 * (1 - Math.pow(1 - cl(bt / 1750), 2.4))).toFixed(3),
 hOp: O.hero.toFixed(3), hY: (-50 * ss(0.3, 1.0, sp)).toFixed(1) + 'px',
@@ -5045,7 +5045,7 @@ faqs
       <a href="#m-next">NEXT</a>
       <a href="#m-why">WHY</a>
       <a href="#m-faq">FAQ</a>
-      <a href="/register" class="mk-mnav-cta">REGISTER NOW</a>
+      <a href="#m-notify" class="mk-mnav-cta">STARTING SOON</a>
     </div>
     <button class="mk-mham" id="mk-ham" aria-label="Open navigation" aria-expanded="false" aria-controls="mk-drawer">
       <span></span><span></span><span></span>
@@ -5061,7 +5061,7 @@ faqs
     <a href="#m-next">NEXT</a>
     <a href="#m-why">WHY</a>
     <a href="#m-faq">FAQ</a>
-    <a href="/register" class="mk-draw-cta">REGISTER NOW →</a>
+    <a href="#m-notify" class="mk-draw-cta">STARTING SOON →</a>
     <div class="mk-draw-meta" aria-hidden="true"><span class="mk-led"></span>19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE</div>
   </div>
 
@@ -5112,7 +5112,7 @@ faqs
         <div class="mk-hfact"><span class="mk-hk">PRIZE POOL</span><span class="mk-hv">₹1,00,000</span></div>
       </div>
       <div class="mk-hcta">
-        <a href="/register" class="mk-btn-primary">REGISTER NOW →</a>
+        <a href="#m-notify" class="mk-btn-primary">STARTING SOON →</a>
       </div>
     </div>
   </section>
@@ -5436,10 +5436,10 @@ faqs
     <div class="mk-mnotify-bg" aria-hidden="true"></div>
     <div style="position:relative">
       <div class="mk-msec-label">REGISTRATION</div>
-      <h2><span>REGISTRATIONS</span><span class="mk-gold">OPEN.</span></h2>
-      <p>Registrations for Makeathon 2027 are now open. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
+      <h2><span>STARTING</span><span class="mk-gold">SOON.</span></h2>
+      <p>Registrations for Makeathon 2027 are not open yet. The registration link and problem statements will be announced here soon.</p>
 
-      <a href="/register" class="mk-msoon" style="text-decoration:none"><span aria-hidden="true"></span>REGISTER NOW →</a>
+      <div class="mk-msoon"><span aria-hidden="true"></span>REGISTRATIONS · STARTING SOON</div>
 
       <div class="mk-mlinks">
         <a href="mailto:enquiry@makeathon.in?subject=Makeathon%202027%20partnership">PARTNER WITH US →</a>
@@ -5454,7 +5454,7 @@ faqs
     <div style="position:relative">
       <div class="mk-mfooter-logo" aria-hidden="true">MAKEATHON <span>2027</span></div>
       <div class="mk-mfooter-cta">
-        <a href="/register" class="mk-btn-primary">REGISTER NOW →</a>
+        <a href="#m-notify" class="mk-btn-primary">STARTING SOON →</a>
         <a href="mailto:enquiry@makeathon.in?subject=Makeathon%202027%20partnership" class="mk-btn-outline">PARTNER WITH US →</a>
       </div>
       <div class="mk-mfooter-bottom">
