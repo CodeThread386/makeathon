@@ -35,7 +35,7 @@ export const EVENT = {
   studentLevels: ['Undergraduate', 'Postgraduate'],
   // false until registration starts: /register shows "starting soon" and profile, team and track
   // changes are refused. Set to true to go live (and set to false again to freeze edits when it closes).
-  registrationOpen: false,
+  registrationOpen: true,
   componentsOpen: true,
   submissionsOpen: true,
 };
