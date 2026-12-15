@@ -2370,6 +2370,11 @@ this.qIO = null;
 this.qInit();
 this.qPh3D = this.qPhNow();
 this.qLow = !!(window.__mkGPU && window.__mkGPU.soft); if (this.qLow) { this.qQ = 3; this.qRS = 0.9; }
+// no GPU (software rendering, or no WebGL at all): the live renderer would manage a few frames a second and freeze the page, so the board is
+// shown as pictures of it taken along the story (desktop/, made by scripts/desktop-frames) and the live one never starts
+this.qStill = false; this.qSt = { man: null, imgs: [], state: null, active: 0, focus: 0, started: false, fail: false, key: '', shown: false, cw: 0, ch: 0, dpr: 1 };
+try { this.qStill = this.qLow && !this.qPh3D && !window.__mkForce3D; } catch (e) {}
+if (this.qStill) this.qG3Off = true;
 if (this.qPh3D) this.qPhInit();
 this.qFlowInit();
 this.qMeasure();
@@ -2720,7 +2725,78 @@ try { document.documentElement.style.setProperty('--tb', Math.min(1.18, Math.max
 if (this.qMobile) this.qK = Math.min(0.58, W / (this.qPhNow() ? 960 : 840), H / 560) || 0.42;
 this.qDpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
 this.qKey3 = '';
+if (this.qStill && this.qSt) this.qSt.key = '';
 if (this.qG3) this.qG3Size();
+}
+// ---- no GPU: the board as pictures (desktop/frames.json lists the story position of each; they are drawn two at a time, cross-faded)
+qStillLoad() {
+const S = this.qSt; if (S.started) return; S.started = true;
+fetch('./desktop/frames.json').then((r) => { if (!r.ok) throw new Error('frames'); return r.json(); }).then((m) => {
+S.man = m; S.imgs = new Array(m.sp.length).fill(null); S.state = new Uint8Array(m.sp.length);
+this.qStillPump(); this.qWake();
+}).catch(() => { S.fail = true; this.qWake(); });
+}
+// a few pictures at a time, the nearest to where the page is first; on a saving or slow connection only the ones around it
+qStillPump() {
+const S = this.qSt, m = S.man; if (!m) return;
+let reach = 1e9; try { const c = navigator.connection; if (c && (c.saveData || /(^|-)[23]g$/.test(c.effectiveType || ''))) reach = 6; } catch (e) {}
+while (S.active < 3) {
+let best = -1, bd = 1e9;
+for (let i = 0; i < m.sp.length; i++) if (!S.state[i]) { const d = Math.abs(i - S.focus); if (d < bd) { bd = d; best = i; } }
+if (best < 0 || bd > reach) return;
+S.state[best] = 1; S.active++;
+const im = new Image(), i = best;
+im.decoding = 'async';
+const done = (ok) => { S.active--; if (ok) { S.imgs[i] = im; S.state[i] = 2; this.qWake(); } else S.state[i] = 3; this.qStillPump(); };
+im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => done(true)); };
+im.onerror = () => done(false);
+im.src = './desktop/' + m.files.replace('%', String(i).padStart(3, '0'));
+}
+}
+// the picture at i, or the nearest one that has arrived
+qStillImg(i) {
+const S = this.qSt, n = S.imgs.length;
+for (let d = 0; d < 8; d++) { const a = i - d, b = i + d; if (a >= 0 && S.imgs[a]) return { im: S.imgs[a], i: a }; if (b < n && S.imgs[b]) return { im: S.imgs[b], i: b }; }
+return null;
+}
+qStillStep(sp, a3, now, want, booting) {
+const S = this.qSt, cv = this.qGLCv;
+if (!cv) return booting;
+if (this.qCallEl) this.qCallEl.style.opacity = '0';
+if (!want || this.qMobile || S.fail) { if (cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; return booting; }
+if (!S.man) { this.qStillLoad(); return booting; }
+const m = S.man, sps = m.sp;
+let lo = 0, hi = sps.length - 1;
+while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (sps[mid] <= sp) lo = mid; else hi = mid; }
+let i0 = sp <= sps[0] ? 0 : lo, i1 = Math.min(sps.length - 1, i0 + 1);
+const span = sps[i1] - sps[i0];
+let t = span > 0 && span < 1 ? Math.min(1, Math.max(0, (sp - sps[i0]) / span)) : 0;
+// two pictures that differ a lot (a part in flight) are not blended, which would show two faint copies of it: the nearer one is shown
+if (m.b && !m.b[i0] && i1 !== i0) { if (t >= 0.5) i0 = i1; i1 = i0; t = 0; }
+if (S.focus !== i0) { S.focus = i0; this.qStillPump(); }
+const A = this.qStillImg(i0), B = i1 === i0 ? null : this.qStillImg(i1);
+if (!A) return booting;
+const W = this.qW || 1440, H = this.qH || 900, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+const key = A.i + '|' + (B ? B.i : -1) + '|' + t.toFixed(3) + '|' + a3.toFixed(3) + '|' + W + 'x' + H + '@' + dpr;
+if (key !== S.key) {
+S.key = key;
+const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+const c2 = cv.getContext('2d');
+if (c2) {
+// the frames are the 1440 x 900 stage drawn at m.k times its size and cropped to m.x, m.y, m.w, m.h; the page puts that stage at the centre of the window at scale qK
+const sc = (this.qK || 1) / m.k * dpr, ox = (W / 2 - m.fw / 2 * (this.qK || 1) / m.k) * dpr, oy = (H / 2 - m.fh / 2 * (this.qK || 1) / m.k) * dpr;
+c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cw, ch);
+c2.setTransform(sc, 0, 0, sc, ox, oy);
+c2.globalCompositeOperation = 'source-over'; c2.globalAlpha = a3 * (B && B.i !== A.i ? 1 - t : 1);
+c2.drawImage(A.im, m.x, m.y);
+if (B && B.i !== A.i && t > 0) { c2.globalCompositeOperation = 'lighter'; c2.globalAlpha = a3 * t; c2.drawImage(B.im, m.x, m.y); }
+c2.globalAlpha = 1; c2.globalCompositeOperation = 'source-over';
+}
+}
+if (!S.shown) { S.shown = true; cv.style.visibility = 'visible'; cv.style.opacity = '1'; }
+else if (cv.style.visibility !== 'visible') cv.style.visibility = 'visible';
+return booting;
 }
 qG3Init() {
 let pres = false; try { pres = !!window.__mkPreserve; } catch (e) {}
@@ -2980,6 +3056,7 @@ const g = g0 && !g0.failed && g0.ready() ? g0 : null;
 if (g && !this.qB0 && this.qRevealed) { this.qB0 = now; if (this.qEl) this.qEl.removeAttribute('data-b3'); }
 const b3 = this.qB0 ? now - this.qB0 : -1;
 const cv = this.qGLCv;
+if (this.qStill && !g) return this.qStillStep(sp, a3, now, want, booting);
 if (!g || !want) { if (cv && cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; if (this.qCallEl) this.qCallEl.style.opacity = '0'; this.qLastFrameAt = 0; return booting || !!(g0 && !g0.failed && !g); }
 if (cv.style.visibility !== 'visible') cv.style.visibility = 'visible';
 if (this.qB0 && cv.style.opacity !== '1') cv.style.opacity = '1';
@@ -5033,7 +5110,7 @@ qFlowRef: this.qFlowRef, qPhRef: this.qPhRef, qRootRef: this.qRootRef, qCurRef: 
 qMagA: this.qMagA, qMagB: this.qMagB, qMagC: this.qMagC, qOnScroll: this.qOnScroll, nh: this.qNav, qFadeRef: this.qFadeRef,
 nOn, nAc, ctaCls: heroOn ? 'is-hid' : '', ctaTab: heroOn ? '-1' : '0', heroTab: heroOn ? '0' : '-1', hPe: heroOn ? 'auto' : 'none',
 calm: s.calm ? 'on' : 'off', calmP: s.calm ? 'true' : 'false', motTxt: s.calm ? 'OFF' : 'ON', motC: s.calm ? '#9BACA4' : '#F2B84B', toggleCalm: this.qToggleCalm,
-hintTxt: 'DRAG TO TURN · POINT AT THE SENSOR ·',
+hintTxt: this.qStill ? '' : 'DRAG TO TURN · POINT AT THE SENSOR ·',
 goTop: this.qGo(0), goAbout: this.qGo(this.qAt.about), goBuild: this.qGo(this.qAt.build), goArchive: this.qGo(this.qAt.archive), goNext: this.qGo(this.qAt.next), goNotify: this.qGo(this.qAt.notify), goFaq: this.qGo(this.qAt.faq), goTracks: this.qGo(this.qAt.why), goEnd: this.qGo(-1),
 wmR: ((1 - wmF) * 100).toFixed(2) + '%', wmX: (wmF * 1008).toFixed(1) + 'px', wmEo: wmF > 0.002 && wmF < 0.995 ? 1 : 0,
 syTxt: T('sy', synced ? 'IT WORKS · SEE YOU AT THE BENCH' : 'BOOTING'), syC: synced ? '#F2B84B' : '#9BACA4', syD: synced ? '#F2B84B' : '#9BACA4', syG: synced ? '0px 0px 10px rgba(242,184,75,0.9)' : 'none',
