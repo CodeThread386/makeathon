@@ -1748,6 +1748,53 @@ try { if (matchMedia('(max-width: 1023px), (max-width: 1366px) and (max-aspect-r
 
 </script>
 <script src="./support.js" defer></script>
+<style>
+/* Problem statements: a panel over the desktop scene (#problems) and a section in the mobile layout (#m-problems) */
+.mk-ps-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,26,21,.97);overflow-y:auto;overscroll-behavior:contain;color:#EDF1EF;font-family:'Barlow Condensed',sans-serif;-webkit-font-smoothing:antialiased}
+.mk-ps-ov[hidden]{display:none}
+.mk-ps-ovin{max-width:1180px;margin:0 auto;padding:40px 48px 72px}
+.mk-ps-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(237,241,239,.18)}
+.mk-ps-eb{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.18em;color:#F2B84B}
+.mk-ps-x{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.16em;color:#EDF1EF;background:none;border:1px solid rgba(237,241,239,.45);padding:10px 14px;cursor:pointer}
+.mk-ps-x:hover,.mk-ps-x:focus-visible{border-color:#F2B84B;color:#F2B84B}
+.mk-ps-ov h2{margin:30px 0 0;font-weight:600;font-size:76px;line-height:.96;letter-spacing:.02em}
+.mk-ps-lede{margin:16px 0 30px;max-width:720px;font-size:22px;line-height:1.4;color:#C1CBC6}
+.mk-ps-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mk-ps-tile{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px;padding:16px 18px;text-align:left;background:rgba(237,241,239,.03);border:1px solid rgba(237,241,239,.22);color:#EDF1EF;font-family:inherit;cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
+.mk-ps-tile:hover{border-color:rgba(237,241,239,.55)}
+.mk-ps-tile:focus-visible{outline:2px solid #F2B84B;outline-offset:2px}
+.mk-ps-tile[aria-pressed="true"]{border-color:#F2B84B;background:rgba(242,184,75,.07)}
+.mk-ps-tn{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.16em;color:#9BACA4}
+.mk-ps-tile b{display:block;font-weight:600;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
+.mk-ps-tile[aria-pressed="true"] b{color:#F2B84B}
+.mk-ps-tile small{display:block;margin-top:4px;font-size:16px;line-height:1.25;color:#C1CBC6}
+.mk-ps-head{display:flex;justify-content:space-between;gap:16px;margin:30px 0 12px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.16em;color:#9BACA4}
+.mk-ps-list{display:grid;gap:10px}
+.mk-ps-card{padding:18px 20px;border:1px solid rgba(237,241,239,.22);background:rgba(237,241,239,.02)}
+.mk-ps-id{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.16em;color:#F2B84B}
+.mk-ps-card h3{margin:8px 0 0;font-weight:600;font-size:25px;line-height:1.1;letter-spacing:.03em;text-transform:uppercase}
+.mk-ps-card p{margin:8px 0 0;font-size:18px;line-height:1.4;color:#C1CBC6}
+.mk-ps-card details{margin-top:12px}
+.mk-ps-card summary{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.14em;color:#EDF1EF;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px}
+.mk-ps-card summary::-webkit-details-marker{display:none}
+.mk-ps-card summary::before{content:'+';color:#F2B84B;font-size:15px}
+.mk-ps-card details[open] summary::before{content:'\2212'}
+.mk-ps-card summary:focus-visible{outline:2px solid #F2B84B;outline-offset:3px}
+.mk-ps-card details p{color:#9BACA4}
+.mk-ps-cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.14em}
+.mk-ps-cta a{display:inline-block;padding:14px 20px;background:#F2B84B;color:#17261F;text-decoration:none;font-weight:500}
+.mk-ps-cta a:hover,.mk-ps-cta a:focus-visible{background:#ffd27a}
+.mk-ps-cta span{color:#9BACA4}
+#m-problems .mk-ps-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#m-problems .mk-ps-tile{min-height:0;padding:14px}
+#m-problems .mk-ps-tile b{font-size:22px}
+#m-problems .mk-ps-tile small{font-size:14px}
+#m-problems .mk-ps-card{padding:16px}
+#m-problems .mk-ps-card h3{font-size:21px}
+#m-problems .mk-ps-card p{font-size:16px}
+@media (max-width:820px){.mk-ps-ovin{padding:24px 20px 56px}.mk-ps-ov h2{font-size:48px}.mk-ps-lede{font-size:18px}.mk-ps-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:330px){#m-problems .mk-ps-tracks{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div id="mk-pre" aria-hidden="true"><i></i></div>
@@ -2069,6 +2116,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <a href="#build" class="k-nl {{nOn.b}}" aria-current="{{nAc.b}}" onClick="{{goBuild}}" onMouseEnter="{{nh.b}}">{{nv.b}}</a>
 <a href="#archive" class="k-nl {{nOn.c}}" aria-current="{{nAc.c}}" onClick="{{goArchive}}" onMouseEnter="{{nh.c}}">{{nv.c}}</a>
 <a href="#next" class="k-nl {{nOn.d}}" aria-current="{{nAc.d}}" onClick="{{goNext}}" onMouseEnter="{{nh.d}}">{{nv.d}}</a>
+<a href="#problems" class="k-nl">PROBLEMS</a>
 <a href="#why" class="k-nl {{nOn.g}}" aria-current="{{nAc.g}}" onClick="{{goTracks}}" onMouseEnter="{{nh.g}}">{{nv.g}}</a>
 <a href="#faq" class="k-nl {{nOn.e}}" aria-current="{{nAc.e}}" onClick="{{goFaq}}" onMouseEnter="{{nh.e}}">{{nv.e}}</a>
 <a href="/register" ref="{{qMagA}}" class="k-btn k-ncta {{ctaCls}}" tabindex="{{ctaTab}}" onMouseEnter="{{nh.f}}" style="background-color: #F2B84B; color: #17261F; font-weight: 500">{{nv.f}}</a>
@@ -2245,6 +2293,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 </div>
 <div class="k-mono" style="position: absolute; left: 0px; right: 0px; top: 560px; display: flex; justify-content: center; gap: 22px">
 <a href="/register" class="k-btnO">REGISTER NOW <span class="k-arr" aria-hidden="true">→</span></a>
+<a href="#problems" class="k-btnO" style="border-color: rgba(237,241,239,0.45); color: #EDF1EF">PROBLEM STATEMENTS <span class="k-arr" aria-hidden="true">→</span></a>
 <a href="#contact" class="k-btnO" onClick="{{goFaq}}" style="border-color: rgba(237,241,239,0.45); color: #EDF1EF">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
 </div>
 </div>
@@ -2329,7 +2378,7 @@ const b = this.qFlowEl; if (!b) return;
 this.qFlowTx = b.querySelector('.k-flow-t'); this.qFlowTgt = null;
 const A = this.qAt;
 this.qFlowDesk = [['ABOUT', A.about, 1.1], ['THE BUILD', A.build, 3.4], ['FIRMWARE', A.firmware, 9.4], ['IT WORKS', A.works, 12.6], ['ARCHIVE', A.archive, 14.4], ["WHAT'S NEXT", A.next, 19.2], ['REGISTRATION', A.notify, 21.8], ['WHY', A.why, 23.35], ['FAQ & CONTACT', A.faq, 25.0], ['VIT × SELECT', A.hosts, 26.7]];
-this.qFlowPhone = [['ABOUT', 0, 'm-about'], ['THE BUILD', 0, 'm-build'], ['ARCHIVE', 0, 'm-archive'], ["WHAT'S NEXT", 0, 'm-next'], ['WHY', 0, 'm-why'], ['VIT × SELECT', 0, 'm-hosts'], ['FAQ', 0, 'm-faq'], ['REGISTRATION', 0, 'm-notify']];
+this.qFlowPhone = [['ABOUT', 0, 'm-about'], ['THE BUILD', 0, 'm-build'], ['ARCHIVE', 0, 'm-archive'], ["WHAT'S NEXT", 0, 'm-next'], ['PROBLEMS', 0, 'm-problems'], ['WHY', 0, 'm-why'], ['VIT × SELECT', 0, 'm-hosts'], ['FAQ', 0, 'm-faq'], ['REGISTRATION', 0, 'm-notify']];
 b.addEventListener('click', () => {
 const t = this.qFlowTgt; if (!t) return;
 if (!this.qPh3D) { this.qGo(t[1])(); return; }
@@ -5033,6 +5082,100 @@ faqs
      Plain HTML outside the React template, so it scrolls the document natively and
      costs no script per frame; the desktop scene (and its 3D board) is not shown.
      ═══════════════════════════════════════════════════════════ -->
+<!-- Problem statements panel (desktop). Opened by any link to #problems; the data is copied from
+     api/_lib/event.js by scripts/problem-statements.mjs, so run that after changing the statements. -->
+<div class="mk-ps-ov" id="problems" role="dialog" aria-modal="true" aria-labelledby="mk-ps-h" hidden>
+  <div class="mk-ps-ovin">
+    <div class="mk-ps-top"><span class="mk-ps-eb">PROBLEM STATEMENTS · MAKEATHON 2027</span><button type="button" class="mk-ps-x" data-ps-close>CLOSE ✕</button></div>
+    <h2 id="mk-ps-h">PICK YOUR<br>TRACK.</h2>
+    <p class="mk-ps-lede">Five technical tracks with four problem statements each, and Open Innovation. Pick a track, then one of its problem statements when you register. You can change both until registration closes.</p>
+    <div data-ps="d"></div>
+  </div>
+</div>
+<script type="application/json" id="mk-ps-data">[{"id":"faultwatch","name":"FaultWatch","focus":"Fault detection and equipment reliability","ownProblem":false,"statements":[{"id":"FW-01","title":"Transformer and Distribution Panel Thermal Overload","problem":"Transformers and distribution panels heat up slowly under overload or loose connections, and the first visible sign is usually a burnt panel or an outage.","brief":"Maintenance teams in campuses, factories and housing societies rely on periodic manual checks that miss slow heating trends. Build a low-cost monitor that tracks temperature and load, learns what normal looks like and warns before damage occurs. Work on a low-voltage scaled setup (for example a small transformer or resistive load with a heater to create a hotspot); no mains wiring. Demonstrate an induced hotspot or overload being flagged early."},{"id":"FW-02","title":"Early Warning for Motor Bearing Failure","problem":"Bearings in motors, pumps and fans wear out with no visible sign until the motor seizes and a production line stops without warning.","brief":"Small and mid-size plants mostly run motors until they fail, because vibration analysers are expensive and need specialists to read. Build an affordable condition-monitoring unit using vibration, temperature or sound that tells a healthy bearing from a worn one and indicates how urgent the problem is. Demonstrate on a small motor in a healthy and a faulty (worn or unbalanced) state."},{"id":"FW-03","title":"Conveyor Belt Slippage and Roller Misalignment","problem":"Conveyor belts that slip or drift off-track spill material, wear out belts and rollers, and halt the line, and the fault is usually noticed only after the damage is done.","brief":"Operators in warehouses, packaging lines, mining and bulk handling need to catch these faults while they are still small. Build a system that detects belt slip (for example drive speed versus belt speed), abnormal tracking and roller misalignment, and alerts before material flow is interrupted. Demonstrate on a small tabletop belt rig with induced slip and misalignment."},{"id":"FW-04","title":"Hidden Leaks in Compressed Air, Gas and Coolant Lines","problem":"Small leaks in compressed-air, gas and refrigerant lines go unnoticed for months, wasting energy, slowly degrading cooling and pneumatic equipment, and creating a safety risk.","brief":"Facility teams in factories, cold stores and large buildings find leaks only when performance visibly drops. Build a system that detects gradual pressure decay, flow imbalance or leak sounds, narrows the leak down to a section of the line and estimates its severity. Demonstrate on a safe air-based setup with a controllable leak."}]},{"id":"vitalis","name":"Vitalis","focus":"Worker safety, health monitoring and care delivery","ownProblem":false,"statements":[{"id":"VI-01","title":"Repetitive Strain and Ergonomic Risk Monitoring","problem":"Workers who lift, bend or repeat the same motion for hours build up musculoskeletal injuries silently; by the time it hurts, the damage is done.","brief":"Line, warehouse, construction and desk workers, and the safety officers responsible for them, have no objective measure of this risk. Build a wearable or vision-based system that tracks posture and repetition, scores the risk against recognised ergonomic guidelines and gives real-time feedback. Demonstrate the same task done safely and unsafely."},{"id":"VI-02","title":"Cold-Chain Protection for Vaccines and Medicines","problem":"Vaccines, insulin and blood products lose potency if they leave their temperature range even briefly, and in last-mile delivery nobody knows until it is too late.","brief":"Health workers carrying vaccines to rural health centres, pharmacies and blood banks need proof that what they deliver is still safe. Build a portable unit that actively holds the payload's temperature, logs it continuously, alerts on any excursion and keeps a record that shows whether a batch is still usable. Demonstrate holding the range while the outside temperature changes."},{"id":"VI-03","title":"Smart Bedside Monitoring for Overloaded Hospital Wards","problem":"In crowded wards one nurse may cover many patients, so an IV running dry, a blocked line or a wrong drip rate can go unnoticed.","brief":"Nurses in government and small private hospitals need the bedside to tell them when something needs attention. The core task is non-invasive IV monitoring: drip rate, remaining fluid, and blockage or empty-bag detection, shown for many beds on one central view. Teams may extend it to other bedside needs, such as urine-bag level or a patient leaving the bed. Demonstrate with a safe water-based setup only."},{"id":"VI-04","title":"Health Monitoring for Soldiers at High Altitude","problem":"At high-altitude posts such as Siachen and Ladakh, hypothermia, low oxygen and altitude sickness can turn serious within hours, and early signs are easy to miss in the field.","brief":"Troops at remote posts, and the medics responsible for them, have little continuous health data. Build a rugged, low-power wearable that tracks indicators such as oxygen saturation, body temperature and activity, recognises early warning patterns and alerts a medic or post commander, even with poor connectivity. Demonstrate live readings and an alert triggered by simulated abnormal values. This is a non-clinical prototype, not a medical device."}]},{"id":"cosmolith","name":"Cosmolith","focus":"Autonomous navigation, mobility and logistics","ownProblem":false,"statements":[{"id":"CO-01","title":"Autonomous Navigation Through Disaster Zones","problem":"After earthquakes, fires or building collapses, rescuers have to enter unstable, smoke-filled areas with no GPS, no network and no usable map, risking their lives just to look around.","brief":"Disaster response and fire-rescue teams need a machine that can go in first, and defence units face the same problem when GPS is jammed or denied. Build a small ground robot that explores an unknown arena on its own without GPS or cloud, avoids obstacles, builds a simple map of what it has covered, marks points of interest (for example a heat source or a marker) and returns to its start point. Demonstrate in a mock debris arena set up by the organisers."},{"id":"CO-02","title":"Crowd-Aware Robot Navigation in Public Spaces","problem":"Service robots in busy places either freeze or push through crowds, which is unsafe and useless when crowds shift suddenly.","brief":"Hospitals, airports and railway stations are already deploying delivery and guide robots, and these, like robots used at events or during evacuations, need to move with people, not against them. Build a navigation system that senses crowd density and movement, chooses less congested routes, keeps a safe distance and re-plans live; it may also guide people along less crowded paths. Demonstrate in a space with moving people or obstacles."},{"id":"CO-03","title":"Container Tracking and Yard Logistics for Ports","problem":"Ports and container yards move thousands of containers a day; misplaced containers and manual yard records cause search time, re-handling, delays and penalty charges.","brief":"Port terminals, inland container depots and logistics firms need to know where every container is and where it should go next. Build a system that identifies and tracks each container's position and movement, logs every move, flags misplaced, delayed or unauthorised transfers, and suggests placements that reduce re-handling. Demonstrate on a scaled yard with several tracked containers."},{"id":"CO-04","title":"Convoy and Platooning for Autonomous Vehicles","problem":"Supply convoys and freight trucks travel in long lines with human drivers keeping distance by eye, which is tiring, wastes fuel and causes chain collisions when the lead vehicle brakes suddenly.","brief":"Defence logistics units, freight operators and factories running tugger trains need vehicles that follow each other safely and automatically. Build a platoon of at least three small vehicles in which the followers track the leader, hold a safe gap, share speed and braking over vehicle-to-vehicle communication and react together to a sudden stop or a lost link. Demonstrate the platoon on a test track with an emergency stop by the leader."}]},{"id":"live-wire","name":"Live Wire","focus":"Power systems, renewable energy and storage","ownProblem":false,"statements":[{"id":"LW-01","title":"Synchronised Multi-Node Energy Management for Distributed Networks","problem":"As homes, buildings and microgrids add their own solar, storage and loads, each node acts on its own; without communication and synchronisation they overload shared lines, waste energy and fail together.","brief":"Campus and microgrid operators, distribution utilities and housing societies with rooftop solar need their nodes to work as one system. Build a low-voltage network of at least three nodes, each with a small load, source or battery, that communicate, stay synchronised and coordinate actions such as load sharing or peak reduction, and keep working when a node or link drops. Demonstrate by taking one node or link offline."},{"id":"LW-02","title":"Solar Power Plant Performance Monitoring and Fault Diagnosis","problem":"In a solar installation a few shaded, dirty or faulty panels drag down the output, and operators see only a total drop without knowing where or why.","brief":"Rooftop installers, campus facilities and solar plant maintenance teams need to find the weak section quickly. Build a monitoring system that compares output across panels or strings, diagnoses the likely cause (shading, soiling, heat or fault) and identifies the affected section. Demonstrate by inducing shading or a fault on one panel."},{"id":"LW-03","title":"Safe Second Life for Discarded Batteries","problem":"Large numbers of lithium-ion batteries from EVs, laptops and phones are thrown away with much of their capacity left, but reusing them is risky because no one knows which cells are healthy and a bad cell can catch fire.","brief":"Recyclers, e-waste handlers, refurbishers and small energy-storage makers need a fast, safe way to decide which cells can be reused. Build a tester that grades used cells quickly from measurements such as internal resistance, voltage recovery and temperature rise under a short load (no full charge-discharge cycles), and a protected pack that uses the good cells safely with balancing and cut-offs. Demonstrate grading a set of used cells and running the repurposed pack. Low-voltage packs with protection only."},{"id":"LW-04","title":"Recovering Braking Energy from Lifts, Hoists and Machines","problem":"Lifts, cranes, hoists and machines brake and lower loads many times a day, and that energy is usually burnt off as heat in brake resistors.","brief":"Building managers, factories and ports pay for this wasted energy on every cycle. Build a prototype that captures energy during lowering or braking, stores it (for example in supercapacitors or a battery) and reuses it on the next cycle or for an auxiliary load, with measured recovery efficiency. Demonstrate on a lifting or braking rig, showing energy recovered per cycle."}]},{"id":"cogniforge","name":"CogniForge","focus":"Trustworthy and efficient edge intelligence","ownProblem":false,"statements":[{"id":"CF-01","title":"Hardware Trust: Securing Edge Devices Against Tampering and Cloning","problem":"Edge devices such as meters, sensors and gateways sit in the open, where they can be copied, re-flashed or impersonated, and the network has no way to tell.","brief":"Device makers, utilities and industrial operators need devices that can prove they are genuine. Build a hardware-rooted mechanism, using a secure element or the microcontroller's built-in security features, that verifies a device's identity to a server or gateway and detects a cloned device, modified firmware or an opened enclosure. Demonstrate the detection or rejection of at least one tampering attempt."},{"id":"CF-02","title":"Edge Intelligence for Hazardous Environments","problem":"In sewers, mines, tanks and chemical plants, toxic gas or low oxygen can kill within minutes, and cloud-dependent monitors fail exactly where there is no network.","brief":"Sanitation workers, miners and confined-space crews need warnings that work offline and instantly. Build an edge device that senses conditions such as toxic gases, low oxygen or extreme temperature, decides locally and raises alerts without cloud connectivity, ideally catching a rising trend before a limit is hit. Demonstrate with safe, controlled stimuli or simulated sensor inputs."},{"id":"CF-03","title":"Energy-Harvesting Edge Computing with Power-Failure Recovery","problem":"Sensors in remote places need regular battery changes, and devices powered by harvested energy lose their work whenever the power dips.","brief":"Teams monitoring remote infrastructure, structures, farms or wearables need devices that run unattended for years. Build an edge device powered by a harvesting source (solar, vibration, thermal or RF) that performs a sensing or inference task, saves its state before power is lost and resumes correctly. Demonstrate by cutting power mid-task and showing recovery without lost progress."},{"id":"CF-04","title":"Efficient AI Inference on Edge Devices","problem":"Useful AI models are too large, slow or power-hungry for the small devices where data is produced, so raw data is sent to the cloud at a cost in latency, bandwidth and privacy.","brief":"Developers of smart cameras, wearables and IoT products need models that run on-device. Optimise an AI model (for example by quantisation, pruning or distillation) to run on resource-constrained hardware, and measure the trade-off between inference speed, power use and accuracy against a baseline. Demonstrate on real hardware with measured numbers."}]},{"id":"open-innovation","name":"Open Innovation","focus":"Bring your own problem","ownProblem":true,"statements":[]}]</script>
+<script>
+(function () {
+  var data;
+  try { data = JSON.parse(document.getElementById('mk-ps-data').textContent); } catch (e) { return; }
+  if (!data || !data.length) return;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  function render(root, at) {
+    var tr = data[at];
+    var tiles = data.map(function (t, i) {
+      return '<button type="button" class="mk-ps-tile" data-ps-track="' + i + '" aria-pressed="' + (i === at) + '"><span class="mk-ps-tn">' + String(i + 1).padStart(2, '0') + '</span><span><b>' + esc(t.name) + '</b><small>' + esc(t.focus) + '</small></span></button>';
+    }).join('');
+    var list;
+    if (tr.ownProblem || !tr.statements.length) {
+      list = '<div class="mk-ps-list"><article class="mk-ps-card"><div class="mk-ps-id">OPEN INNOVATION</div><h3>Bring your own problem</h3><p>Teams in Open Innovation describe the problem they want to solve when they register, and are judged on the same criteria as every other track.</p></article></div>';
+    } else {
+      list = '<div class="mk-ps-list">' + tr.statements.map(function (s) {
+        return '<article class="mk-ps-card"><div class="mk-ps-id">' + esc(s.id) + '</div><h3>' + esc(s.title) + '</h3><p>' + esc(s.problem) + '</p>' +
+          (s.brief ? '<details><summary>WHO FACES IT AND WHAT WE EXPECT</summary><p>' + esc(s.brief) + '</p></details>' : '') + '</article>';
+      }).join('') + '</div>';
+    }
+    root.innerHTML = '<div class="mk-ps-tracks" role="group" aria-label="Tracks">' + tiles + '</div>' +
+      '<div class="mk-ps-head" aria-live="polite"><span>PROBLEM STATEMENTS</span><span>' + (tr.ownProblem ? 'YOUR OWN PROBLEM' : tr.statements.length + ' FOR ' + esc(tr.name).toUpperCase()) + '</span></div>' + list +
+      '<div class="mk-ps-cta"><a href="/register">REGISTER AND PICK YOURS →</a><span>FREE FOR VIT STUDENTS · ₹500 PER PERSON FOR EXTERNALS</span></div>';
+    root.setAttribute('data-at', at);
+  }
+  // The mobile section comes later in the page than this script, so fill every empty slot once the page is parsed.
+  function fill() { var roots = document.querySelectorAll('[data-ps]'); for (var i = 0; i < roots.length; i++) if (!roots[i].firstChild) render(roots[i], 0); }
+  fill();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
+
+  document.addEventListener('click', function (e) {
+    var tile = e.target.closest && e.target.closest('[data-ps-track]');
+    if (!tile) return;
+    var root = tile.closest('[data-ps]');
+    render(root, +tile.getAttribute('data-ps-track'));
+    var again = root.querySelector('[data-ps-track="' + tile.getAttribute('data-ps-track') + '"]');
+    if (again) again.focus();
+  });
+
+  var ov = document.getElementById('problems'), last = null;
+  var mobile = function () { var m = document.querySelector('.mk-mobile'); return !!m && getComputedStyle(m).display !== 'none'; };
+  function open() {
+    if (mobile()) { var sec = document.getElementById('m-problems'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); return; }
+    last = document.activeElement;
+    ov.hidden = false;
+    ov.scrollTop = 0;
+    ov.querySelector('[data-ps-close]').focus();
+  }
+  function close() {
+    if (ov.hidden) return;
+    ov.hidden = true;
+    if (location.hash === '#problems') history.replaceState(null, '', location.pathname + location.search);
+    if (last && last.focus) last.focus();
+  }
+  // Capture phase, so the scroll-driven scene does not also treat #problems as one of its own anchors.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#problems"]');
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open();
+  }, true);
+  ov.addEventListener('click', function (e) { if (e.target.closest('[data-ps-close]')) close(); });
+  // Keys stay inside the panel: Escape closes it, Tab cycles through it, and arrows/space do not scroll the scene behind.
+  ov.addEventListener('keydown', function (e) {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = ov.querySelectorAll('button, a[href], summary');
+    if (!f.length) return;
+    var first = f[0], end = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+    else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+  });
+  ov.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
+  if (location.hash === '#problems') {
+    var tries = 0, boot = function () { if (mobile() || document.querySelector('.k-root[data-go]') || ++tries > 40) open(); else setTimeout(boot, 150); };
+    boot();
+  }
+})();
+</script>
+
 <div class="mk-mobile" aria-label="Makeathon 2027 mobile site">
 
   <!-- Mobile Nav -->
@@ -5043,6 +5186,7 @@ faqs
       <a href="#m-build">BUILD</a>
       <a href="#m-archive">ARCHIVE</a>
       <a href="#m-next">NEXT</a>
+      <a href="#m-problems">PROBLEMS</a>
       <a href="#m-why">WHY</a>
       <a href="#m-faq">FAQ</a>
       <a href="/register" class="mk-mnav-cta">REGISTER NOW</a>
@@ -5059,6 +5203,7 @@ faqs
     <a href="#m-build">BUILD</a>
     <a href="#m-archive">ARCHIVE</a>
     <a href="#m-next">NEXT</a>
+    <a href="#m-problems">PROBLEMS</a>
     <a href="#m-why">WHY</a>
     <a href="#m-faq">FAQ</a>
     <a href="/register" class="mk-draw-cta">REGISTER NOW →</a>
@@ -5257,6 +5402,14 @@ faqs
   </section>
 
   <!-- Why Makeathon section -->
+  <!-- Problem statements section -->
+  <section class="mk-msec" id="m-problems">
+    <div class="mk-msec-label">PROBLEM STATEMENTS</div>
+    <h2>PICK YOUR<br>TRACK.</h2>
+    <p>Five technical tracks with four problem statements each, and Open Innovation. Pick a track, then one of its problem statements when you register.</p>
+    <div data-ps="m"></div>
+  </section>
+
   <section class="mk-msec" id="m-why">
     <div class="mk-msec-label">WHY MAKEATHON</div>
     <h2>WHY<br>MAKEATHON?</h2>
