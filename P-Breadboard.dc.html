@@ -346,6 +346,8 @@ x-dc{display:none!important}
   margin-bottom: 20px;
 }
 .mk-mabout-words span { color: #F2B84B; }
+.mk-mabout-cta { display: flex; margin-top: 24px; }
+.mk-mabout-cta a { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
 
 /* Photo grid */
 .mk-mphoto {
@@ -2105,7 +2107,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <div class="k-fadein k-tkw" style="position: absolute; left: 60px; right: 60px; top: calc(40px - {{yh}}); height: 30px; display: flex; align-items: center; gap: 18px; border-bottom: 1px solid rgba(237,241,239,0.15); pointer-events: auto">
 <span class="k-mono" style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.16em; color: #F2B84B"><span class="k-led" style="width: 7px; height: 7px; border-radius: 50%; background-color: #F2B84B"></span>LATEST</span>
 <div class="k-tkmask" style="flex-grow: 1; overflow: hidden">
-<div class="k-mono k-mq" style="display: flex; width: max-content; white-space: nowrap; font-size: 13px; letter-spacing: 0.14em; color: #C1CBC6"><span style="display: flex; align-items: center; flex-shrink: 0">19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">36-HOUR HARDWARE + SOFTWARE HACKATHON · PRIZE POOL ₹1,00,000<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">PARTNER ENQUIRIES · OPEN<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">40+ TEAMS · 180+ PARTICIPANTS · 30+ INDUSTRY JUDGES · 30+ COLLEGES<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">36-HOUR HARDWARE + SOFTWARE HACKATHON · PRIZE POOL ₹1,00,000<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">PARTNER ENQUIRIES · OPEN<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">40+ TEAMS · 180+ PARTICIPANTS · 30+ INDUSTRY JUDGES · 30+ COLLEGES<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span></div>
+<div class="k-mono k-mq" style="display: flex; width: max-content; white-space: nowrap; font-size: 13px; letter-spacing: 0.14em; color: #C1CBC6"><span style="display: flex; align-items: center; flex-shrink: 0">19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">36-HOUR HARDWARE + SOFTWARE HACKATHON · PRIZE POOL ₹1,00,000<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">PARTNER ENQUIRIES · OPEN<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">36-HOUR HARDWARE + SOFTWARE HACKATHON · PRIZE POOL ₹1,00,000<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span><span style="display: flex; align-items: center; flex-shrink: 0">PARTNER ENQUIRIES · OPEN<span style="display: block; width: 5px; height: 5px; margin: 0px 32px; background-color: #F2B84B; transform: rotate(45deg)"></span></span></div>
 </div>
 <button class="k-mono k-mot" onClick="{{toggleCalm}}" aria-pressed="{{calmP}}" title="Reduce motion"><span class="k-motI" aria-hidden="true"></span>MOTION <span style="color: {{motC}}">{{motTxt}}</span></button>
 </div>
@@ -2147,6 +2149,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <h2 class="k-sr" id="about">Real hardware. Real code. Judged on what works.</h2>
 <sc-for list="{{lines}}" as="ln" hint-placeholder-count="4"><div aria-hidden="true" style="white-space: nowrap; font-weight: 600; font-size: 106px; line-height: 0.96; letter-spacing: 0.02em"><sc-for list="{{ln.words}}" as="w" hint-placeholder-count="2"><span style="display: inline-block; margin-right: 0.2em; opacity: {{w.o}}; transform: translateY({{w.y}}); color: {{w.c}}">{{w.t}}</span></sc-for></div></sc-for>
 <p style="margin: 30px 0px 0px; max-width: 560px; font-size: 25px; line-height: 1.4; color: #C1CBC6; opacity: {{stSub}}">Makeathon is the flagship hardware hackathon of the School of Electrical Engineering at VIT Vellore.</p>
+<div style="margin: 28px 0px 0px; opacity: {{stSub}}"><a href="./makeathon-2027-brochure.pdf" download="Makeathon-2027-Brochure.pdf" class="k-btnO k-mono" tabindex="{{stTab}}" style="pointer-events: {{stPe}}">DOWNLOAD BROCHURE <span aria-hidden="true">↓</span></a></div>
 </div>
 
 <div class="{{bdCls}}" style="position: absolute; left: 60px; top: 190px; width: 640px; opacity: {{bdOp}}; transform: translateY({{bdY}}); pointer-events: none">
@@ -2225,8 +2228,8 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 
 <div class="{{suCls}}" style="position: absolute; left: calc(796px + {{xw2}}); top: 186px; width: 600px; opacity: {{suOp}}; transform: translateY({{suY}}); pointer-events: {{suPe}}">
 <div class="k-mono k-eb" style="font-size: 14px; letter-spacing: 0.18em; color: #F2B84B">{{ebSu}}</div>
-<h2 id="notify" style="margin: 12px 0px 0px; font-weight: 600; font-size: 132px; line-height: 0.92; letter-spacing: 0.02em"><span class="k-ln"><span>REGISTRATIONS</span></span><span class="k-ln"><span style="transition-delay: 0.09s; color: #F2B84B">OPEN.</span></span></h2>
-<p style="margin: 22px 0px 0px; max-width: 540px; font-size: 24px; line-height: 1.42; color: #C1CBC6">Registrations for Makeathon 2027 are now open. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
+<h2 id="notify" style="margin: 12px 0px 0px; font-weight: 600; font-size: 132px; line-height: 0.92; letter-spacing: 0.02em"><span class="k-ln"><span>REGISTER</span></span><span class="k-ln"><span style="transition-delay: 0.09s; color: #F2B84B">NOW.</span></span></h2>
+<p style="margin: 22px 0px 0px; max-width: 540px; font-size: 24px; line-height: 1.42; color: #C1CBC6">Registrations for Makeathon 2027 are now open and close on 27 December 2026. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
 <a href="/register" style="display: flex; align-items: center; gap: 14px; margin-top: 28px; width: 584px; box-sizing: border-box; border: 1px solid #F2B84B; padding: 18px 20px; text-decoration: none"><span aria-hidden="true" style="flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background-color: #F2B84B; box-shadow: 0px 0px 10px rgba(242,184,75,0.9); animation: k-pulse 2s ease-in-out infinite"></span><span class="k-mono" style="font-size: 15px; letter-spacing: 0.16em; color: #F2B84B">REGISTRATIONS OPEN · REGISTER NOW <span class="k-arr" aria-hidden="true">→</span></span></a>
 <div class="k-mono" style="display: flex; gap: 30px; margin-top: 26px; font-size: 13px; letter-spacing: 0.16em">
 <a href="#contact" class="k-ul" onClick="{{goFaq}}" style="color: #F2B84B">PARTNER WITH US <span class="k-arr" aria-hidden="true">→</span></a>
@@ -2627,7 +2630,7 @@ for (let i = 0; i < text.length; i++) { const c = text[i]; o += (" ·'’,.:-—
 return o;
 }
 qFaqs() {
-const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
+const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014. Registrations close on 27 December 2026."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
 return FAQ.map((f, i) => ({
 n: String(i + 1).padStart(2, '0'), q: f[0], a: f[1], open: s.open === i, exp: s.open === i ? 'true' : 'false',
 sign: s.open === i ? '−' : '+', on: s.open === i ? 'is-open' : '',
@@ -5047,7 +5050,7 @@ fd: 'M20,20 H' + (20 + fw) + ' V' + (20 + fh) + ' H20 Z', fdash: fp.toFixed(4) +
 spx: spk[0].toFixed(1), spy: spk[1].toFixed(1), spo: fp > 0.003 && fp < 0.997 ? 1 : 0,
 nodes: B.slice(1).map((b) => { const u = b / TOTALR, q = ptAt(u), lit = fp >= u - 0.0005; return { x: (q[0] - 3.5).toFixed(1) + 'px', y: (q[1] - 3.5).toFixed(1) + 'px', bg: lit ? '#F2B84B' : '#17261F', bd: lit ? '#F2B84B' : 'rgba(237,241,239,0.45)' }; }),
 swCls: 'k-sw0',
-lines, stOp: O.stOp.toFixed(3), stY: (-30 * ss(3.0, 3.4, sp)).toFixed(1) + 'px', stSub: ss(2.4, 2.75, sp).toFixed(3),
+lines, stOp: O.stOp.toFixed(3), stY: (-30 * ss(3.0, 3.4, sp)).toFixed(1) + 'px', stSub: ss(2.4, 2.75, sp).toFixed(3), stPe: O.stOp > 0.5 && ss(2.4, 2.75, sp) > 0.5 ? 'auto' : 'none', stTab: O.stOp > 0.5 && ss(2.4, 2.75, sp) > 0.5 ? '0' : '-1',
 bdCls: rv(O.bdOp, sp > 6), bdOp: O.bdOp.toFixed(3), bdY: (-30 * ss(8.95, 9.3, sp)).toFixed(1) + 'px',
 scOp: card.toFixed(3), scY: ((1 - card) * 18).toFixed(1) + 'px',
 stepLbl: T('step', 'STEP ' + pad2(si + 1) + ' / 05'), stepName: st[0], stepDesc: st[1],
@@ -5221,11 +5224,11 @@ faqs
         <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
         PARTNER ENQUIRIES · OPEN
         <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
-        40+ TEAMS · 180+ PARTICIPANTS · 30+ INDUSTRY JUDGES
-        <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
         19–20 JAN 2027 · ANNA AUDITORIUM, VIT VELLORE
         <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
         36-HOUR HARDWARE + SOFTWARE HACKATHON · PRIZE POOL ₹1,00,000
+        <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
+        PARTNER ENQUIRIES · OPEN
         <span style="display:inline-block;width:5px;height:5px;margin:0 20px;background:#F2B84B;transform:rotate(45deg);vertical-align:middle"></span>
       </span>
     </div>
@@ -5293,7 +5296,7 @@ faqs
       REAL HARDWARE.<br>REAL CODE.<br><span>JUDGED</span> ON WHAT WORKS.
     </div>
     <p>Makeathon is the flagship hardware hackathon of the School of Electrical Engineering at VIT Vellore. Electrical and computer science, building the same machine.</p>
-
+    <div class="mk-mabout-cta"><a href="./makeathon-2027-brochure.pdf" download="Makeathon-2027-Brochure.pdf" class="mk-btn-outline">DOWNLOAD BROCHURE ↓</a></div>
   </section>
 
   <!-- Build section -->
@@ -5510,7 +5513,7 @@ faqs
           <span class="mk-mfaq-q">When and where is Makeathon 2027?</span>
           <span class="mk-mfaq-pm"></span>
         </button>
-        <div id="mk-mfaq-a1" class="mk-mfaq-a"><div><p>19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014.</p></div></div>
+        <div id="mk-mfaq-a1" class="mk-mfaq-a"><div><p>19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014. Registrations close on 27 December 2026.</p></div></div>
       </div>
       <div class="mk-mfaq-item">
         <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a2">
@@ -5590,7 +5593,7 @@ faqs
     <div style="position:relative">
       <div class="mk-msec-label">REGISTRATION</div>
       <h2><span>REGISTRATIONS</span><span class="mk-gold">OPEN.</span></h2>
-      <p>Registrations for Makeathon 2027 are now open. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
+      <p>Registrations for Makeathon 2027 are now open and close on 27 December 2026. Sign in with Google, fill in your profile, and start a team of 3 to 5 or join one with its code.</p>
 
       <a href="/register" class="mk-msoon" style="text-decoration:none"><span aria-hidden="true"></span>REGISTER NOW →</a>
 
