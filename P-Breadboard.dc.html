@@ -5082,7 +5082,7 @@ faqs
      Plain HTML outside the React template, so it scrolls the document natively and
      costs no script per frame; the desktop scene (and its 3D board) is not shown.
      ═══════════════════════════════════════════════════════════ -->
-<!-- Problem statements panel (desktop). Opened by any link to #problems; the data is copied from
+<!-- Problem statements panel (desktop). Opened by any link to #problems or #m-problems (on a phone both go to the #m-problems section); the data is copied from
      api/_lib/event.js by scripts/problem-statements.mjs, so run that after changing the statements. -->
 <div class="mk-ps-ov" id="problems" role="dialog" aria-modal="true" aria-labelledby="mk-ps-h" hidden>
   <div class="mk-ps-ovin">
@@ -5134,6 +5134,8 @@ faqs
   });
 
   var ov = document.getElementById('problems'), last = null;
+  // #problems and #m-problems are the same place: the panel on a wide screen, the section on a phone.
+  var isPs = function (h) { return h === '#problems' || h === '#m-problems'; };
   var mobile = function () { var m = document.querySelector('.mk-mobile'); return !!m && getComputedStyle(m).display !== 'none'; };
   function open() {
     if (mobile()) { var sec = document.getElementById('m-problems'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -5145,17 +5147,23 @@ faqs
   function close() {
     if (ov.hidden) return;
     ov.hidden = true;
-    if (location.hash === '#problems') history.replaceState(null, '', location.pathname + location.search);
+    if (isPs(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (last && last.focus) last.focus();
   }
-  // Capture phase, so the scroll-driven scene does not also treat #problems as one of its own anchors.
+  // Capture phase, so the scroll-driven scene does not also treat these as its own anchors. On a phone the
+  // click still bubbles, so the menu closes as it does for its other links.
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href="#problems"]');
+    var a = e.target.closest && e.target.closest('a[href="#problems"], a[href="#m-problems"]');
     if (!a) return;
+    if (mobile()) { if (a.getAttribute('href') === '#problems') { e.preventDefault(); open(); } return; }
     e.preventDefault();
     e.stopPropagation();
     open();
   }, true);
+  // A link pasted into the address bar of an open page changes only the hash.
+  window.addEventListener('hashchange', function () { if (isPs(location.hash) && (mobile() || ov.hidden)) open(); });
+  // The panel belongs to the wide layout: if the window narrows to the phone layout, show the section instead.
+  window.addEventListener('resize', function () { if (!ov.hidden && mobile()) { close(); open(); } }, { passive: true });
   ov.addEventListener('click', function (e) { if (e.target.closest('[data-ps-close]')) close(); });
   // Keys stay inside the panel: Escape closes it, Tab cycles through it, and arrows/space do not scroll the scene behind.
   ov.addEventListener('keydown', function (e) {
@@ -5169,8 +5177,8 @@ faqs
     else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
   });
   ov.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
-  if (location.hash === '#problems') {
-    var tries = 0, boot = function () { if (mobile() || document.querySelector('.k-root[data-go]') || ++tries > 40) open(); else setTimeout(boot, 150); };
+  if (isPs(location.hash)) {
+    var tries = 0, boot = function () { if ((mobile() && document.querySelector('#m-problems [data-ps-track]')) || document.querySelector('.k-root[data-go]') || ++tries > 40) open(); else setTimeout(boot, 150); };
     boot();
   }
 })();
