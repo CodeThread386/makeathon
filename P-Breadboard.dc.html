@@ -244,6 +244,8 @@ x-dc{display:none!important}
 }
 .mk-btn-primary:hover::before { left: 140%; }
 .mk-btn-primary:active { transform: scale(0.97); }
+/* the site-wide "a:hover turns amber" rule must not reach a yellow button: on a phone the hover sticks after a tap and the label became amber on amber */
+.mk-btn-primary:hover, .mk-btn-primary:focus, .mk-btn-primary:active, .mk-btn-primary:visited { color: #17261F; }
 .mk-btn-outline {
   display: inline-flex;
   align-items: center;
@@ -1785,7 +1787,7 @@ try { if (matchMedia('(max-width: 1023px), (max-width: 1366px) and (max-aspect-r
 .mk-ps-card details p{color:#9BACA4}
 .mk-ps-cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.14em}
 .mk-ps-cta a{display:inline-block;padding:14px 20px;background:#F2B84B;color:#17261F;text-decoration:none;font-weight:500}
-.mk-ps-cta a:hover,.mk-ps-cta a:focus-visible{background:#ffd27a}
+.mk-ps-cta a:hover,.mk-ps-cta a:focus-visible{background:#ffd27a;color:#17261F}
 .mk-ps-cta span{color:#9BACA4}
 #m-problems .mk-ps-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
 #m-problems .mk-ps-tile{min-height:0;padding:14px}
@@ -5376,7 +5378,7 @@ faqs
       REAL HARDWARE.<br>REAL CODE.<br><span>JUDGED</span> ON WHAT WORKS.
     </div>
     <p>Makeathon is the flagship hardware hackathon of the School of Electrical Engineering at VIT Vellore. Electrical and computer science, building the same machine.</p>
-    <div class="mk-mabout-cta"><a href="./makeathon-2027-brochure.pdf" download="Makeathon-2027-Brochure.pdf" class="mk-btn-outline">DOWNLOAD BROCHURE ↓</a></div>
+    <div class="mk-mabout-cta"><a href="./makeathon-2027-brochure.pdf" target="_blank" rel="noopener" class="mk-btn-primary">VIEW BROCHURE ↗</a></div>
   </section>
 
   <!-- Build section -->
