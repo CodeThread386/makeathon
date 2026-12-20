@@ -1,7 +1,7 @@
-// Event settings shared by the registration API and served to /register and /admin.
+// Event settings shared by the registration API and served to /register and /melonlusk.
 // Files in api/ that start with "_" are not deployed as Vercel functions.
 
-// Who can open /admin. ADMIN_EMAILS (comma-separated) replaces this list when set.
+// Who can open /melonlusk (the dashboard). ADMIN_EMAILS (comma-separated) replaces this list when set.
 const DEFAULT_ADMINS = ['sarthaktrivedi386@gmail.com', 'prakul.khebbur2024@vitstudent.ac.in'];
 
 export function adminEmails() {

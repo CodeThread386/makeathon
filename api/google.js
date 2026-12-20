@@ -9,7 +9,7 @@ import { EVENT } from './_lib/event.js';
 // on our pages and the Content-Security-Policy stays as it is.
 //
 // GET /api/google?status=1               -> { enabled, email, registrationOpen }
-// GET /api/google?next=register&join=… -> 302 to Google (next: register | admin)
+// GET /api/google?next=register&join=… -> 302 to Google (next: register | melonlusk, the dashboard; "admin" is still accepted)
 // GET /api/google?code=…&state=…        -> Google's callback: starts a session, 302 back
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -17,7 +17,7 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const COOKIE = 'mk_oauth';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BACK = /^\/(register|admin)(\?join=[A-Z0-9]{6})?$/;
+const BACK = /^\/(register|melonlusk)(\?join=[A-Z0-9]{6})?$/;
 
 const b64url = (value) => Buffer.from(value).toString('base64url');
 const enabled = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -36,9 +36,9 @@ function flowCookie(value, maxAge) {
   return parts.join('; ');
 }
 
-// Only ever back to /register (keeping a team invite) or /admin, never an arbitrary URL.
+// Only ever back to /register (keeping a team invite) or /melonlusk, never an arbitrary URL.
 function destination(next, join) {
-  if (next === 'admin') return '/admin';
+  if (next === 'melonlusk' || next === 'admin') return '/melonlusk';
   const code = String(join ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return code.length === 6 ? `/register?join=${code}` : '/register';
 }

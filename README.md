@@ -15,7 +15,7 @@ rather than copy wholesale.
 - `assets/` — files uploaded to the design (images, fonts, media)
 - `support.js`, `vendor/react*.js` — the runtime that renders the
   component in a browser; not part of the design.
-- `register.html`, `admin.html`, `portal.css` — the registration portal and
+- `register.html`, `melonlusk.html`, `portal.css` — the registration portal and
   the admin dashboard (see "Registration and admin" below).
 - `privacy.html`, `terms.html` — the privacy policy and terms of service, served
   at `/privacy` and `/terms` and linked from the site's footer and the Google
@@ -71,21 +71,21 @@ some browsers block the scripts over file://.
 ## Run and deploy
 
 - `npm ci`, then `npm run db:setup` once for a development database. It creates the `subscribers` table and applies everything in `db/migrations/` (the rate-limit table and the registration tables); it is safe to re-run.
-- `npm start` serves the site, `/register`, `/admin` and the API at http://localhost:8000. It reads `DATABASE_URL` and the mail settings below from `.env.local`, which `neon deploy` writes.
-- Vercel: import the repo and add `DATABASE_URL` and the mail settings as server-side environment variables. `vercel.json` serves the page at `/`, the portal at `/register` and the dashboard at `/admin`; each file in `api/` runs as a serverless function (`api/_lib/` is shared code, not a function). Before deploying, review and apply `db/migrations/001_subscription_rate_limits.sql`, `db/migrations/002_registration.sql` and `db/migrations/003_personal_email.sql` to the target database. Do not use a production connection for local development or preview deployments.
+- `npm start` serves the site, `/register`, `/melonlusk` and the API at http://localhost:8000. It reads `DATABASE_URL` and the mail settings below from `.env.local`, which `neon deploy` writes.
+- Vercel: import the repo and add `DATABASE_URL` and the mail settings as server-side environment variables. `vercel.json` serves the page at `/`, the portal at `/register` and the dashboard at `/melonlusk`; each file in `api/` runs as a serverless function (`api/_lib/` is shared code, not a function). Before deploying, review and apply `db/migrations/001_subscription_rate_limits.sql`, `db/migrations/002_registration.sql` and `db/migrations/003_personal_email.sql` to the target database. Do not use a production connection for local development or preview deployments.
 
 ## Registration and admin
 
 - **Register now** in the site's nav opens `/register`. It is open to undergraduate and postgraduate students of VIT and of any other college, and research scholars. A person signs in with their Google account (which also verifies their email), fills in their profile (VIT or external; student, professional or researcher; contact, education, VIT campus, registration number and hostel details, special requirements), then starts a team or joins one with its 6-character code or invite link. Teams have 3 to 5 members; the person who starts a team is its leader and can hand leadership to another member.
 - The leader picks the track and one of its four problem statements (Open Innovation teams write their own), picks the components the team needs from a searchable parts list, and submits the solution (title, summary, and links to a repository, a demo video and a document). Members see these read-only. The document is a link (Google Drive, OneDrive, Docs) rather than an upload, so no file storage is needed.
 - Everything is stored in the Neon database: `participants`, `teams`, `team_members`, `submissions`, plus `email_codes`, `sessions` and `rate_limits` for sign-in.
-- `/admin` shows every participant, team, component request (with totals across teams), submission and notify-me subscriber, with search, filters, a full-record view and CSV export. Only the addresses in `ADMIN_EMAILS` (comma-separated) can open it; when it is unset the admin is `sarthaktrivedi386@gmail.com`. Admins sign in the same way, with Google. Admin sessions last 12 hours, participant sessions 30 days.
+- `/melonlusk` shows every participant, team, component request (with totals across teams), submission and notify-me subscriber, with search, filters, a full-record view and CSV export. Only the addresses in `ADMIN_EMAILS` (comma-separated) can open it; when it is unset the admin is `sarthaktrivedi386@gmail.com`. Admins sign in the same way, with Google. Admin sessions last 12 hours, participant sessions 30 days.
 - Event settings live in `api/_lib/event.js`: team size, tracks, campuses, and switches that close registration, the components form or submissions. Each track holds its problem statements as `{ id: 'FW-01', title, problem, brief }` (twenty in all, from `Makeathon27_Problem_Statements_v7`); `/register` lists the title and problem and shows the brief for the one a team picks, and teams can only pick ids listed there. The home page shows the same statements (the Problems link on desktop, a section on mobile) from a copy embedded in `P-Breadboard.dc.html`: after changing them in `event.js`, run `node scripts/problem-statements.mjs` to update that copy.
-- **Parts list.** The Components step reads `hardware-components.csv` in the repo root (columns `Category`, `Component`, `Keywords`). Teams search it, filter by category and tap a part to add it, or add a part that is not listed by typing its name as a custom part; the saved list is `{ name, qty, notes }` per part, so `/admin` totals line up across teams. To change the list, edit the CSV (one part per row, ASCII only, `Keywords` are extra words the search matches) and deploy; no code change is needed. Keep it free of stock counts: the file is served publicly. The source spreadsheets (`*.xlsx`) and the problem-statement document (`*.docx`) are git-ignored for the same reason, since the site serves every file in the repo root.
+- **Parts list.** The Components step reads `hardware-components.csv` in the repo root (columns `Category`, `Component`, `Keywords`). Teams search it, filter by category and tap a part to add it, or add a part that is not listed by typing its name as a custom part; the saved list is `{ name, qty, notes }` per part, so `/melonlusk` totals line up across teams. To change the list, edit the CSV (one part per row, ASCII only, `Keywords` are extra words the search matches) and deploy; no code change is needed. Keep it free of stock counts: the file is served publicly. The source spreadsheets (`*.xlsx`) and the problem-statement document (`*.docx`) are git-ignored for the same reason, since the site serves every file in the repo root.
 
 ### Google sign-in
 
-"Continue with Google" appears on `/register` and `/admin` once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Any Google account can sign in (it is not limited to VIT accounts), and the email it returns is already verified by Google. A person who signs in with Google and later with an emailed code to the same address reaches the same registration.
+"Continue with Google" appears on `/register` and `/melonlusk` once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Any Google account can sign in (it is not limited to VIT accounts), and the email it returns is already verified by Google. A person who signs in with Google and later with an emailed code to the same address reaches the same registration.
 
 1. In [Google Cloud console](https://console.cloud.google.com/), create a project and open **Google Auth Platform → Branding** (older consoles: **APIs & Services → OAuth consent screen**, user type **External**). Fill it in as below (the live site answers on `www.makeathon.in`; `makeathon.in` redirects there):
 
@@ -110,7 +110,7 @@ Vercel preview deployments have their own URLs, which Google rejects unless each
 
 ### Email codes (optional)
 
-Sign-in is Google-only by default. To also offer a 6-digit code by email, for people who do not want to use a Google account, set the SMTP variables below; the option appears on `/register` and `/admin` as soon as `SMTP_HOST` is set, and disappears again if it is removed. Set these variables:
+Sign-in is Google-only by default. To also offer a 6-digit code by email, for people who do not want to use a Google account, set the SMTP variables below; the option appears on `/register` and `/melonlusk` as soon as `SMTP_HOST` is set, and disappears again if it is removed. Set these variables:
 
 | Variable | Example |
 | --- | --- |
