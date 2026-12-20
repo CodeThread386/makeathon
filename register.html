@@ -239,6 +239,69 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
   body.signin-view .gbtn{height:clamp(46px,6.4vh,52px)}
   body.signin-view .g-hint,body.signin-view .fine{font-size:15px}
 }
+
+/* How it works: four capsules on a winding line, then the register button.
+   Shown only with the sign-in screen. The line is drawn by the script at the end of the page. */
+.proc{display:none;position:relative;padding:clamp(28px,4vw,56px) var(--gut) clamp(56px,8vw,96px);border-top:1px solid var(--line)}
+body.signin-view .proc{display:block}
+/* first thing on the page for people who are signed out; the sign-in screen follows it */
+body.proc-first .proc{border-top:none;border-bottom:1px solid var(--line)}
+body.proc-first.signin-view .shell{min-height:0;align-items:start;padding-top:clamp(36px,5vw,64px)}
+body.proc-first.signin-view .rail{align-self:start}
+.proc-in{max-width:1200px;margin:0 auto}
+.proc-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 32px}
+.proc-head-l{max-width:780px}
+.proc-head h2{margin-top:12px;font-size:clamp(42px,5.4vw,70px)}
+.proc-head .lede{margin-top:14px}
+.proc-head .btn{flex:0 0 auto;height:56px;padding:0 32px;font-size:20px}
+.proc-flow{position:relative;margin-top:clamp(30px,4.4vw,52px)}
+.proc-line{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.pl-base{fill:none;stroke:rgba(237,241,239,.2);stroke-width:1.5;stroke-linecap:round}
+.pl-lit{fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(242,184,75,.5));transition:stroke-dashoffset 1.2s cubic-bezier(.45,.05,.25,1)}
+.pl-lit.on{stroke-dashoffset:0!important}
+.pl-node{fill:var(--bg);stroke:rgba(237,241,239,.5);stroke-width:1.5;transition:fill .45s ease,stroke .45s ease}
+.pl-node.on{fill:var(--amber);stroke:var(--amber)}
+.proc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cap+.cap{margin-top:-44px}
+.cap{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;width:47%;min-height:262px;padding:36px 58px 34px 48px;border:1px solid var(--line2);border-radius:999px;background:linear-gradient(180deg,rgba(31,50,41,.97),rgba(23,38,31,.98));box-shadow:0 30px 60px -38px rgba(0,0,0,.9)}
+.cap:nth-child(even){margin-left:auto}
+.cap-top{display:flex;align-items:center;gap:18px}
+.cap-n{flex:0 0 auto;display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(242,184,75,.7);border-radius:50%;font-family:var(--mono);font-size:15px;letter-spacing:.06em;color:var(--amber)}
+.cap-tag{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.cap h3{margin-top:5px;font-size:clamp(34px,3.4vw,44px)}
+.cap p{margin-top:16px;font-size:19px;line-height:1.42;color:var(--mute)}
+.cap-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:18px 0 0 10px;padding:0}   /* the 10px left margin cancels the capsule's uneven padding (48 left, 58 right) so the tags sit on its true centre */
+.cap-facts li{padding:5px 12px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.cap-facts b{margin-left:8px;font-weight:400;color:var(--amber)}
+.cap.hot{border-color:rgba(242,184,75,.7);box-shadow:0 0 0 1px rgba(242,184,75,.1),0 34px 70px -38px rgba(242,184,75,.5)}
+.cap.hot .cap-n{border-color:var(--amber);background-color:var(--amber);color:var(--bg)}
+.proc-end{position:relative;z-index:1;max-width:680px;margin:clamp(52px,7vw,80px) auto 0;padding:clamp(28px,4vw,44px) clamp(20px,4vw,48px);text-align:center}
+.proc-end h3{font-size:clamp(40px,5vw,60px)}
+.proc-end>p{max-width:46ch;margin:14px auto 0;font-size:19px;color:var(--mute)}
+.proc-end .btn{height:56px;margin-top:26px;padding:0 36px;font-size:21px}
+.proc-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin:32px 0 0;padding-top:24px;border-top:1px solid var(--line);text-align:left}
+.proc-facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.proc-facts dd{margin:5px 0 0;font-size:18px;line-height:1.2;color:var(--ink)}
+.proc-end-note{margin-top:20px;font-size:16px;line-height:1.45;color:var(--dim)}
+.proc.js .cap,.proc.js .proc-end{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease),border-color .5s ease}
+.proc.js .cap.seen,.proc.js .proc-end.seen{opacity:1;transform:none}
+@media (max-width:980px){
+  .proc-list{gap:60px}
+  .cap+.cap{margin-top:0}
+  .cap-facts{margin-left:0}
+  .proc-end{margin-top:60px}
+  .proc-head .btn{width:100%}
+  .cap{width:90%;min-height:0;padding:30px 28px 28px;border-radius:46px}
+  .cap-n{width:46px;height:46px;font-size:14px}
+  .cap h3{font-size:36px}
+  .cap p{font-size:18px}
+  .proc-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  .cap{width:94%;padding:26px 22px 24px;border-radius:38px}
+  .cap-top{gap:14px}
+  .cap-tag{font-size:10px;letter-spacing:.12em}
+}
 </style>
 </head>
 <body>
@@ -324,8 +387,7 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
           <div class="sub"><button type="button" class="ul" id="b-change">Change email</button><button type="button" class="ul" id="b-resend">Resend code</button></div>
           <p class="hint" style="margin-top:16px">The code expires in 10 minutes. If it has not arrived in a minute, check your spam folder.</p>
         </form>
-        <p class="fine" id="fine">By continuing you agree to the <a href="/terms">terms of service</a> and acknowledge the <a href="/privacy">privacy policy</a>.</p>
-        <div id="verified" hidden style="margin-top:28px">
+        <p class="fine" id="fine">By continuing you agree to the <a href="/terms">terms of service</a> and acknowledge the <a href="/privacy">privacy policy</a>.</p>        <div id="verified" hidden style="margin-top:28px">
           <div class="note ok"><span>Signed in as <b id="v-email"></b>.</span></div>
           <button class="btn" type="button" id="b-continue" style="margin-top:22px">Continue <span class="arr" aria-hidden="true">→</span></button>
         </div>
@@ -430,6 +492,59 @@ body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
   </main>
 </div>
 
+<!-- HOW IT WORKS: the script puts it first on the page when signed out, and under the sign-in screen when there is a notice to read first -->
+<section class="proc" id="procedure" aria-labelledby="h-proc">
+  <div class="proc-in">
+    <header class="proc-head">
+      <div class="proc-head-l">
+        <div class="eyebrow">How it works</div>
+        <h2 id="h-proc">From sign-up to the bench.</h2>
+        <p class="lede">Four steps, one shortlist, 36 hours in person. Here is exactly how it runs.</p>
+      </div>
+      <a class="btn proc-cta" href="/api/google?next=register" data-mode="google">Register now <span class="arr" aria-hidden="true">→</span></a>
+    </header>
+
+    <div class="proc-flow" id="proc-flow">
+      <svg class="proc-line" aria-hidden="true" focusable="false"></svg>
+      <ol class="proc-list">
+        <li class="cap">
+          <div class="cap-top"><span class="cap-n" aria-hidden="true">01</span><div><span class="cap-tag">Open until 27 Dec 2026</span><h3>Register</h3></div></div>
+          <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. You can keep refining it until submissions close.</p>
+          <ul class="cap-facts" aria-label="What you fill in"><li>Profile</li><li>Team</li><li>Track</li><li>Components</li><li>Idea</li></ul>
+        </li>
+        <li class="cap">
+          <div class="cap-top"><span class="cap-n" aria-hidden="true">02</span><div><span class="cap-tag">Idea screening</span><h3>Stage 1</h3></div></div>
+          <p>We read every idea and shortlist the strongest. A sharp problem, a clear approach and a realistic parts list are what make an entry stand out.</p>
+          <ul class="cap-facts" aria-label="What happens"><li>Every idea reviewed</li><li>Best ones shortlisted</li></ul>
+        </li>
+        <li class="cap">
+          <div class="cap-top"><span class="cap-n" aria-hidden="true">03</span><div><span class="cap-tag">Shortlist announced</span><h3>Notification</h3></div></div>
+          <p>Participants who make the shortlist are notified directly, with what they need to get ready for the build at VIT Vellore.</p>
+          <ul class="cap-facts" aria-label="What happens"><li>Shortlisted participants only</li></ul>
+        </li>
+        <li class="cap hot">
+          <div class="cap-top"><span class="cap-n" aria-hidden="true">04</span><div><span class="cap-tag">19–20 Jan 2027 · In person</span><h3>Stage 2</h3></div></div>
+          <p>Shortlisted teams come to Anna Auditorium, VIT Vellore and spend 36 hours building their solution on site. A prize pool of ₹1,00,000 goes to the winning teams, and every participating team receives a digital certificate.</p>
+          <ul class="cap-facts" aria-label="Entry fee"><li>VIT students<b>Free</b></li><li>External<b>₹500 per person</b></li></ul>
+        </li>
+      </ol>
+
+      <div class="card hot proc-end" id="proc-end">
+        <h3>Ready to build?</h3>
+        <p id="proc-end-p">Use the same Google account any time to pick up where you left off.</p>
+        <a class="btn proc-cta" href="/api/google?next=register" data-mode="google">Register now <span class="arr" aria-hidden="true">→</span></a>
+        <dl class="proc-facts">
+          <div><dt>Team size</dt><dd>3 to 5 members</dd></div>
+          <div><dt>Closes</dt><dd>27 Dec 2026</dd></div>
+          <div><dt>Event</dt><dd>19–20 Jan 2027</dd></div>
+          <div><dt>Venue</dt><dd>Anna Auditorium, VIT Vellore</dd></div>
+        </dl>
+        <p class="proc-end-note">Every participating team keeps full ownership of its project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -455,6 +570,7 @@ const AUTH_MSG = {
   unavailable: 'Sign-in is not available right now. Please try again later.',
 };
 const authStatus = new URLSearchParams(location.search).get('auth');
+const authErr = !!(authStatus && AUTH_MSG[authStatus]);   // a failed Google sign-in: its message is shown before "How it works"
 if (authStatus) {
   const u = new URL(location.href); u.searchParams.delete('auth');
   history.replaceState(null, '', u.pathname + u.search + u.hash);
@@ -581,7 +697,8 @@ function go(step, opts) {
   const url = location.pathname + location.search + '#' + step;
   if (location.hash !== '#' + step) history.replaceState(null, '', url);
   const chip = $('.step[data-step="' + step + '"]');
-  if (chip && chip.scrollIntoView && window.innerWidth <= 960) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // centre the chip in the step row; sideways only, so the page itself never jumps (the sign-in screen can sit below "How it works")
+  if (chip && window.innerWidth <= 960) { const row = $('#steps'); row.scrollTo({ left: chip.offsetLeft + chip.offsetWidth / 2 - row.clientWidth / 2, behavior: 'smooth' }); }
   if (opts.focus !== false) {
     const h = $('#h-' + step);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -693,9 +810,36 @@ async function setupSignin() {
       ? 'Sign in with a Google account, or get a 6-digit code by email. Registered already? Use the same account to pick up where you left off.'
       : 'Sign in with a Google account: personal Gmail, college or work. Registered already? Use the same account to continue.')
     : 'Start with your email. We send a 6-digit code to confirm it is yours. Registered already? Use the same email to pick up where you left off.';
+  // "How it works" leads the page when signed out; its Register buttons do whatever the main sign-in does
+  procFirst(out && !authErr);
+  const mode = !out ? 'go' : google ? 'google' : email ? 'top' : 'none';
+  $$('.proc-cta').forEach((cta) => {
+    cta.dataset.mode = mode;
+    cta.hidden = mode === 'none';
+    cta.href = mode === 'google' ? '/api/google?' + q : '#main';
+    cta.firstChild.nodeValue = (mode === 'go' ? 'Continue registration' : 'Register now') + ' ';
+  });
+  $('#proc-end-p').textContent = mode === 'none' ? 'Sign-in is not available right now. Please try again later, or write to enquiry@makeathon.in.'
+    : mode === 'go' ? 'You are signed in. Pick up where you left off.'
+    : mode === 'top' ? 'Use the same email any time to pick up where you left off.'
+    : 'Use the same Google account any time to pick up where you left off.';
+}
+function procFirst(on) {
+  const proc = $('#procedure'), shell = $('.shell');
+  if (on) { if (proc.nextElementSibling !== shell) shell.before(proc); } else if (shell.nextElementSibling !== proc) shell.after(proc);
+  document.body.classList.toggle('proc-first', on);
 }
 $('#g-btn').addEventListener('click', (e) => { e.currentTarget.setAttribute('aria-busy', 'true'); });
-window.addEventListener('pageshow', () => $('#g-btn').removeAttribute('aria-busy'));
+window.addEventListener('pageshow', () => { $('#g-btn').removeAttribute('aria-busy'); $$('.proc-cta').forEach((a) => a.removeAttribute('aria-busy')); });
+$$('.proc-cta').forEach((a) => a.addEventListener('click', (e) => {
+  const mode = a.dataset.mode;
+  if (mode === 'google') { a.setAttribute('aria-busy', 'true'); return; }
+  e.preventDefault();
+  if (mode === 'go') { go(firstStep() === 'verify' ? 'profile' : firstStep()); return; }
+  // emailed codes: the email form is on the sign-in screen, under "How it works"
+  $('.shell').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const i = $('#in-email'); if (i && !i.closest('[hidden]')) i.focus({ preventScroll: true });
+}));
 
 // ---------- 02 profile ----------
 const PF = $('#f-profile');
@@ -1360,6 +1504,9 @@ function showSoon() {
   STEPS.forEach((k) => { $('#p-' + k).hidden = true; });
   $('#steps').hidden = true;
   $('#p-soon').hidden = false;
+  $$('.proc-cta').forEach((a) => { a.hidden = true; });
+  procFirst(false);
+  $('#proc-end-p').textContent = 'Registration has not opened yet. The sign-up link will be announced on the site.';
   document.body.classList.add('signin-view');
   renderSteps();
 }
@@ -1392,6 +1539,64 @@ async function boot() {
   }
 }
 boot();
+})();
+</script>
+<script>
+// "How it works": draws the line through the four capsules and the register card, and lights it up as they scroll into view.
+// Capsule 1 left, 2 lower right, 3 lower left, 4 lower right. On wide screens each line leaves the inner end of a capsule
+// sideways and curves down into the top edge of the next; when there is no room for that (phones) it drops from the
+// bottom edge to the top edge in a soft S. Positions are measured, so it follows any text length or screen width.
+(function () {
+  var sec = document.getElementById('procedure');
+  if (!sec) return;
+  var box = document.getElementById('proc-flow'), svg = box.querySelector('.proc-line');
+  var items = [].slice.call(box.querySelectorAll('.cap')).concat([document.getElementById('proc-end')]);
+  var NS = 'http://www.w3.org/2000/svg';
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var segs = [];
+  function mk(tag, cls) { var n = document.createElementNS(NS, tag); n.setAttribute('class', cls); svg.appendChild(n); return n; }
+  for (var i = 0; i < items.length - 1; i++) segs.push({ base: mk('path', 'pl-base'), lit: mk('path', 'pl-lit'), a: mk('rect', 'pl-node'), b: mk('rect', 'pl-node') });
+  function geo(el) { var l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight; return { l: l, t: t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 }; }
+  function node(n, x, y) { n.setAttribute('x', x - 4.5); n.setAttribute('y', y - 4.5); n.setAttribute('width', 9); n.setAttribute('height', 9); n.setAttribute('transform', 'rotate(45 ' + x + ' ' + y + ')'); }
+  function draw() {
+    var w = box.offsetWidth, h = box.offsetHeight;
+    if (!w || !h) return;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    for (var i = 0; i < segs.length; i++) {
+      var a = geo(items[i]), b = geo(items[i + 1]), s = segs[i];
+      var dir = b.cx > a.cx ? 1 : -1, sx = dir > 0 ? a.r : a.l, sy = a.cy, ex = b.cx, ey = b.t, d;
+      if (dir * (ex - sx) > 28) {            // sideways out of the capsule's end, then down into the next one's top edge
+        var k = 0.6;
+        d = 'M' + sx + ' ' + sy + ' C' + (sx + k * (ex - sx)) + ' ' + sy + ' ' + ex + ' ' + (ey - k * (ey - sy)) + ' ' + ex + ' ' + ey;
+      } else {                               // no room beside it: bottom edge to top edge
+        sx = a.cx; sy = a.b; var m = (sy + ey) / 2;
+        d = 'M' + sx + ' ' + sy + ' C' + sx + ' ' + m + ' ' + ex + ' ' + m + ' ' + ex + ' ' + ey;
+      }
+      s.base.setAttribute('d', d); s.lit.setAttribute('d', d);
+      var len = s.lit.getTotalLength();
+      s.lit.style.strokeDasharray = len; s.lit.style.strokeDashoffset = len;
+      node(s.a, sx, sy); node(s.b, ex, ey);
+    }
+  }
+  function light(i) {
+    var s = segs[i]; if (!s) return;
+    s.a.classList.add('on'); s.lit.classList.add('on');
+    setTimeout(function () { s.b.classList.add('on'); }, still ? 0 : 950);
+  }
+  function reveal(el) {
+    el.classList.add('seen');
+    var i = items.indexOf(el);
+    setTimeout(function () { light(i); }, still ? 0 : 350);
+  }
+  sec.classList.add('js');
+  var io = !still && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); reveal(en.target); } });
+  }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' }) : null;
+  items.forEach(function (el) { if (io) io.observe(el); else reveal(el); });
+  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
+  window.addEventListener('resize', draw);
+  window.addEventListener('load', draw);
+  draw();
 })();
 </script>
 </body>
