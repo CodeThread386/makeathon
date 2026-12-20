@@ -194,15 +194,20 @@ body.pk-on .toast{bottom:104px}
   .shell{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:22px}
   .rail{position:static}
   .rail .eyebrow,.rail-h,.facts{display:none}
-  .steps{display:flex;gap:8px;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) 2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
-  .steps::-webkit-scrollbar{display:none}
+  /* every step stays in view: two even lines of three equal chips, no sideways scrolling */
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0}
   .steps::before{display:none}
-  .steps li{flex:0 0 auto;scroll-snap-align:start}
-  .step{grid-template-columns:9px auto auto;gap:0 9px;padding:10px 14px;border:1px solid var(--line)}
+  .steps li{min-width:0}
+  .step{grid-template-columns:9px auto auto;justify-content:center;gap:0 clamp(6px,1.8vw,9px);padding:10px clamp(4px,1.6vw,14px);border:1px solid var(--line)}
   .step .st{display:none}
-  .step .name{font-size:17px}
+  .step .name{font-size:clamp(11.5px,3.6vw,17px)}
   .step.now{border-color:var(--amber)}
   .head{margin-bottom:26px}
+}
+@media (max-width:600px){
+  /* the 01 to 06 numbers give way so the longest names fit a third of the width */
+  .step{grid-template-columns:9px auto}
+  .step .num{display:none}
 }
 @media (max-width:760px){
   .split{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +239,7 @@ body.signin-view .g-hint{margin-top:clamp(8px,1.4vh,14px)}
 body.signin-view .fine{margin-top:clamp(10px,2vh,22px)}
 @media (max-width:960px){
   body.signin-view .shell{min-height:0;align-items:start;padding-top:clamp(12px,2.4vh,22px);padding-bottom:clamp(12px,2.4vh,24px);gap:clamp(12px,2.6vh,26px)}
-  body.signin-view .step{padding:clamp(6px,1.2vh,10px) 12px}
+  body.signin-view .step{padding-top:clamp(6px,1.2vh,10px);padding-bottom:clamp(6px,1.2vh,10px)}
   body.signin-view .signin h2{font-size:clamp(34px,min(11.5vw,7vh),64px)}
   body.signin-view .gbtn{height:clamp(46px,6.4vh,52px)}
   body.signin-view .g-hint,body.signin-view .fine{font-size:15px}
@@ -248,6 +253,14 @@ body.signin-view .proc{display:block}
 body.proc-first .proc{border-top:none;border-bottom:1px solid var(--line)}
 body.proc-first.signin-view .shell{min-height:0;align-items:start;padding-top:clamp(36px,5vw,64px)}
 body.proc-first.signin-view .rail{align-self:start}
+/* While the page asks the server who is here, show only what is certain: new visitors get the
+   map straight away, people who have been here before get a plain loading line. Neither sees the
+   step list (the sidebar) until the page knows which screen they belong on. */
+body.booting .rail{display:none}
+body.booting .shell{grid-template-columns:minmax(0,1fr)}
+body.booting.boot-proc .shell{display:none}
+body.booting.boot-proc .proc{display:block}
+body.booting .proc-cta{visibility:hidden}
 .proc-in{max-width:1200px;margin:0 auto}
 .proc-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 32px}
 .proc-head-l{max-width:780px}
@@ -302,9 +315,30 @@ body.proc-first.signin-view .rail{align-self:start}
   .cap-top{gap:14px}
   .cap-tag{font-size:10px;letter-spacing:.12em}
 }
+/* very narrow phones: the signed-in bar (logo, Sign out, Site) has to fit on one line */
+@media (max-width:360px){
+  .bar{gap:10px}
+  .logo{font-size:17px;letter-spacing:.1em;gap:7px}
+  .bar-r{gap:12px;letter-spacing:.08em}
+}
 </style>
 </head>
-<body>
+<body class="booting">
+<script>
+/* Decide what to show before the first paint. Someone who has signed in here before (or is coming
+   back from Google, or from a team link) waits on a plain loading line; everyone else sees the map. */
+(function () {
+  var b = document.body, back = false;
+  try {
+    back = !!localStorage.getItem('mk-reg') || /[?&](auth|join)=/.test(location.search);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="/api/google"]');
+      if (a) try { localStorage.setItem('mk-reg', '1'); } catch (x) {}
+    });
+  } catch (x) {}
+  if (!back) b.className += ' boot-proc proc-first';
+})();
+</script>
 <a class="skip" href="#main">Skip to the form</a>
 <header class="bar">
   <a class="logo" href="/" aria-label="Makeathon 2027 home">MAKEATHON <b>2027</b></a>
@@ -696,9 +730,6 @@ function go(step, opts) {
   renderSteps();
   const url = location.pathname + location.search + '#' + step;
   if (location.hash !== '#' + step) history.replaceState(null, '', url);
-  const chip = $('.step[data-step="' + step + '"]');
-  // centre the chip in the step row; sideways only, so the page itself never jumps (the sign-in screen can sit below "How it works")
-  if (chip && window.innerWidth <= 960) { const row = $('#steps'); row.scrollTo({ left: chip.offsetLeft + chip.offsetWidth / 2 - row.clientWidth / 2, behavior: 'smooth' }); }
   if (opts.focus !== false) {
     const h = $('#h-' + step);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1498,8 +1529,16 @@ $('#main').addEventListener('click', (e) => { const b = e.target.closest('[data-
 window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (STEPS.includes(k) && k !== current) go(k); });
 
 // Until registration starts, people without a registration see a notice instead of the sign-in.
+// Leaves the loading state. The flag only changes when the server really answered, so a failed
+// request does not make a returning person look new.
+function bootDone(answered = true) {
+  document.body.classList.remove('booting', 'boot-proc');
+  if (!answered) return;
+  try { if (S) localStorage.setItem('mk-reg', '1'); else localStorage.removeItem('mk-reg'); } catch (e) {}
+}
 function showSoon() {
   soon = true;
+  bootDone();
   $('#loading').hidden = true;
   STEPS.forEach((k) => { $('#p-' + k).hidden = true; });
   $('#steps').hidden = true;
@@ -1517,6 +1556,7 @@ async function boot() {
   } catch (e) {
     S = null;
     if (e.status !== 401) {
+      bootDone(false);
       $('#loading').hidden = true;
       const b = $('#boot-error');
       b.hidden = false;
@@ -1529,6 +1569,7 @@ async function boot() {
     try { providers = await api('/api/google?status=1'); } catch (e) { providers = { enabled: false, email: false }; }
   }
   if (providers.registrationOpen === false && !(S && S.profile)) { showSoon(); return; }
+  bootDone();
   $('#loading').hidden = true;
   const want = location.hash.slice(1);
   go(STEPS.includes(want) && status()[want] !== 'locked' && want !== 'verify' ? want : firstStep(), { focus: false });
