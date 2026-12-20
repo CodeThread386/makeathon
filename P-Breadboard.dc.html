@@ -1498,6 +1498,13 @@ html.mk-ph3d .mk-mhero { display: none !important; }   /* the live board has its
 window.__mkGPU = (function () { var o = { soft: true, low: true, r: '' }; try { var c = document.createElement('canvas'), g = c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!g) return o; var e = g.getExtension('WEBGL_debug_renderer_info'), r = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '', l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); var mob = false; try { mob = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (x) {} o.r = r; o.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r); o.low = mob || (/intel/i.test(r) && !/iris|arc/i.test(r)) || /mali|adreno|powervr|vivante|tegra|videocore/i.test(r); } catch (x) {} return o; })();
 window.__mkSoft = window.__mkGPU.soft;
 try { if (matchMedia('(max-width: 1023px), (max-width: 1366px) and (max-aspect-ratio: 4/5)').matches && !window.__mkGPU.soft && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('mk-ph3d'); } catch (e) {}
+/* Phones and tablets show one section at a time (see the tab rules in the mobile styles). The attribute on <html> picks the
+   section; it is set here, before the first paint, from the address, and the script at the end of the mobile layout keeps it up. */
+window.mkTabOf = function (id) {
+  var m = { 'top-mobile': 'home', 'm-hero': 'home', 'm-about': 'home', about: 'home', 'm-build': 'build', build: 'build', 'm-archive': 'archive', archive: 'archive', 'm-next': 'next', next: 'next', 'm-problems': 'problems', problems: 'problems', 'm-why': 'why', why: 'why', 'm-hosts': 'why', hosts: 'why', 'm-faq': 'faq', faq: 'faq', 'm-contact': 'faq', contact: 'faq', 'm-notify': 'faq', notify: 'faq' };
+  return m[id] || '';
+};
+try { document.documentElement.setAttribute('data-mk-tab', window.mkTabOf(location.hash.slice(1)) || 'home'); } catch (e) {}
 /* MKFX — the loader and the surroundings.
    Loader: the Makeathon mark is drafted line by line, filled, and flown into its place in the hero.
    Backgrounds (behind the 3D board, swapped by a scanner wipe): light running along the mat's grid (hero),
@@ -1750,12 +1757,55 @@ try { if (matchMedia('(max-width: 1023px), (max-width: 1366px) and (max-aspect-r
   FX.stop = function () { cancelAnimationFrame(raf); window.removeEventListener('resize', FX.onResize); S = null; };
 })();
 
+
 </script>
+<style>
+/* ── Section tabs (phones and tablets): one section on the page at a time ──
+   The attribute on <html> (data-mk-tab, set in the head and kept up by the script after the mobile layout) names the
+   section on show; everything tagged with another section is taken out. The tab grid and the prev / next links move
+   between them. Without the attribute (no script) the whole page shows, as before. */
+.mk-mtabs,.mk-mpager{display:none}
+@media (max-width:1023px),(max-width:1366px) and (max-aspect-ratio:4/5){
+  html[data-mk-tab="home"] [data-mk-tab]:not([data-mk-tab~="home"]),
+  html[data-mk-tab="build"] [data-mk-tab]:not([data-mk-tab~="build"]),
+  html[data-mk-tab="archive"] [data-mk-tab]:not([data-mk-tab~="archive"]),
+  html[data-mk-tab="next"] [data-mk-tab]:not([data-mk-tab~="next"]),
+  html[data-mk-tab="problems"] [data-mk-tab]:not([data-mk-tab~="problems"]),
+  html[data-mk-tab="why"] [data-mk-tab]:not([data-mk-tab~="why"]),
+  html[data-mk-tab="faq"] [data-mk-tab]:not([data-mk-tab~="faq"]){display:none!important}
+  .mk-mtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:18px var(--mk-pad,22px) 8px;position:relative;z-index:2}
+  .mk-mtabs a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 4px;border:1px solid rgba(237,241,239,.2);background:rgba(23,38,31,.7);color:#C1CBC6;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-decoration:none;text-transform:uppercase;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:border-color .2s ease,color .2s ease,background-color .2s ease}
+  .mk-mtabs a:hover,.mk-mtabs a:focus-visible{color:#EDF1EF;border-color:rgba(237,241,239,.45)}
+  .mk-mtabs a:active{background:rgba(242,184,75,.12)}
+  .mk-mtabs a[aria-current]{border-color:#F2B84B;color:#F2B84B;background:rgba(242,184,75,.09)}
+  .mk-mtabs a.mk-mtab-cta,.mk-mtabs a.mk-mtab-cta:hover,.mk-mtabs a.mk-mtab-cta:focus,.mk-mtabs a.mk-mtab-cta:visited{background:#F2B84B;border-color:#F2B84B;color:#17261F;font-weight:500}
+  .mk-mtabs a.mk-mtab-cta:active{background:#ffd27a}
+  .mk-mpager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:26px var(--mk-pad,22px) 44px}
+  .mk-mpager a{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:68px;padding:14px 16px;border:1px solid rgba(237,241,239,.2);color:#EDF1EF;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:border-color .2s ease,background-color .2s ease}
+  .mk-mpager a[hidden]{display:none}
+  .mk-mpager small{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:#F2B84B}
+  .mk-mpager b{font-weight:600;font-size:22px;letter-spacing:.08em;line-height:1}
+  .mk-mpager .mk-mpg-next{align-items:flex-end;text-align:right;border-color:rgba(242,184,75,.55)}
+  .mk-mpager a:active{background:rgba(242,184,75,.1)}
+  .mk-mpager a:hover{color:#EDF1EF}
+  .mk-mpager.is-one{grid-template-columns:minmax(0,1fr)}
+  /* the live board on a GPU phone is the home screen only; the other sections start under the fixed bars */
+  html.mk-ph3d[data-mk-tab]:not([data-mk-tab="home"]) .mk-desktop-theater{display:none!important}
+  html.mk-ph3d[data-mk-tab]:not([data-mk-tab="home"]) .mk-mtabs{margin-top:94px}
+  html.mk-ph3d[data-mk-tab]:not([data-mk-tab="home"]) .k-flow{display:none!important}
+}
+@media (min-width:700px) and (max-width:1023px),(min-width:700px) and (max-width:1366px) and (max-aspect-ratio:4/5){
+  .mk-mtabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.mk-mtabs a,.mk-mpager a{transition:none}}
+</style>
 <script src="./support.js" defer></script>
 <style>
 /* Problem statements: a panel over the desktop scene (#problems) and a section in the mobile layout (#m-problems) */
 .mk-ps-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,26,21,.97);overflow-y:auto;overscroll-behavior:contain;color:#EDF1EF;font-family:'Barlow Condensed',sans-serif;-webkit-font-smoothing:antialiased}
 .mk-ps-ov[hidden]{display:none}
+.mk-ps-ov::-webkit-scrollbar{width:12px}.mk-ps-ov::-webkit-scrollbar-track{background:#111b16;border-left:1px solid rgba(237,241,239,.09)}.mk-ps-ov::-webkit-scrollbar-thumb{background:#F2B84B;border:4px solid #111b16;border-radius:0;min-height:56px}.mk-ps-ov::-webkit-scrollbar-thumb:hover{background:#ffd27a}
+@supports not selector(::-webkit-scrollbar){.mk-ps-ov{scrollbar-width:thin;scrollbar-color:#F2B84B #111b16}}
 .mk-ps-ovin{max-width:1180px;margin:0 auto;padding:40px 48px 72px}
 .mk-ps-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(237,241,239,.18)}
 .mk-ps-eb{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.18em;color:#F2B84B}
@@ -2079,7 +2129,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <div ref="{{qRingRef}}" class="k-rp"><div class="k-rs"></div><div ref="{{qProbeRef}}" class="k-probe k-mono"></div></div>
 <div ref="{{qDotRef}}" class="k-dp"><div class="k-ds"></div></div>
 </div>
-<div class="mk-desktop-theater" style="position: relative; height: calc(2150vh + 3400px)">
+<div class="mk-desktop-theater" style="position: relative; height: calc(940vh + 3400px)">
 <div style="position: sticky; top: 0px; height: 100vh; overflow: hidden; contain: layout paint; background-color: #17261F">
 <div class="k-grid k-mat" aria-hidden="true"></div>
 <div class="k-clip">
@@ -2658,6 +2708,8 @@ qProbeRef = (el) => { this.qProbeEl = el; };
 qFadeRef = (el) => { this.qFadeEl = el; };
 // where each part has finished its scroll animation: the words in, step 01's card and specs, the code typed and
 // uploaded, the counters at their totals, every spec row confirmed; the nav and the next-section button land here
+// screens of scroll per screen of the scene (see qMap): the opening, and the part after the firmware code
+qKa = 1.8; qKt = 2.5;
 qAt = { about: 2.85, build: 4.45, firmware: 12.34, works: 13.3, archive: 15.5, next: 21.05, notify: 22.35, why: 23.9, faq: 25.6, hosts: 27.3 };
 qFlowRef = (el) => { this.qFlowEl = el; };
 qGo(screens) {
@@ -2862,7 +2914,26 @@ if (this.qEl) this.qEl.setAttribute('data-drag', 'on');
 qPointerUp(e) {
 if (this.qDrag) { if (performance.now() - this.qDrag.t > 80) { this.qOrb.va = 0; this.qOrb.ve = 0; } this.qDrag = null; if (this.qEl) this.qEl.removeAttribute('data-drag'); }
 }
+// Shorter page. The scene still plays its whole timeline (qMap0 / qUnmap0 below are the original screen-to-scene mapping,
+// untouched); these two wrap it and squeeze the stretches that are only travel and waiting: the opening (before the build
+// steps) by qKa, and everything after the firmware code (about, archive, next, why, faq, hosts) by qKt. The build steps and
+// the typed firmware keep their wheel-notch scrolling. The theater's height in the template must match:
+// calc((3.8 / qKa + 0.35 + 17.35 / qKt) * 100vh + 3400px).
+qSq(h) {
+const w = 100 / h, T0 = 4.15 + 34 * w, H = 3.8 / this.qKa, Lm = T0 - 3.8;
+return { T0, H, Lm };
+}
 qMap(s) {
+const q = this.qSq(this.qEl?.clientHeight || this.state.h || 900);
+const old = s <= q.H ? s * this.qKa : s <= q.H + q.Lm ? 3.8 + (s - q.H) : q.T0 + (s - q.H - q.Lm) * this.qKt;
+return this.qMap0(old);
+}
+qUnmap(l) {
+const q = this.qSq(this.qEl?.clientHeight || this.state.h || 900);
+const o = this.qUnmap0(l);
+return o <= 3.8 ? o / this.qKa : o <= q.T0 ? q.H + (o - 3.8) : q.H + q.Lm + (o - q.T0) / this.qKt;
+}
+qMap0(s) {
 const height = this.qEl?.clientHeight || this.state.h || 900, wheel = 100 / height;
 const physical = [3.8, 3.8 + 2 * wheel, 3.8 + 4 * wheel, 3.8 + 6 * wheel, 3.8 + 8 * wheel, 3.8 + 10 * wheel];
 const logical = [3.8, 4.95, 6.05, 7.15, 8.7, 9.45];
@@ -2876,7 +2947,7 @@ if (s < codeStart) return s + buildOffset;
 if (s < codeEnd) return 9.8 + (s - codeStart) * (11.65 - 9.8) / (codeEnd - codeStart);
 return s + 11.65 - codeEnd;
 }
-qUnmap(s) {
+qUnmap0(s) {
 const height = this.qEl?.clientHeight || this.state.h || 900, wheel = 100 / height;
 const physical = [3.8, 3.8 + 2 * wheel, 3.8 + 4 * wheel, 3.8 + 6 * wheel, 3.8 + 8 * wheel, 3.8 + 10 * wheel];
 const logical = [3.8, 4.95, 6.05, 7.15, 8.7, 9.45];
@@ -5215,7 +5286,7 @@ faqs
   var isPs = function (h) { return h === '#problems' || h === '#m-problems'; };
   var mobile = function () { var m = document.querySelector('.mk-mobile'); return !!m && getComputedStyle(m).display !== 'none'; };
   function open() {
-    if (mobile()) { var sec = document.getElementById('m-problems'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (mobile()) { if (window.mkTab) { window.mkTab.show('problems', 'm-problems'); return; } var sec = document.getElementById('m-problems'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); return; }
     last = document.activeElement;
     ov.hidden = false;
     ov.scrollTop = 0;
@@ -5317,7 +5388,7 @@ faqs
   </div>
 
   <!-- Hero -->
-  <section class="mk-mhero" id="m-hero">
+  <section class="mk-mhero" id="m-hero" data-mk-tab="home">
     <div class="mk-mhero-grid" aria-hidden="true"></div>
     <div class="mk-h">
       <div class="mk-hmark">
@@ -5347,8 +5418,20 @@ faqs
     </div>
   </section>
 
+  <!-- Section tabs: the page shows one section at a time; the tab rules are in the mobile styles -->
+  <nav class="mk-mtabs" id="mk-mtabs" aria-label="Sections">
+    <a href="#m-hero" data-tab="home">HOME</a>
+    <a href="#m-build" data-tab="build">BUILD</a>
+    <a href="#m-archive" data-tab="archive">ARCHIVE</a>
+    <a href="#m-next" data-tab="next">NEXT</a>
+    <a href="#m-problems" data-tab="problems">PROBLEMS</a>
+    <a href="#m-why" data-tab="why">WHY</a>
+    <a href="#m-faq" data-tab="faq">FAQ</a>
+    <a href="/register" class="mk-mtab-cta">REGISTER</a>
+  </nav>
+
   <!-- Stats bar -->
-  <div class="mk-mstats" aria-label="Makeathon 2026 statistics">
+  <div class="mk-mstats" data-mk-tab="home" aria-label="Makeathon 2026 statistics">
     <div class="mk-mstat">
       <div class="mk-mstat-num">40<span style="color:#F2B84B">+</span></div>
       <div class="mk-mstat-label">TEAMS</div>
@@ -5372,7 +5455,7 @@ faqs
   </div>
 
   <!-- About section -->
-  <section class="mk-msec" id="m-about">
+  <section class="mk-msec" id="m-about" data-mk-tab="home">
     <div class="mk-msec-label">ABOUT · MAKEATHON 2027</div>
     <div class="mk-mabout-words">
       REAL HARDWARE.<br>REAL CODE.<br><span>JUDGED</span> ON WHAT WORKS.
@@ -5382,7 +5465,7 @@ faqs
   </section>
 
   <!-- Build section -->
-  <section class="mk-msec" id="m-build">
+  <section class="mk-msec" id="m-build" data-mk-tab="build">
     <div class="mk-msec-label">BUILD · PHASE 2</div>
     <h2>EVERY BUILD<br>STARTS IN<br>PIECES.</h2>
     <p>Hardware, firmware, software — three disciplines, one machine. Makeathon judges the assembled system, not the sum of its parts.</p>
@@ -5415,7 +5498,7 @@ faqs
   </section>
 
   <!-- Archive section -->
-  <section class="mk-msec" id="m-archive">
+  <section class="mk-msec" id="m-archive" data-mk-tab="archive">
     <div class="mk-msec-label">ARCHIVE · MAKEATHON 2026</div>
     <h2>LAST TIME,<br>ON THE BENCH.</h2>
     <p>350 people. 60 teams. 20 colleges. 36 hours. What they built is in the record.</p>
@@ -5437,7 +5520,7 @@ faqs
   </section>
 
   <!-- Next edition section -->
-  <section class="mk-msec" id="m-next">
+  <section class="mk-msec" id="m-next" data-mk-tab="next">
     <div class="mk-msec-label">NEXT EDITION</div>
     <h2>THE NEXT<br>EDITION IS<br>BEING<br>ENGINEERED.</h2>
     <p>Dates, venue, tracks, problem statements and prizes are confirmed. Registrations are open: choose your problem statement when you register.</p>
@@ -5488,14 +5571,14 @@ faqs
 
   <!-- Why Makeathon section -->
   <!-- Problem statements section -->
-  <section class="mk-msec" id="m-problems">
+  <section class="mk-msec" id="m-problems" data-mk-tab="problems">
     <div class="mk-msec-label">PROBLEM STATEMENTS</div>
     <h2>PICK YOUR<br>TRACK.</h2>
     <p>Five technical tracks with four problem statements each, and Open Innovation. Pick a track, then one of its problem statements when you register.</p>
     <div data-ps="m"></div>
   </section>
 
-  <section class="mk-msec" id="m-why">
+  <section class="mk-msec" id="m-why" data-mk-tab="why">
     <div class="mk-msec-label">WHY MAKEATHON</div>
     <h2>WHY<br>MAKEATHON?</h2>
     <div class="mk-mcards">
@@ -5543,7 +5626,7 @@ faqs
   </section>
 
   <!-- Hosts section -->
-  <section class="mk-msec" id="m-hosts">
+  <section class="mk-msec" id="m-hosts" data-mk-tab="why">
     <div class="mk-msec-label">HOSTS · MAKEATHON 2027</div>
     <h2>VIT × SELECT.</h2>
     <div class="mk-mhosts-grid">
@@ -5577,7 +5660,7 @@ faqs
   </section>
 
   <!-- FAQ section -->
-  <section class="mk-msec" id="m-faq">
+  <section class="mk-msec" id="m-faq" data-mk-tab="faq">
     <div class="mk-msec-label">FAQ</div>
     <h2>QUESTIONS,<br>ANSWERED.</h2>
     <div class="mk-mfaq" id="mk-mfaq-list">
@@ -5670,7 +5753,7 @@ faqs
   </section>
 
   <!-- Notify / Sign-up section -->
-  <div class="mk-mnotify" id="m-notify">
+  <div class="mk-mnotify" id="m-notify" data-mk-tab="next">
     <div class="mk-mnotify-bg" aria-hidden="true"></div>
     <div style="position:relative">
       <div class="mk-msec-label">REGISTRATION</div>
@@ -5685,6 +5768,12 @@ faqs
       </div>
     </div>
   </div>
+
+  <!-- Previous / next section -->
+  <nav class="mk-mpager" id="mk-mpager" aria-label="Previous and next section">
+    <a class="mk-mpg-prev" href="#m-hero"><small>BACK</small><b>HOME</b></a>
+    <a class="mk-mpg-next" href="#m-build"><small>NEXT</small><b>THE BUILD</b></a>
+  </nav>
 
   <!-- Footer -->
   <footer class="mk-mfooter">
@@ -6019,6 +6108,60 @@ function mkMobileSubmit() {
   window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
   // a phone that cannot run the live board drops back to this layout
   new MutationObserver(function () { boot(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+// Section tabs for the phone layout: the attribute on <html> picks the section on show (the rules are in the tab styles).
+(function () {
+  var de = document.documentElement;
+  var TABS = [['home', '#m-hero', 'HOME'], ['build', '#m-build', 'THE BUILD'], ['archive', '#m-archive', 'ARCHIVE'], ['next', '#m-next', "WHAT'S NEXT"], ['problems', '#m-problems', 'PROBLEMS'], ['why', '#m-why', 'WHY'], ['faq', '#m-faq', 'FAQ']];
+  function inUse() { var m = document.querySelector('.mk-mobile'); return !!m && getComputedStyle(m).display !== 'none'; }
+  // on a GPU phone the story's own scroller carries the page, not the window
+  function scroller() {
+    if (!de.classList.contains('mk-ph3d')) return null;
+    var a = document.querySelectorAll('.k-root');
+    for (var i = 0; i < a.length; i++) if (!a[i].closest('x-dc')) return a[i];
+    return null;
+  }
+  function toTop() { var r = scroller(); if (r) r.scrollTop = 0; else window.scrollTo({ top: 0, behavior: 'instant' }); }
+  function paint(tab) {
+    var chips = document.querySelectorAll('#mk-mtabs a[data-tab]'), k = 0, i;
+    for (i = 0; i < chips.length; i++) { if (chips[i].getAttribute('data-tab') === tab) chips[i].setAttribute('aria-current', 'page'); else chips[i].removeAttribute('aria-current'); }
+    for (i = 0; i < TABS.length; i++) if (TABS[i][0] === tab) k = i;
+    var p = document.getElementById('mk-mpager'); if (!p) return;
+    var prev = p.querySelector('.mk-mpg-prev'), next = p.querySelector('.mk-mpg-next');
+    if (k > 0) { prev.hidden = false; prev.setAttribute('href', TABS[k - 1][1]); prev.querySelector('b').textContent = TABS[k - 1][2]; prev.querySelector('small').textContent = 'BACK'; } else prev.hidden = true;
+    if (k < TABS.length - 1) { next.setAttribute('href', TABS[k + 1][1]); next.querySelector('b').textContent = TABS[k + 1][2]; next.querySelector('small').textContent = 'NEXT'; }
+    else { next.setAttribute('href', '/register'); next.querySelector('b').textContent = 'REGISTER NOW'; next.querySelector('small').textContent = 'READY?'; }
+    p.classList.toggle('is-one', prev.hidden);
+  }
+  function show(tab, id) {
+    de.setAttribute('data-mk-tab', tab);
+    paint(tab);
+    var el = id ? document.getElementById(id) : null;
+    // inside the home screen the links go to the part they name; every other section opens at its top
+    if (tab === 'home' && el && id !== 'm-hero' && id !== 'top-mobile' && id !== 'm-about-top' && el.getClientRects().length) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else toTop();
+  }
+  window.mkTab = { show: show };
+  document.addEventListener('click', function (e) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || !inUse()) return;
+    var id = a.getAttribute('href').slice(1), tab = window.mkTabOf ? window.mkTabOf(id) : '';
+    if (!tab) return;
+    e.preventDefault();
+    if (location.hash !== '#' + id) { try { history.pushState(null, '', '#' + id); } catch (x) {} }
+    // after the menu's own click handler has closed the menu
+    setTimeout(function () { show(tab, id); }, 0);
+  }, true);
+  window.addEventListener('hashchange', function () {
+    if (!inUse()) return;
+    var id = location.hash.slice(1), tab = window.mkTabOf ? window.mkTabOf(id) : '';
+    if (id && !tab) return;
+    show(tab || 'home', id);
+  });
+  paint(de.getAttribute('data-mk-tab') || 'home');
 })();
 </script>
 </body>
