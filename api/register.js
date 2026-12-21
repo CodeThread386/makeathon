@@ -242,11 +242,10 @@ const actions = {
     needLeader(ctx);
     const s = cleanSubmission(body);
     await db()`
-      INSERT INTO submissions (team_id, title, abstract, repo_url, demo_url, document_url, submitted_by)
-      VALUES (${ctx.teamId}, ${s.title}, ${s.abstract}, ${s.repo_url}, ${s.demo_url}, ${s.document_url}, ${ctx.p.id})
+      INSERT INTO submissions (team_id, title, abstract, document_url, submitted_by)
+      VALUES (${ctx.teamId}, ${s.title}, ${s.abstract}, ${s.document_url}, ${ctx.p.id})
       ON CONFLICT (team_id) DO UPDATE SET
-        title = EXCLUDED.title, abstract = EXCLUDED.abstract, repo_url = EXCLUDED.repo_url,
-        demo_url = EXCLUDED.demo_url, document_url = EXCLUDED.document_url,
+        title = EXCLUDED.title, abstract = EXCLUDED.abstract, document_url = EXCLUDED.document_url,
         submitted_by = EXCLUDED.submitted_by, updated_at = now()`;
   },
 };

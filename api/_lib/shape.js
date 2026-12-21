@@ -1,4 +1,5 @@
 // Database rows -> the camelCase objects the API returns.
+import { missingProfileFields } from './validate.js';
 
 export function profileOut(p) {
   return {
@@ -26,6 +27,10 @@ export function profileOut(p) {
     hostelBlock: p.hostel_block,
     hostelRoom: p.hostel_room,
     specialRequirements: p.special_requirements,
+    source: p.source ?? 'website',
+    location: p.location ?? null,
+    // fields still to be filled in (an imported profile starts incomplete); empty for a finished profile
+    needsDetails: missingProfileFields(p),
     createdAt: p.created_at,
     updatedAt: p.updated_at,
   };
