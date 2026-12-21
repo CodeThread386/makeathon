@@ -435,6 +435,7 @@ body.booting .proc-cta{visibility:hidden}
         <h2 id="h-profile" tabindex="-1">Tell us<br>who you are.</h2>
         <p class="lede">Every team member fills this in for themselves. Fields marked optional can be left blank.</p>
       </div>
+      <div class="note ok" id="pf-import-note" hidden style="margin-bottom:26px"><span><b>You registered on Unstop, so we already have some of your details.</b> Check them and fill in the rest, then save. <span id="pf-import-missing"></span></span></div>
       <form id="f-profile" novalidate>
         <fieldset class="group">
           <legend class="legend"><i>A</i>About you</legend>
@@ -681,12 +682,14 @@ async function copy(text, what) {
 
 // ---------- step state ----------
 function trackOf(t) { return t && S.event.tracks.find((x) => x.id === t.track); }
+// someone added from an Unstop sheet who still has to finish their profile (people who registered here are never held up)
+const unfinished = (p) => !!p && p.source === 'unstop' && (p.needsDetails || []).length > 0;
 function status() {
   const p = S && S.profile, t = S && S.team, tr = trackOf(t);
   const trackDone = !!tr && (!(tr.ownProblem || tr.statements.length) || !!t.problemStatement);
   return {
     verify: S ? 'done' : 'now',
-    profile: p ? 'done' : S ? 'todo' : 'locked',
+    profile: p ? (unfinished(p) ? 'todo' : 'done') : S ? 'todo' : 'locked',
     team: t ? (t.members.length >= S.event.teamMin ? 'done' : 'part') : p ? 'todo' : 'locked',
     track: t ? (trackDone ? 'done' : 'todo') : 'locked',
     components: t ? (t.components.length ? 'done' : 'todo') : 'locked',
@@ -697,7 +700,7 @@ const LOCKED = { profile: 'Sign in first', team: 'Save your profile first' };
 function firstStep() {
   const st = status();
   if (!S) return 'verify';
-  if (!S.profile) return 'profile';
+  if (!S.profile || unfinished(S.profile)) return 'profile';
   if (!S.team || st.team !== 'done') return 'team';
   if (st.track !== 'done') return 'track';
   return 'team';
@@ -935,6 +938,12 @@ function syncProfile() {
 function fillSelect(sel, items, placeholder) {
   sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>' + items.map((x) => '<option>' + esc(x) + '</option>').join('');
 }
+const FIELD_NAMES = {
+  fullName: 'full name', phone: 'phone number', gender: 'gender', dob: 'date of birth', vitCampus: 'campus', vitEmail: 'college email',
+  vitRegNo: 'registration number', residence: 'hosteler or day scholar', hostelBlock: 'hostel block', hostelRoom: 'room number',
+  orgName: 'college name', orgAddress: 'college address', personalEmail: 'personal email', degree: 'degree', branch: 'branch',
+  educationLevel: 'level', yearOfStudy: 'year of study', graduationYear: 'graduation year', cgpa: 'CGPA',
+};
 function renderProfile() {
   if (!$('#pf-gender').options.length) {
     fillSelect($('#pf-gender'), S.event.genders, 'Select');
@@ -956,7 +965,10 @@ function renderProfile() {
     });
     clearErrs(PF);
   }
-  $('#b-profile').innerHTML = (S.profile ? 'Save changes ' : 'Save and continue ') + ARR;
+  const gaps = unfinished(S.profile) ? S.profile.needsDetails : [];
+  $('#pf-import-note').hidden = !gaps.length;
+  $('#pf-import-missing').textContent = gaps.length ? 'Still needed: ' + gaps.map((k) => (FIELD_NAMES[k] || k)).join(', ') + '.' : '';
+  $('#b-profile').innerHTML = (S.profile && !unfinished(S.profile) ? 'Save changes ' : 'Save and continue ') + ARR;
   syncProfile();
 }
 PF.addEventListener('change', syncProfile);
@@ -984,7 +996,7 @@ PF.addEventListener('submit', async (e) => {
     $('.form-msg', PF).textContent = 'Fill in the highlighted fields';
     return;
   }
-  const firstTime = !S.profile;
+  const firstTime = !S.profile || unfinished(S.profile);
   await busy($('#b-profile'), async () => {
     try {
       S = await reg('profile', { profile });
@@ -1499,8 +1511,6 @@ function renderSubmission() {
     '<form id="f-sub" novalidate><div class="grid">' +
     field('title', 'Project title', '<input class="in" id="sb-title" name="title" maxlength="120" placeholder="What is it called?" value="' + esc(s.title || '') + '"' + dis + '>') +
     field('abstract', 'Solution summary', '<textarea class="in" id="sb-abstract" name="abstract" rows="8" maxlength="3000" placeholder="The problem, your approach, the hardware and software involved, and how you will show it working"' + dis + '>' + esc(s.abstract || '') + '</textarea>', '<span class="counter" id="sb-count"></span>') +
-    url('repoUrl', 'Repository', 'https://github.com/team/project') +
-    url('demoUrl', 'Demo video', 'https://youtu.be/…') +
     '<div class="wide">' + url('documentUrl', 'Document or slides', 'https://drive.google.com/…', 'A Google Drive, OneDrive or Docs link. Set sharing to “anyone with the link can view”.') + '</div>' +
     '</div><div class="actions">' + (lead && open ? '<button class="btn" type="submit">' + (t.submission ? 'Update submission' : 'Submit solution') + ' ' + ARR + '</button><span class="form-msg" aria-live="polite"></span>' : '') +
     '<span class="spacer"></span><button type="button" class="ul" data-go="team">Back to team ' + ARR + '</button></div></form>';
@@ -1511,7 +1521,7 @@ function renderSubmission() {
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f);
     const body = {};
-    ['title', 'abstract', 'repoUrl', 'demoUrl', 'documentUrl'].forEach((k) => { body[k] = f.elements[k].value.trim(); });
+    ['title', 'abstract', 'documentUrl'].forEach((k) => { body[k] = f.elements[k].value.trim(); });
     if (body.title.length < 3) { markErr(fieldFor(f, 'title'), 'Give the project a title'); f.elements.title.focus(); return; }
     if (body.abstract.length < 30) { markErr(fieldFor(f, 'abstract'), 'Write at least 30 characters'); f.elements.abstract.focus(); return; }
     await busy($('.btn[type=submit]', f), async () => {
