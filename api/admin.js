@@ -2,11 +2,13 @@ import { randomInt } from 'node:crypto';
 import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
-import { runSetup, schemaReady } from './_lib/schema.js';
+import { mailConfigured, mailFrom } from './_lib/mail.js';
+import { runSetup, schemaReady, welcomeReady } from './_lib/schema.js';
 import { requireSession } from './_lib/session.js';
 import { profileOut, submissionOut } from './_lib/shape.js';
 import { commit, log, preview } from './_lib/unstop.js';
 import { cleanProfilePatch, cleanTeamName, cleanTeamPatch } from './_lib/validate.js';
+import { BATCH, previewFor, sendTest, sendWelcome } from './_lib/welcome.js';
 
 // Only the addresses in ADMIN_EMAILS (see api/_lib/event.js) get past this.
 async function requireAdmin(req) {
@@ -32,10 +34,21 @@ async function needSetup() {
   }
 }
 
+// the welcome email needs migration 005 and a mail server
+async function needMail() {
+  if (!mailConfigured()) {
+    throw new HttpError(409, 'Email is not set up on the server yet. Add the SMTP settings (SMTP_HOST, SMTP_USER, SMTP_PASS) in Vercel, then try again.');
+  }
+  if (!(await welcomeReady())) {
+    throw new HttpError(409, 'One more setup step is needed for emails. Press "Run setup" on the Import page.');
+  }
+}
+
 // GET /api/admin -> everything the dashboard shows
 async function everything(session) {
   const sql = db();
   const ready = await schemaReady();
+  const welcomeSetup = ready && (await welcomeReady());
   const [participants, teams, submissions, subscribers, unstop, activity] = await Promise.all([
     sql`SELECT p.*, p.dob::text AS dob_text, m.team_id
         FROM participants p LEFT JOIN team_members m ON m.participant_id = p.id
@@ -54,7 +67,9 @@ async function everything(session) {
     admin: session.email,
     generatedAt: new Date().toISOString(),
     setupDone: ready,
-    participants: participants.map((p) => ({ ...profileOut(p), teamId: p.team_id })),
+    // the welcome email: is a mail server set up, and has migration 005 been applied
+    mail: { configured: mailConfigured(), from: mailFrom(), setupDone: welcomeSetup },
+    participants: participants.map((p) => ({ ...profileOut(p), teamId: p.team_id, welcomeEmailedAt: p.welcome_emailed_at ?? null, welcomeError: p.welcome_error ?? null })),
     teams: teams.map((t) => ({
       id: t.id,
       name: t.name,
@@ -117,6 +132,44 @@ const actions = {
     await needSetup();
     const result = await commit(body.rows, importOptions(body), admin, typeof body.filename === 'string' ? body.filename : '');
     return { result, message: `Imported ${result.summary.new} new participant${result.summary.new === 1 ? '' : 's'}` };
+  },
+
+  // ----- the welcome email -----
+  // What the email looks like (for one person, or a made-up one). Nothing is sent.
+  async welcomePreview(admin, body, req) {
+    const mail = await previewFor(body.id == null ? null : id(body.id, 'participant'), req);
+    if (!mail) throw new HttpError(404, 'That participant no longer exists');
+    return { mail: { subject: mail.subject, html: mail.html, text: mail.text, to: mail.to, sample: mail.sample } };
+  },
+
+  // A copy to the admin's own inbox, to see it in a real mail app.
+  async welcomeTest(admin, body, req) {
+    await needMail();
+    let mail;
+    try {
+      mail = await sendTest(admin, body.id == null ? null : id(body.id, 'participant'), req);
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(502, `The mail server refused it: ${String(error?.response || error?.message || 'unknown error').slice(0, 160)}`);
+    }
+    if (!mail) throw new HttpError(404, 'That participant no longer exists');
+    await log(admin, 'welcome-test', `Sent themselves a test of the welcome email`);
+    return { message: `Test email sent to ${admin}. Check the inbox (and spam).` };
+  },
+
+  // The next few people. The console calls this repeatedly, so a long list never runs into a time limit.
+  async sendWelcome(admin, body, req) {
+    await needMail();
+    if (!Array.isArray(body.ids) || !body.ids.length) throw new HttpError(400, 'Choose who to email');
+    if (body.ids.length > BATCH) throw new HttpError(400, `Send to at most ${BATCH} people at a time`);
+    const ids = body.ids.map((n) => id(n, 'participant'));
+    const result = await sendWelcome(ids, { force: body.force === true, req });
+    if (result.sent.length || result.failed.length) {
+      await log(admin, 'welcome-email',
+        `Welcome email: ${result.sent.length} sent${result.failed.length ? `, ${result.failed.length} failed` : ''}`,
+        { sent: result.sent.map((p) => p.name), failed: result.failed.map((p) => ({ name: p.name, error: p.error })) });
+    }
+    return { result };
   },
 
   // ----- people -----
@@ -263,6 +316,6 @@ export default route('admin', {
     const body = await readJson(req, 3.5 * 1024 * 1024);
     const action = Object.hasOwn(actions, body.action) ? actions[body.action] : null;
     if (!action) throw new HttpError(400, 'Unknown action');
-    return action(session.email, body);
+    return action(session.email, body, req);
   },
 });

@@ -2,7 +2,7 @@
   "rewrites": [
     { "source": "/", "destination": "/P-Breadboard.dc.html" },
     { "source": "/register", "destination": "/register.html" },
-    { "source": "/melonlusk", "destination": "/melonlusk.html" },
+    { "source": "/melonlusk", "destination": "/admin/console.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" }
   ],
@@ -20,6 +20,10 @@
     },
     {
       "source": "/melonlusk(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/admin/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

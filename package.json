@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env.local server.js",
-    "db:setup": "node --env-file=.env.local scripts/setup-db.js"
+    "db:setup": "node --env-file=.env.local scripts/setup-db.js",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.11.3",

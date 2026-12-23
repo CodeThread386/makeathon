@@ -1,5 +1,5 @@
-// Database setup for the Unstop import, shared by the "Run setup" button in /melonlusk and
-// db/migrations/004_unstop_import.sql (the same statements, for pasting into the Neon SQL editor).
+// Database setup for the Unstop import and the welcome email, shared by the "Run setup" button in /melonlusk and
+// db/migrations/004_unstop_import.sql + 005_welcome_email.sql (the same statements, for pasting into the Neon SQL editor).
 // Every statement is idempotent, so running it twice is harmless.
 import { db } from './db.js';
 
@@ -41,6 +41,10 @@ export const SETUP_STATEMENTS = [
     detail      jsonb
   )`,
   `CREATE INDEX IF NOT EXISTS admin_log_at_idx ON admin_log (at DESC)`,
+  // welcome emails (db/migrations/005_welcome_email.sql)
+  `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_emailed_at timestamptz`,
+  `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_claimed_at timestamptz`,
+  `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_error text`,
 ];
 
 let ready = false;
@@ -62,9 +66,22 @@ export async function schemaReady() {
   return ready;
 }
 
+// True once migration 005 has been applied (the welcome email needs it; the import itself does not).
+let welcomeOk = false;
+export async function welcomeReady() {
+  if (welcomeOk) return true;
+  const [row] = await db()`
+    SELECT count(*)::int AS n FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'participants'
+      AND column_name IN ('welcome_emailed_at', 'welcome_claimed_at', 'welcome_error')`;
+  welcomeOk = row.n === 3;
+  return welcomeOk;
+}
+
 export async function runSetup() {
   const sql = db();
   for (const statement of SETUP_STATEMENTS) await sql.query(statement);
   ready = false;
+  welcomeOk = false;
   return schemaReady();
 }

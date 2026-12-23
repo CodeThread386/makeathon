@@ -3,8 +3,9 @@ import {
   $, $$, RES, S, TYPE, act, age, ago, api, busy, closeDialog, computeChecks, confirmDialog, copyText, dialogOpen,
   downloadCsv, esc, ext, fmt, fmtDay, from, index, kv, leaderOf, needsLabels, openDialog, pageHead, plural, problemLabel,
   tag, teamOf, toast, waLink,
-} from './melonlusk-core.js';
-import { importInProgress, renderImport } from './melonlusk-import.js';
+} from './core.js';
+import { importInProgress, renderImport } from './import.js';
+import { mail, mailReady, showPreview, sendTest } from './welcome.js';
 
 let route = { name: 'overview', id: null, params: {} };
 const tstate = {};   // per list: { q, f, sort, limit }
@@ -612,6 +613,20 @@ function reminder(p) {
   return { subject, body, href: `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
 }
 
+// The welcome email, for a person who came in from Unstop: whether it went, and buttons to see it, test it or send it.
+function welcomeBox(p) {
+  const ready = mailReady(), m = mail();
+  const state = p.welcomeEmailedAt ? `<p>${tag('Sent', 'ok')} <span class="muted">${esc(fmt(p.welcomeEmailedAt))}</span></p>`
+    : p.welcomeError ? `<p>${tag('Not delivered', 'bad')} <span class="muted">${esc(p.welcomeError)}</span></p>`
+      : '<p>' + tag('Not sent yet', 'warn') + '</p>';
+  const note = !m.configured ? '<p class="muted" style="margin-top:6px">Email is not set up on the server yet.</p>'
+    : !m.setupDone ? '<p class="muted" style="margin-top:6px">One more setup step is needed: press Run setup on the Import page.</p>' : '';
+  return `<div class="card"><h2>Welcome email</h2><div class="pad">${state}${note}
+    <div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-act="welcome-preview" data-id="${p.id}">See it</button>
+      <button class="btn sm" type="button" data-act="welcome-test" data-id="${p.id}" ${ready ? '' : 'disabled'}>Email me a test</button>
+      <button class="btn sm primary" type="button" data-act="welcome-send" data-id="${p.id}" ${ready ? '' : 'disabled'}>${p.welcomeEmailedAt ? 'Send again' : 'Send now'}</button></div></div></div>`;
+}
+
 function pParticipant(view, id) {
   const p = S.I.p.get(id);
   if (!p) {
@@ -656,6 +671,7 @@ function pParticipant(view, id) {
       ? `<p><a class="name" href="#/teams/${t.id}"><b>${esc(t.name)}</b></a> ${t.leaderId === p.id ? tag('Leader', 'ok') : ''}</p><p class="muted">Code ${esc(t.inviteCode)} · ${plural(t.memberCount, 'member')}${t.track ? ` · ${esc(S.I.track.get(t.track) || t.track)}` : ''}</p>
          <ul class="list" style="margin:8px -18px 0">${(S.I.members.get(t.id) || []).map((m) => `<li><span class="t">${m.id === p.id ? `<b>${esc(m.fullName)}</b>` : `<a href="#/participants/${m.id}">${esc(m.fullName)}</a>`}${t.leaderId === m.id ? ' ' + tag('Leader') : ''}<small>${esc(m.email)}</small></span></li>`).join('')}</ul>`
       : '<p class="muted">Not in a team yet.</p>'}</div></div>
+    ${p.source === 'unstop' ? welcomeBox(p) : ''}
     ${u ? `<div class="card"><h2>From Unstop</h2><div class="pad">${kv([
       ['Unstop team', `${u.teamName || '(no name)'} ${u.unstopTeamId ? `· ${u.unstopTeamId}` : ''}`], ['Role', u.role], ['Status on Unstop', u.regStatus], ['Registered on Unstop', fmt(u.registeredAt)],
       ['College on Unstop', u.organisation], ['Course', [u.course, u.specialization].filter(Boolean).join(' · ')], ['Graduation (Unstop)', u.graduationYear], ['Referral', u.refCode], ['Last imported', fmt(u.lastImportedAt)],
@@ -907,6 +923,25 @@ const ACT = {
   },
   'copy-emails'(b) { const c = S.checks.find((x) => x.id === b.dataset.check); if (c) copyText(c.emails.join(', '), `Copied ${plural(c.emails.length, 'email')}`); },
   'copy-team-emails'(b) { const ms = S.I.members.get(Number(b.dataset.id)) || []; copyText(ms.map((m) => m.email).join(', '), `Copied ${plural(ms.length, 'email')}`); },
+  'welcome-preview': (b) => showPreview(Number(b.dataset.id)),
+  'welcome-test': (b) => busy(b, () => sendTest(Number(b.dataset.id))),
+  async 'welcome-send'(b) {
+    const p = S.I.p.get(Number(b.dataset.id));
+    if (p.welcomeEmailedAt) {
+      const ok = await confirmDialog({ title: 'Send it again?', confirm: 'Send again',
+        message: `<p><b>${esc(p.fullName)}</b> already got the welcome email on ${esc(fmt(p.welcomeEmailedAt))}. Send it a second time?</p>` });
+      if (!ok) return;
+    }
+    await busy(b, async () => {
+      try {
+        const { result } = await api('/api/admin', { action: 'sendWelcome', ids: [p.id], force: true });
+        if (result.sent.length) toast(`Welcome email sent to ${p.email}`);
+        else if (result.failed.length) toast(`Not delivered: ${result.failed[0].error}`, true);
+        else toast(result.skipped[0]?.reason || 'Nothing was sent', true);
+        await S.hooks.reload();
+      } catch (err) { toast(err.message, true); }
+    });
+  },
   'copy-reminder'(b) { copyText(reminder(S.I.p.get(Number(b.dataset.id))).body, 'Message copied'); },
   'export-participants': () => downloadCsv('participants', LISTS.participants.csv(S.D.participants)),
   'export-teams': () => downloadCsv('teams', LISTS.teams.csv(S.D.teams)),

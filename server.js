@@ -18,11 +18,11 @@ const TYPES = {
 // the same routes vercel.json and the api/ folder give the deployed site
 const API = { '/api/subscribe': subscribe, '/api/auth': auth, '/api/google': google, '/api/register': register, '/api/admin': admin };
 const PAGES = {
-  '/': '/P-Breadboard.dc.html', '/register': '/register.html', '/melonlusk': '/melonlusk.html',
+  '/': '/P-Breadboard.dc.html', '/register': '/register.html', '/melonlusk': '/admin/console.html',
   '/privacy': '/privacy.html', '/terms': '/terms.html',
 };
 // never serve the server-side code or secrets as static files
-const PRIVATE = /^\/(\.[^/]*|node_modules|api|db|scripts|server\.js|neon\.ts|skills-lock\.json|package(-lock)?\.json)(\/|$)/i;
+const PRIVATE = /^\/(\.[^/]*|node_modules|api|db|scripts|server\.js|neon\.ts|package(-lock)?\.json)(\/|$)/i;
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',

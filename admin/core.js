@@ -124,6 +124,11 @@ export function computeChecks() {
   const gaps = D.participants.filter((p) => p.needsDetails.length);
   add({ id: 'needs-details', level: 'warn', title: 'Profiles that still need details', help: 'People added from Unstop have no date of birth, CGPA and a few other fields until they sign in and finish their profile.', items: gaps.map((p) => pItem(p, needsLabels(p).join(', '))), list: '#/participants?profile=incomplete', emails: emailsOf(gaps) });
 
+  const mailUp = D.mail && D.mail.configured && D.mail.setupDone;
+  const failedMail = D.participants.filter((p) => p.welcomeError && !p.welcomeEmailedAt);
+  add({ id: 'welcome-failed', level: 'bad', title: 'Welcome email could not be delivered', help: 'The mail server refused these addresses (often a typo in the email on Unstop). Open the person to see why, fix the address, and send it again.', items: failedMail.map((p) => pItem(p, p.welcomeError)) });
+  const unsent = D.participants.filter((p) => p.source === 'unstop' && !p.welcomeEmailedAt && !p.welcomeError && p.needsDetails.length);
+  add({ id: 'welcome-unsent', level: mailUp ? 'warn' : 'info', title: 'People from Unstop who have not had the welcome email', help: mailUp ? 'Open the Import page and press "Send it to these" in the Welcome email box, or send it from a person\'s page.' : 'Email is not set up on the server yet. Once it is (see the Welcome email box on the Import page) you can send these in one click.', items: unsent.map((p) => pItem(p)), list: '#/participants?src=unstop' });
   const noTrack = D.teams.filter((t) => !t.track);
   add({ id: 'no-track', level: 'info', title: 'Teams that have not chosen a track', help: 'The team leader picks a track and problem statement on the registration page.', items: noTrack.map((t) => tItem(t, `${t.memberCount} members`)), list: '#/teams?track=__none' });
   const noParts = D.teams.filter((t) => !(t.components || []).length);

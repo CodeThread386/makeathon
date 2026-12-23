@@ -11,7 +11,21 @@ function smtp() {
     port,
     secure: port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    // a stuck mail server must not hold a serverless function open
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   }));
+}
+
+export const mailConfigured = () => Boolean(process.env.SMTP_HOST);
+export const mailFrom = () => process.env.MAIL_FROM || process.env.SMTP_USER || '';
+
+// One message to one person (used by the welcome email). Unlike sendCode it throws the provider's own error,
+// so the caller can record why an address failed.
+export async function sendMessage({ to, subject, text, html, replyTo }) {
+  if (!mailConfigured()) throw new Error('Email is not set up on the server (SMTP_HOST is missing)');
+  return smtp().sendMail({ from: mailFrom(), to, replyTo, subject, text, html });
 }
 
 export async function sendCode(email, code) {
@@ -23,7 +37,7 @@ export async function sendCode(email, code) {
   }
   try {
     await smtp().sendMail({
-      from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      from: mailFrom(),
       to: email,
       subject: `${code} is your Makeathon 2027 code`,
       text: `Your Makeathon 2027 verification code is ${code}.\n\nIt expires in 10 minutes. If you did not ask for it, you can ignore this email.\n\nSELECT, VIT Vellore`,

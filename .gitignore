@@ -1,21 +1,35 @@
+# dependencies and build output
 node_modules/
+dist/
+build/
+coverage/
+
+# secrets and local settings (.env.example is the template that is committed)
 .env
 .env.*
 !.env.example
-.vercel
+.env.local
 *.pem
 *.key
 credentials.json
 service-account.json
-dist/
-build/
-coverage/
-makeathon-2027.pdf
+
+# tooling folders
+.vercel
 .neon
-.env.local
+
+# editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
 # source documents (the site serves every file in the root, and these hold the lab's real stock counts)
 *.xlsx
 *.docx
+makeathon-2027.pdf
+
 # Unstop registration exports hold real names, phone numbers and emails: never commit them
 # (the site serves every root file). Keep them outside the project, or at least out of git.
 Regn_*

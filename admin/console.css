@@ -245,3 +245,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   .bar{grid-template-columns:100px 1fr 30px}
 }
 @media print{.top,.side{display:none}.content{padding:0}}
+
+/* welcome email: progress bar and preview */
+.bar{height:8px;margin-top:8px;border-radius:99px;background:rgba(9,114,211,.18);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .25s ease}
+.mailwrap{display:flex;justify-content:center;padding:12px;border:1px solid var(--line);border-radius:6px;background:#0E1713}
+.mailframe{display:block;width:100%;max-width:100%;height:min(66vh,760px);border:0;background:#0E1713;transition:max-width .2s ease}
+.btn[aria-pressed=true]{background:var(--accent);color:#fff}

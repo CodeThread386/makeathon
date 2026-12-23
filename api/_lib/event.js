@@ -18,6 +18,12 @@ export const EVENT = {
   name: 'Makeathon 2027',
   teamMin: 3,
   teamMax: 5,
+  // Shown in the welcome email (api/_lib/welcome-email.js). register.html and the home page carry their own copies of these words.
+  dates: '19–20 Jan 2027',
+  venue: 'Anna Auditorium, VIT Vellore',
+  registrationCloses: '27 December 2026',
+  prizePool: '₹1,00,000',
+  contactEmail: 'enquiry@makeathon.in',
   // Five technical tracks with four problem statements each (from Makeathon27_Problem_Statements_v7), then
   // Open Innovation. A statement is { id, title, problem, brief }: /register lists the title and problem and
   // shows the brief once a team picks it. Teams can only pick ids listed here.

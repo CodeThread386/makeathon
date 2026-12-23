@@ -1,12 +1,13 @@
 // The "Import from Unstop" page: choose a sheet, see exactly what would happen, then confirm.
 import {
   $, $$, S, act, api, busy, downloadCsv, esc, fmt, pageHead, plural, tag, toast,
-} from './melonlusk-core.js';
-import { readSheet } from './melonlusk-sheet.js';
+} from './core.js';
+import { readSheet } from './sheet.js';
+import { jobBusy, jobHtml, mail, mailReady, runJob, showPreview, welcomeCard, wireJob, wireWelcomeCard } from './welcome.js';
 
 const imp = {
   stage: 'choose', // choose -> preview -> done
-  filename: '', rows: null, skipIncomplete: false,
+  filename: '', rows: null, skipIncomplete: false, sendEmails: true,
   preview: null, result: null, filter: 'all', error: '', loading: false,
 };
 
@@ -21,7 +22,8 @@ const STATUS = {
 export function resetImport() {
   Object.assign(imp, { stage: 'choose', filename: '', rows: null, preview: null, result: null, filter: 'all', error: '', loading: false });
 }
-export const importInProgress = () => imp.stage !== 'choose' || imp.loading;
+// (also while welcome emails are going out, so a background refresh never redraws the page over the progress bar)
+export const importInProgress = () => imp.stage !== 'choose' || imp.loading || jobBusy();
 
 export function renderImport(view) {
   view.innerHTML = pageHead({
@@ -54,13 +56,14 @@ function paint() {
 }
 
 function chooseHtml() {
-  return `<div class="card"><h2>1. Choose the Unstop file</h2><div class="pad">
+  return `${jobHtml()}<div class="card"><h2>1. Choose the Unstop file</h2><div class="pad">
       <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx" hidden>
         <b>Drop the file here, or click to choose it</b>
         <span class="muted">The registrations export from Unstop. Excel (.xlsx) and CSV both work.</span></label>
       <div class="checkline" style="margin-top:14px"><input type="checkbox" id="skip-inc" ${imp.skipIncomplete ? 'checked' : ''}>
         <label for="skip-inc">Leave out people whose Unstop status is <b>Incomplete</b> <span class="muted">(leave this unticked to bring everyone in)</span></label></div>
     </div></div>
+    ${welcomeCard()}
     <div class="card"><h2>How the import works</h2><div class="pad"><ul class="help">
       <li><b>People are matched by email.</b> Anyone already on the website is skipped, so importing the same sheet again, or a newer one, never creates a second copy. Their details are never overwritten.</li>
       <li><b>Teams come across too.</b> Each Unstop team becomes a team on the website, led by the person Unstop marks as Team Leader. If someone from that team already has a team here, the others join it. A team holds at most ${S.D.event.teamMax} people.</li>
@@ -120,9 +123,22 @@ function reviewHtml() {
   const can = s.new + s.existing > 0;
   const bar = done ? '' : `<div class="sticky-bar"><span>${s.new ? `Ready to add <b>${plural(s.new, 'new person', 'new people')}</b>${s.newTeams ? ` and <b>${plural(s.newTeams, 'team')}</b>` : ''}.` : (can ? 'Nobody new in this file. Importing will only refresh the Unstop status of people already registered.' : 'There is nothing to import from this file.')}</span>
       <span class="row"><button class="btn" type="button" id="b-cancel">Choose another file</button><button class="btn primary" type="button" id="b-go" ${can ? '' : 'disabled'}>${s.new ? `Import ${plural(s.new, 'person', 'people')}` : 'Update records'}</button></span></div>`;
-  return `${banner}${tiles}
+  return `${banner}${done ? jobHtml() : emailOption(s)}${tiles}
     <div class="card"><div class="toolbar"><div class="chips">${chip('all', 'All')}${chip('new', 'New')}${chip('existing', 'Already registered')}${chip('duplicate', 'Repeated')}${chip('skipped', 'Skipped')}${chip('invalid', 'Problems')}${chip('warn', 'With warnings')}</div>
       ${done ? '' : `<span class="count"><label class="checkline"><input type="checkbox" id="skip-inc" ${imp.skipIncomplete ? 'checked' : ''}> Leave out Unstop "Incomplete"</label></span>`}</div>${table}${bar}</div>`;
+}
+
+// preview stage: whether the new people get the welcome email right after the import
+function emailOption(s) {
+  if (!s.new) return '';
+  const ready = mailReady();
+  const why = !mail().configured
+    ? 'Email is not set up on the server yet, so nobody will be emailed. Import now, and send it from this page once email is set up.'
+    : 'One more setup step is needed for emails: see the Welcome email box on the first screen.';
+  return `<div class="card" style="margin-bottom:16px"><div class="pad">
+    <label class="checkline"><input type="checkbox" id="send-welcome" ${ready && imp.sendEmails ? 'checked' : ''} ${ready ? '' : 'disabled'}>
+      <span><b>Email the ${plural(s.new, 'new person', 'new people')} a welcome message</b> right after the import. <span class="muted">Thank you for registering, plus a button to finish the rest on the website.</span> <button class="link" type="button" id="see-mail">See the email</button></span></label>
+    ${ready ? '' : `<p class="muted" style="margin-top:6px">${why}</p>`}</div></div>`;
 }
 
 function report(out) {
@@ -156,6 +172,10 @@ async function chooseFile(file) {
 
 function wire() {
   const el = $('#imp-body');
+  wireJob(el, paint);
+  wireWelcomeCard(el, paint);
+  $('#send-welcome', el)?.addEventListener('change', (e) => { imp.sendEmails = e.target.checked; });
+  $('#see-mail', el)?.addEventListener('click', () => showPreview());
   $('#b-setup', el)?.addEventListener('click', (e) => busy(e.currentTarget, async () => {
     try { await act('setup'); paint(); } catch (err) { imp.error = err.message; paint(); }
   }));
@@ -179,6 +199,9 @@ function wire() {
       imp.result = r.result; imp.stage = 'done'; imp.filter = 'all';
       toast(r.message);
       paint();
+      // the welcome email goes to the people who were just added (and only them)
+      const added = r.result.newIds || [];
+      if (imp.sendEmails && mailReady() && added.length) runJob(added, { repaint: paint });
       window.scrollTo(0, 0);
     } catch (err) { imp.error = err.message; paint(); }
   }));

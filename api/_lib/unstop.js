@@ -514,7 +514,9 @@ export async function commit(rows, options, admin, filename = '') {
       problems: out.filter((r) => r.status !== 'new' && r.status !== 'existing').slice(0, 100)
         .map((r) => ({ row: r.n, name: r.name, email: r.email, status: r.status, reason: r.reason })),
     });
-  return { summary, rows: out, teams: plan.teams };
+  // who was newly added, so the console can offer them the welcome email
+  const newIds = plan.rows.filter((r) => r.status === 'new').map((r) => idFor(r)).filter(Boolean);
+  return { summary, rows: out, teams: plan.teams, newIds };
 }
 
 // ---------- the admin activity log ----------

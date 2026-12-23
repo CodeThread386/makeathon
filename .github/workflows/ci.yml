@@ -30,6 +30,8 @@ jobs:
           node --check server.js
           node --check scripts/setup-db.js
           for file in api/*.js api/_lib/*.js; do node --check "$file"; done
+      - name: Check routes and file references
+        run: npm run check
       - name: Run configured quality scripts
         run: |
           node --input-type=module <<'NODE'
