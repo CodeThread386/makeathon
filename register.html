@@ -267,6 +267,17 @@ body.booting .proc-cta{visibility:hidden}
 .proc-head h2{margin-top:12px;font-size:clamp(42px,5.4vw,70px)}
 .proc-head .lede{margin-top:14px}
 .proc-head .btn{flex:0 0 auto;height:56px;padding:0 32px;font-size:20px}
+.fee{margin-top:clamp(28px,4vw,44px);padding:clamp(20px,3vw,32px);border:2px solid var(--amber);border-radius:28px;background:rgba(242,184,75,.07)}
+.fee h3{font-size:clamp(28px,3.4vw,40px);line-height:1.05}
+.fee-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.fee-col{padding:20px 22px;border:1px solid var(--line2);border-radius:18px;background:var(--bg)}
+.fee-who{display:block;font-family:var(--mono);font-size:11px;line-height:1.6;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.fee-col strong{display:block;margin-top:8px;font-family:var(--sans);font-size:clamp(40px,5vw,56px);line-height:1;font-weight:600;color:var(--ink)}
+.fee-col small{font-size:18px;font-weight:400;color:var(--mute)}
+.fee-col p{margin-top:10px;font-size:18px;line-height:1.4;color:var(--mute)}
+.fee-ext{border-color:var(--amber)}
+.fee-ext strong,.fee-ext p b{color:var(--amber)}
+@media (max-width:700px){.fee{border-radius:22px}.fee-cols{grid-template-columns:minmax(0,1fr)}}
 .proc-flow{position:relative;margin-top:clamp(30px,4.4vw,52px)}
 .proc-line{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 .pl-base{fill:none;stroke:rgba(237,241,239,.2);stroke-width:1.5;stroke-linecap:round}
@@ -365,7 +376,7 @@ body.booting .proc-cta{visibility:hidden}
       <div><dt>Team size</dt><dd>3 to 5 members, one team per person</dd></div>
       <div><dt>Deadline</dt><dd>Registrations close on 27 December 2026</dd></div>
       <div><dt>Venue</dt><dd>Anna Auditorium, VIT Vellore</dd></div>
-      <div><dt>Entry</dt><dd>Free for VIT students · ₹500 per person for external participants</dd></div>
+      <div><dt>Entry</dt><dd>Free for students of all VIT campuses. External: ₹500 per person, paid only after you are shortlisted</dd></div>
       <div><dt>Questions</dt><dd><a class="ul" href="mailto:enquiry@makeathon.in" style="color:var(--mute);text-transform:none;letter-spacing:.02em">enquiry@makeathon.in</a></dd></div>
     </dl>
   </aside>
@@ -452,8 +463,8 @@ body.booting .proc-cta{visibility:hidden}
           <div class="q field" data-f="affiliation">
             <div class="lbl" id="lb-aff">Are you from VIT?</div>
             <div class="choices" role="radiogroup" aria-labelledby="lb-aff">
-              <label class="choice"><input type="radio" name="affiliation" value="internal"><span><b>VIT · Internal</b><small>Students, scholars and staff of any VIT campus</small></span></label>
-              <label class="choice"><input type="radio" name="affiliation" value="external"><span><b>External</b><small>Students and research scholars of other colleges and institutions</small></span></label>
+              <label class="choice"><input type="radio" name="affiliation" value="internal"><span><b>VIT · Internal</b><small>Students, scholars and staff of any VIT campus (Vellore, Chennai, AP, Bhopal). Free for VIT students</small></span></label>
+              <label class="choice"><input type="radio" name="affiliation" value="external"><span><b>External</b><small>Students and research scholars of other colleges and institutions. ₹500 per person, paid only if shortlisted</small></span></label>
             </div>
             <div class="ferr"></div>
           </div>
@@ -539,12 +550,28 @@ body.booting .proc-cta{visibility:hidden}
       <a class="btn proc-cta" href="/api/google?next=register" data-mode="google">Register now <span class="arr" aria-hidden="true">→</span></a>
     </header>
 
+    <aside class="fee" aria-labelledby="h-fee">
+      <h3 id="h-fee">Entry fee: nothing to pay when you register</h3>
+      <div class="fee-cols">
+        <div class="fee-col">
+          <span class="fee-who">VIT students · Vellore, Chennai, AP and Bhopal</span>
+          <strong>Free</strong>
+          <p>Students of every VIT campus pay nothing, at any stage.</p>
+        </div>
+        <div class="fee-col fee-ext">
+          <span class="fee-who">External participants · other colleges and institutions</span>
+          <strong>₹500 <small>per person</small></strong>
+          <p><b>Pay only after you are shortlisted.</b> Wait for our notification: we will then send you the details of how to pay. Do not pay anything before that.</p>
+        </div>
+      </div>
+    </aside>
+
     <div class="proc-flow" id="proc-flow">
       <svg class="proc-line" aria-hidden="true" focusable="false"></svg>
       <ol class="proc-list">
         <li class="cap">
           <div class="cap-top"><span class="cap-n" aria-hidden="true">01</span><div><span class="cap-tag">Open until 27 Dec 2026</span><h3>Register</h3></div></div>
-          <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. You can keep refining it until submissions close.</p>
+          <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. You can keep refining it until submissions close. No payment is needed to register.</p>
           <ul class="cap-facts" aria-label="What you fill in"><li>Profile</li><li>Team</li><li>Track</li><li>Components</li><li>Idea</li></ul>
         </li>
         <li class="cap">
@@ -554,13 +581,13 @@ body.booting .proc-cta{visibility:hidden}
         </li>
         <li class="cap">
           <div class="cap-top"><span class="cap-n" aria-hidden="true">03</span><div><span class="cap-tag">Shortlist announced</span><h3>Notification</h3></div></div>
-          <p>Participants who make the shortlist are notified directly, with what they need to get ready for the build at VIT Vellore.</p>
-          <ul class="cap-facts" aria-label="What happens"><li>Shortlisted participants only</li></ul>
+          <p>Participants who make the shortlist are notified directly, with what they need to get ready for the build at VIT Vellore. External participants also get the payment details at this point.</p>
+          <ul class="cap-facts" aria-label="What happens"><li>Shortlisted participants only</li><li>External<b>Pay after this</b></li></ul>
         </li>
         <li class="cap hot">
           <div class="cap-top"><span class="cap-n" aria-hidden="true">04</span><div><span class="cap-tag">19–20 Jan 2027 · In person</span><h3>Stage 2</h3></div></div>
           <p>Shortlisted teams come to Anna Auditorium, VIT Vellore and spend 36 hours building their solution on site. A prize pool of ₹1,00,000 goes to the winning teams, and every participating team receives a digital certificate.</p>
-          <ul class="cap-facts" aria-label="Entry fee"><li>VIT students<b>Free</b></li><li>External<b>₹500 per person</b></li></ul>
+          <ul class="cap-facts" aria-label="Entry fee"><li>VIT, all campuses<b>Free</b></li><li>External<b>₹500, after shortlisting</b></li></ul>
         </li>
       </ol>
 
