@@ -2,7 +2,7 @@
 // Files in api/ that start with "_" are not deployed as Vercel functions.
 
 // Who can open /melonlusk (the dashboard). ADMIN_EMAILS (comma-separated) replaces this list when set.
-const DEFAULT_ADMINS = ['sarthaktrivedi386@gmail.com', 'prakul.khebbur2024@vitstudent.ac.in'];
+const DEFAULT_ADMINS = ['sarthaktrivedi386@gmail.com', 'prakul.khebbur2024@vitstudent.ac.in', 'shampooconditionor@gmail.com'];
 
 export function adminEmails() {
   const fromEnv = (process.env.ADMIN_EMAILS || '')
