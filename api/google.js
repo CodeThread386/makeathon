@@ -141,7 +141,7 @@ export default route('google', {
     const q = new URL(req.url, 'http://localhost').searchParams;
     // which sign-in methods the pages offer: Google, and emailed codes only once SMTP is set up;
     // registrationOpen lets /register show "starting soon" to people who are not signed in
-    if (q.has('status')) return { enabled: enabled(), email: Boolean(process.env.SMTP_HOST), registrationOpen: EVENT.registrationOpen };
+    if (q.has('status')) return { enabled: enabled(), email: Boolean(process.env.SMTP_HOST), registrationOpen: EVENT.registrationOpen, registrationClosed: EVENT.registrationClosed };
     if (q.has('code') || q.has('error') || q.has('state')) return finish(req, res, q);
     return start(req, res, q);
   },

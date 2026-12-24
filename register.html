@@ -838,6 +838,7 @@ $('#b-resend').addEventListener('click', (e) => {
 $('#b-continue').addEventListener('click', () => go(firstStep() === 'verify' ? 'profile' : firstStep()));
 $('#signout').addEventListener('click', async () => {
   try { await api('/api/auth', { action: 'logout' }); } catch (e) {}
+  if (soon) { location.href = '/register'; return; }   // no step is reachable from the closed panel: start afresh
   signedOut();
   toast('Signed out');
 });
@@ -1573,7 +1574,12 @@ function bootDone(answered = true) {
   if (!answered) return;
   try { if (S) localStorage.setItem('mk-reg', '1'); else localStorage.removeItem('mk-reg'); } catch (e) {}
 }
-function showSoon() {
+function showSoon(closed) {
+  if (closed) {   // the deadline has passed: the same panel says so
+    $('#h-soon').innerHTML = 'Registration<br>closed.';
+    $('#p-soon .lede').textContent = 'Registration for Makeathon 2027 closed on 27 December 2026. No new registrations are being taken.';
+    $('#p-soon .note span').textContent = 'Registrations · closed';
+  }
   soon = true;
   bootDone();
   $('#loading').hidden = true;
@@ -1582,7 +1588,7 @@ function showSoon() {
   $('#p-soon').hidden = false;
   $$('.proc-cta').forEach((a) => { a.hidden = true; });
   procFirst(false);
-  $('#proc-end-p').textContent = 'Registration has not opened yet. The sign-up link will be announced on the site.';
+  $('#proc-end-p').textContent = closed ? 'Registration closed on 27 December 2026.' : 'Registration has not opened yet. The sign-up link will be announced on the site.';
   document.body.classList.add('signin-view');
   renderSteps();
 }
@@ -1605,7 +1611,15 @@ async function boot() {
   if (!providers) {
     try { providers = await api('/api/google?status=1'); } catch (e) { providers = { enabled: false, email: false }; }
   }
-  if (providers.registrationOpen === false && !(S && S.profile)) { showSoon(); return; }
+  const closed = providers.registrationClosed === true;
+  // Before opening: everyone without a profile sees "starting soon". After the deadline: signed-out people can still
+  // sign in (they may be registered already), and only a signed-in account with no registration sees "closed".
+  if (providers.registrationOpen === false && !(S && S.profile) && !(closed && !S)) { showSoon(closed); return; }
+  if (closed && !S) {
+    $('#h-verify').innerHTML = 'Sign in to<br>your entry.';
+    $('#verify-lede').textContent = 'Registered already? Sign in with the same account to see your entry.';
+    $('#verify-lede').nextElementSibling.textContent = 'Registrations closed on 27 December 2026. New registrations are not being taken.';
+  }
   bootDone();
   $('#loading').hidden = true;
   const want = location.hash.slice(1);

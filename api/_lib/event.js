@@ -14,6 +14,11 @@ export function adminEmails() {
 
 export const isAdmin = (email) => adminEmails().includes(String(email).toLowerCase());
 
+// Registration and submissions close at the end of 27 December 2026, India time. Nothing has to be deployed for that:
+// the switches below turn themselves off. Move this date (and registrationCloses) to extend the deadline.
+export const REGISTRATION_DEADLINE = '2026-12-27T23:59:59+05:30';
+export const deadlinePassed = (now = Date.now()) => now > Date.parse(REGISTRATION_DEADLINE);
+
 export const EVENT = {
   name: 'Makeathon 2027',
   teamMin: 3,
@@ -190,9 +195,10 @@ export const EVENT = {
   educationLevels: ['Diploma', 'Undergraduate', 'Postgraduate', 'PhD', 'Other'],
   // Eligibility: students must be undergraduate or postgraduate; PhD scholars register as researchers.
   studentLevels: ['Undergraduate', 'Postgraduate'],
-  // false until registration starts: /register shows "starting soon" and profile, team and track
-  // changes are refused. Set to true to go live (and set to false again to freeze edits when it closes).
-  registrationOpen: true,
+  // Manual switches. registrationOpen false = /register shows "starting soon" and profile, team and track changes are
+  // refused. The two getters also close on their own after REGISTRATION_DEADLINE.
+  get registrationOpen() { return !deadlinePassed(); },
+  get registrationClosed() { return deadlinePassed(); },
   componentsOpen: true,
-  submissionsOpen: true,
+  get submissionsOpen() { return !deadlinePassed(); },
 };

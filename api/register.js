@@ -94,7 +94,7 @@ function needLeader(ctx) {
 }
 
 function needOpen(flag, what) {
-  if (!EVENT[flag]) throw new HttpError(403, `${what} is closed`);
+  if (!EVENT[flag]) throw new HttpError(403, EVENT.registrationClosed ? `${what} closed on ${EVENT.registrationCloses}` : `${what} is closed`);
 }
 
 const memberId = (body) => {
@@ -105,7 +105,8 @@ const memberId = (body) => {
 
 const actions = {
   async profile(email, body) {
-    needOpen('registrationOpen', 'Registration');
+    // After the deadline nobody new can register, but people already in (an Unstop import, say) may finish their profile.
+    if (!EVENT.registrationOpen && !(EVENT.registrationClosed && (await findParticipant(email)))) needOpen('registrationOpen', 'Registration');
     const r = cleanProfile(body.profile);
     await db()`
       INSERT INTO participants (
