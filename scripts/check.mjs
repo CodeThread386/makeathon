@@ -20,7 +20,7 @@ function jsFiles(dir) {
     return /\.(m?js)$/.test(e.name) ? [rel] : [];
   });
 }
-const scripts = ['server.js', ...['api', 'admin', 'scripts'].flatMap(jsFiles)];
+const scripts = ['server.js', ...['api', 'admin', 'portal', 'scripts'].flatMap(jsFiles)];
 for (const file of scripts) {
   const r = spawnSync(process.execPath, ['--check', join(ROOT, file)], { encoding: 'utf8' });
   if (r.status !== 0) bad(`${file} does not parse:\n${r.stderr.trim()}`);
@@ -59,8 +59,9 @@ function refsOf(file, urlDir) {
 for (const file of readdirSync(ROOT).filter((f) => f.endsWith('.html'))) refsOf(file, '/');
 refsOf('admin/console.html', '/');
 refsOf('archive/index.html', '/archive');
-for (const file of ['css/portal.css', 'admin/console.css']) refsOf(file, '/' + dirname(file));
-for (const file of jsFiles('admin')) refsOf(file, '/admin'); // module imports are relative to the file
+for (const file of ['css/portal.css', 'css/event.css', 'css/screen.css', 'admin/console.css']) refsOf(file, '/' + dirname(file));
+for (const file of jsFiles('admin')) refsOf(file, '/admin');
+for (const file of jsFiles('portal')) refsOf(file, '/portal'); // module imports are relative to the file
 
 if (problems.length) {
   console.error(problems.map((p) => '✗ ' + p).join('\n'));

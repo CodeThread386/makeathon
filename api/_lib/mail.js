@@ -23,9 +23,9 @@ export const mailFrom = () => process.env.MAIL_FROM || process.env.SMTP_USER || 
 
 // One message to one person (used by the welcome email). Unlike sendCode it throws the provider's own error,
 // so the caller can record why an address failed.
-export async function sendMessage({ to, subject, text, html, replyTo }) {
+export async function sendMessage({ to, subject, text, html, replyTo, attachments }) {
   if (!mailConfigured()) throw new Error('Email is not set up on the server (SMTP_HOST is missing)');
-  return smtp().sendMail({ from: mailFrom(), to, replyTo, subject, text, html });
+  return smtp().sendMail({ from: mailFrom(), to, replyTo, subject, text, html, attachments });
 }
 
 export async function sendCode(email, code) {

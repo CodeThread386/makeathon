@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Big screen · Makeathon 2027</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/screen.css">
+<style>
+html,body{margin:0;height:100%;background:#122019;overflow:hidden}
+#stage{position:fixed;inset:0}
+#offline{position:fixed;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#F29A88}
+#full{position:fixed;top:12px;left:12px;padding:8px 14px;border:1px solid rgba(237,241,239,.3);background:#1D3027;color:#EDF1EF;font:16px sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="stagebox" id="stage"></div>
+<div id="offline" title="Not connected: showing the last thing received" hidden></div>
+<button type="button" id="full">Go full screen</button>
+<script type="module" src="/portal/screen.js"></script>
+</body>
+</html>

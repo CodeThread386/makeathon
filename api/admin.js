@@ -61,7 +61,7 @@ async function everything(session) {
     sql`SELECT email, created_at FROM subscribers ORDER BY created_at DESC`,
     ready ? sql`SELECT * FROM unstop_registrations ORDER BY last_imported_at DESC` : [],
     ready ? sql`SELECT id, at, admin_email, action, summary, CASE WHEN action = 'import' THEN detail END AS detail
-                FROM admin_log ORDER BY at DESC LIMIT 300` : [],
+                FROM admin_log ORDER BY at DESC LIMIT 2000` : [],
   ]);
   const bySubmission = new Map(submissions.map((s) => [s.team_id, s]));
   return {

@@ -2,6 +2,7 @@
 // db/migrations/004_unstop_import.sql + 005_welcome_email.sql (the same statements, for pasting into the Neon SQL editor).
 // Every statement is idempotent, so running it twice is harmless.
 import { db } from './db.js';
+import { EVENT_STATEMENTS } from './schema-event.js';
 
 export const SETUP_STATEMENTS = [
   `ALTER TABLE participants ALTER COLUMN dob DROP NOT NULL`,
@@ -73,6 +74,7 @@ export const SETUP_STATEMENTS = [
   PRIMARY KEY (campaign_id, participant_id)
 )`,
   `CREATE INDEX IF NOT EXISTS mail_recipients_status_idx ON mail_recipients (campaign_id, status)`,
+  ...EVENT_STATEMENTS,
 ];
 
 let ready = false;
@@ -116,11 +118,23 @@ export async function bulkReady() {
   return bulkOk;
 }
 
+// True once migration 007 has been applied (review, check-in, judging, big screen).
+let eventOk = false;
+export async function eventReady() {
+  if (eventOk) return true;
+  const [row] = await db()`
+    SELECT to_regclass('public.scorecards') IS NOT NULL AND to_regclass('public.reviews') IS NOT NULL
+       AND to_regclass('public.checkins') IS NOT NULL AS ok`;
+  eventOk = Boolean(row.ok);
+  return eventOk;
+}
+
 export async function runSetup() {
   const sql = db();
   for (const statement of SETUP_STATEMENTS) await sql.query(statement);
   ready = false;
   welcomeOk = false;
   bulkOk = false;
+  eventOk = false;
   return schemaReady();
 }

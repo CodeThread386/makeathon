@@ -1,9 +1,13 @@
 import { randomInt } from 'node:crypto';
+import QRCode from 'qrcode';
 import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
 import { requireSession } from './_lib/session.js';
+import { eventReady } from './_lib/schema.js';
 import { formatDeadline, submissionDeadline, submissionsOpen } from './_lib/settings.js';
+import { announced, checkinLink, ensureTeamNumbers, ensureTokens } from './_lib/teams.js';
+import { siteUrl } from './_lib/welcome.js';
 import { profileOut, submissionOut } from './_lib/shape.js';
 import {
   cleanComponents, cleanInviteCode, cleanProfile, cleanSubmission, cleanTeamName, cleanTrack,
@@ -34,7 +38,7 @@ async function findParticipant(email) {
 }
 
 // Everything /register shows for the signed-in person.
-async function loadState(email) {
+async function loadState(email, req) {
   const sql = db();
   const deadline = await submissionDeadline();
   const event = { ...EVENT, submissionsOpen: submissionsOpen(deadline), submissionsClose: deadline };
@@ -75,7 +79,41 @@ async function loadState(email) {
     })),
     submission: submissionOut(submission),
   };
+  Object.assign(base.team, await outcome(p, t, Boolean(submission), members.length, event.submissionsOpen, req));
   return base;
+}
+
+// What the team is told about its idea. "Under review" until the admin announces; a shortlisted member also gets the
+// team ID and their own check-in QR code.
+async function outcome(p, t, submitted, size, open, req) {
+  if (!(await eventReady())) return {};
+  const [results, [review]] = await Promise.all([announced(), db()`SELECT status FROM reviews WHERE team_id = ${t.id}`]);
+  const status = results ? review?.status : null;
+  if (status === 'shortlisted') {
+    await ensureTeamNumbers();
+    const [[team], tokens, [me]] = await Promise.all([
+      db()`SELECT team_no FROM teams WHERE id = ${t.id}`,
+      ensureTokens([p.id]),
+      db()`SELECT p.paid_at, c.at FROM participants p LEFT JOIN checkins c ON c.participant_id = p.id WHERE p.id = ${p.id}`,
+    ]);
+    return {
+      result: 'shortlisted',
+      teamNo: team.team_no,
+      qr: await QRCode.toDataURL(checkinLink(siteUrl(req), tokens.get(p.id)), { width: 480, margin: 2 }),
+      checkedInAt: me.at ?? null,
+      payment: p.affiliation === 'internal' ? 'free' : me.paid_at ? 'paid' : 'unpaid',
+    };
+  }
+  if (status === 'rejected') return { result: 'rejected' };
+  if (!submitted) return {};
+  return { result: !open && size < EVENT.teamMin ? 'incomplete' : 'review' };
+}
+
+// Once results are out, a shortlisted team stays as it was reviewed. An admin can still change it from the console.
+async function needUnlocked(teamId) {
+  if (!teamId || !(await eventReady()) || !(await announced())) return;
+  const [r] = await db()`SELECT 1 AS x FROM reviews WHERE team_id = ${teamId} AND status = 'shortlisted'`;
+  if (r) throw new HttpError(409, 'Your team has been shortlisted, so its members can no longer change. Ask the organisers if you need to.');
 }
 
 // The signed-in participant and their team, for the actions below.
@@ -163,6 +201,8 @@ const actions = {
     const ctx = await context(email);
     if (ctx.teamId) throw new HttpError(409, 'You are already in a team. Leave it first to join another.');
     const code = cleanInviteCode(body);
+    const [wanted] = await db()`SELECT id FROM teams WHERE invite_code = ${code}`;
+    await needUnlocked(wanted?.id);
     let joined;
     try {
       [joined] = await serializable((sql) => [sql`
@@ -184,6 +224,7 @@ const actions = {
   async leaveTeam(email) {
     const ctx = await context(email);
     needTeam(ctx);
+    await needUnlocked(ctx.teamId);
     const [left] = await serializable((sql) => [ctx.isLeader
       // a leader can leave only as the last member, which deletes the team
       ? sql`DELETE FROM teams WHERE id = ${ctx.teamId} AND leader_id = ${ctx.p.id}
@@ -200,6 +241,7 @@ const actions = {
     needLeader(ctx);
     const target = memberId(body);
     if (target === ctx.p.id) throw new HttpError(400, 'Use “Leave team” to leave');
+    await needUnlocked(ctx.teamId);
     const [removed] = await serializable((sql) => [sql`
       DELETE FROM team_members m USING teams t
       WHERE m.team_id = t.id AND t.id = ${ctx.teamId} AND t.leader_id = ${ctx.p.id}
@@ -260,7 +302,7 @@ const actions = {
 export default route('register', {
   async GET(req) {
     const { email } = await requireSession(req);
-    return loadState(email);
+    return loadState(email, req);
   },
 
   async POST(req) {
@@ -269,6 +311,6 @@ export default route('register', {
     const action = Object.hasOwn(actions, body.action) ? actions[body.action] : null;
     if (!action) throw new HttpError(400, 'Unknown action');
     await action(email, body);
-    return loadState(email);
+    return loadState(email, req);
   },
 });

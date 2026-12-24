@@ -17,7 +17,7 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const COOKIE = 'mk_oauth';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BACK = /^\/(register|melonlusk)(\?join=[A-Z0-9]{6})?$/;
+const BACK = /^\/(register|melonlusk|review|checkin)(\?join=[A-Z0-9]{6})?$/;
 
 const b64url = (value) => Buffer.from(value).toString('base64url');
 const enabled = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -36,9 +36,10 @@ function flowCookie(value, maxAge) {
   return parts.join('; ');
 }
 
-// Only ever back to /register (keeping a team invite) or /melonlusk, never an arbitrary URL.
+// Only ever back to /register (keeping a team invite), /melonlusk, /review or /checkin, never an arbitrary URL.
 function destination(next, join) {
   if (next === 'melonlusk' || next === 'admin') return '/melonlusk';
+  if (next === 'review' || next === 'checkin') return `/${next}`;
   const code = String(join ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return code.length === 6 ? `/register?join=${code}` : '/register';
 }

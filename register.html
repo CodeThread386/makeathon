@@ -73,6 +73,11 @@
 .team-status{margin-top:22px}
 .code-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:22px;padding:16px 18px;border:1px dashed rgba(242,184,75,.55);background-color:var(--amber-soft)}
 .code-row .lbl{flex-basis:100%}
+.pass{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;padding:22px;border:1px solid var(--amber);background:var(--amber-soft)}
+.pass>div{flex:1 1 240px}.pass p{margin-top:8px;color:var(--mute)}
+.pass-k{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.pass-t{font-size:34px;text-transform:uppercase;line-height:1.1}.pass-t b{color:var(--amber);letter-spacing:.08em}
+.pass img{display:block;width:220px;height:220px;background:#fff}
 .code{margin-right:auto;font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:.32em;color:var(--amber)}
 .members{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line)}
 .member{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -1084,10 +1089,11 @@ function renderTeam() {
   const n = t.members.length, full = n >= E.teamMax, ok = n >= E.teamMin;
   const link = location.origin + '/register?join=' + t.inviteCode;
   const me = S.profile.id;
+  const locked = t.result === 'shortlisted';   // members can no longer change
   let pips = '';
   for (let i = 0; i < E.teamMax; i++) pips += '<i class="' + (i < n ? 'on' : '') + '"></i>';
   const members = t.members.map((m) => {
-    const acts = t.isLeader && m.id !== me
+    const acts = t.isLeader && m.id !== me && !locked
       ? '<div class="m-act"><button type="button" class="btn btn-q btn-sm" data-act="makeLeader" data-id="' + m.id + '">Make leader</button><button type="button" class="btn btn-q btn-sm danger" data-act="removeMember" data-id="' + m.id + '">Remove</button></div>'
       : '<div></div>';
     return '<li class="member' + (m.isLeader ? ' lead' : '') + '"><span class="av" aria-hidden="true">' + esc(initials(m.fullName)) + '</span><div><div class="m-name">' + esc(m.fullName) +
@@ -1095,19 +1101,20 @@ function renderTeam() {
       '<div class="m-sub">' + esc(m.email) + ' · ' + esc(TYPE[m.participantType] || '') + ' · ' + esc(m.orgName) + '</div></div>' + acts + '</li>';
   }).join('');
   let slots = '';
-  for (let i = n; i < E.teamMax; i++) slots += '<li class="empty-slot"><span class="av" aria-hidden="true"></span><span>' + (i < E.teamMin ? 'Needed' : 'Open') + ' · seat ' + (i + 1) + '</span></li>';
-  const statusNote = ok
+  for (let i = n; !locked && i < E.teamMax; i++) slots += '<li class="empty-slot"><span class="av" aria-hidden="true"></span><span>' + (i < E.teamMin ? 'Needed' : 'Open') + ' · seat ' + (i + 1) + '</span></li>';
+  const statusNote = locked ? '<div class="note ok team-status"><span><b>Your team is shortlisted.</b> Its members are now fixed. Ask the organisers if something has to change.</span></div>' : ok
     ? '<div class="note ok team-status"><span><b>Your team meets the size rule.</b> ' + (full ? 'All seats are filled.' : 'You can add up to ' + (E.teamMax - n) + ' more.') + '</span></div>'
     : '<div class="note warn team-status"><span><b>Add ' + (E.teamMin - n) + ' more ' + (E.teamMin - n === 1 ? 'member' : 'members') + '.</b> Teams need at least ' + E.teamMin + ' people to take part. Share the code below.</span></div>';
 
   $('#p-team').innerHTML = head('03', 'team', 'Team', 'Your team.', '') +
+    resultPanel(t) +
     '<div class="card hot"><div class="team-top"><div><div class="eyebrow">Team</div><div class="team-name" style="font-weight:600;text-transform:uppercase;line-height:.96">' + esc(t.name) + '</div></div>' +
     '<div class="count"><div class="pips" aria-hidden="true">' + pips + '</div>' + n + ' / ' + E.teamMax + ' members</div></div>' +
     statusNote +
-    (full ? '' : '<div class="code-row"><div class="lbl">Team code · share it with your teammates</div><div class="code">' + esc(t.inviteCode) + '</div>' +
+    (full || locked ? '' : '<div class="code-row"><div class="lbl">Team code · share it with your teammates</div><div class="code">' + esc(t.inviteCode) + '</div>' +
       '<button type="button" class="btn btn-o btn-sm" data-copy="code">Copy code</button><button type="button" class="btn btn-o btn-sm" data-copy="link">Copy invite link</button></div>') +
     '<ul class="members">' + members + slots + '</ul>' +
-    '<div class="actions"><button type="button" class="btn btn-q btn-sm danger" data-act="leaveTeam">' + (t.isLeader && n === 1 ? 'Delete team' : 'Leave team') + '</button>' + nextBtn('track', 'Next: choose a track') + '</div></div>';
+    '<div class="actions">' + (locked ? '' : '<button type="button" class="btn btn-q btn-sm danger" data-act="leaveTeam">' + (t.isLeader && n === 1 ? 'Delete team' : 'Leave team') + '</button>') + nextBtn('track', 'Next: choose a track') + '</div></div>';
 
   $$('[data-copy]', P).forEach((b) => b.addEventListener('click', () => (b.dataset.copy === 'code' ? copy(t.inviteCode, 'Team code') : copy(link, 'Invite link'))));
   $$('[data-act]', P).forEach((b) => b.addEventListener('click', () => teamAction(b)));
@@ -1527,6 +1534,21 @@ function renderComponents() {
 // a list that has not been saved is lost on reload, so ask first
 window.addEventListener('beforeunload', (e) => { if (compDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
+// ---------- the result, once a team has submitted ----------
+function resultPanel(t) {
+  if (!t || !t.result) return '';
+  const note = (cls, html) => '<div class="note ' + cls + '" style="margin-bottom:26px"><span>' + html + '</span></div>';
+  if (t.result === 'review') return note('', '<b>Your idea: under review.</b> The result will appear here once it is announced.');
+  if (t.result === 'incomplete') return note('', '<b>Not in review yet.</b> A team needs at least ' + S.event.teamMin + ' members for its idea to be reviewed.');
+  if (t.result === 'rejected') return note('', '<b>Not shortlisted this time.</b> Thank you for taking part.');
+  return '<div class="pass" id="pass">' +
+    '<div><div class="pass-k">Shortlisted</div><div class="pass-t">Team ID <b>' + esc(t.teamNo) + '</b></div>' +
+    '<p>Show this QR code at the venue. It is yours alone: every member has their own.</p>' +
+    (t.payment === 'unpaid' ? '<p><b>Fee ₹500:</b> not marked as paid yet. The organisers will tell you how to pay.</p>' : t.payment === 'paid' ? '<p><b>Fee:</b> payment received.</p>' : '') +
+    (t.checkedInAt ? '<p><b>Checked in</b> ' + esc(fmtDate(t.checkedInAt)) + '.</p>' : '') +
+    '</div><img src="' + esc(t.qr) + '" width="220" height="220" alt="Your check-in QR code"></div>';
+}
+
 // ---------- 06 submission ----------
 function renderSubmission() {
   const P = $('#p-submission'), t = S.team, s = t.submission || {}, lead = t.isLeader, open = S.event.submissionsOpen;
@@ -1535,6 +1557,8 @@ function renderSubmission() {
   const url = (k, label, ph, hint) => field(k, label + ' <em>Optional</em>', '<input class="in" id="sb-' + k + '" name="' + k + '" type="url" inputmode="url" maxlength="500" spellcheck="false" placeholder="' + ph + '" value="' + esc(s[k] || '') + '"' + dis + '>', hint);
   P.innerHTML = head('06', 'submission', 'Submission', 'Submit your<br>solution.', 'Describe what you are building and link your work. You can update the submission until submissions close; the latest version counts.') +
     (!open ? '<div class="note ro-note"><span>Submissions are closed.</span></div>' : lead ? '' : readOnlyNote()) +
+    resultPanel(t) +
+    '<div class="note" style="margin-bottom:26px"><span><b>Ideas are reviewed anonymously.</b> Do not put your team name, your names, emails, phone numbers or college ID in the title, summary or document.</span></div>' +
     (t.submission ? '<div class="note ok" style="margin-bottom:26px"><span><b>Submitted.</b> Last updated ' + esc(fmtDate(s.updatedAt)) + '.</span></div>' : '') +
     '<form id="f-sub" novalidate><div class="grid">' +
     field('title', 'Project title', '<input class="in" id="sb-title" name="title" maxlength="120" placeholder="What is it called?" value="' + esc(s.title || '') + '"' + dis + '>') +

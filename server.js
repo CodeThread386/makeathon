@@ -3,8 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import admin from './api/admin.js';
 import auth from './api/auth.js';
+import checkin from './api/checkin.js';
 import google from './api/google.js';
+import judge from './api/judge.js';
 import register from './api/register.js';
+import review from './api/review.js';
+import screen from './api/screen.js';
 import subscribe from './api/subscribe.js';
 
 const ROOT = import.meta.dirname;
@@ -16,10 +20,14 @@ const TYPES = {
   '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.csv': 'text/csv; charset=utf-8'
 };
 // the same routes vercel.json and the api/ folder give the deployed site
-const API = { '/api/subscribe': subscribe, '/api/auth': auth, '/api/google': google, '/api/register': register, '/api/admin': admin };
+const API = {
+  '/api/subscribe': subscribe, '/api/auth': auth, '/api/google': google, '/api/register': register, '/api/admin': admin,
+  '/api/review': review, '/api/checkin': checkin, '/api/judge': judge, '/api/screen': screen,
+};
 const PAGES = {
   '/': '/P-Breadboard.dc.html', '/register': '/register.html', '/melonlusk': '/admin/console.html',
   '/privacy': '/privacy.html', '/terms': '/terms.html',
+  '/review': '/review.html', '/checkin': '/checkin.html', '/judge': '/judge.html', '/screen': '/screen.html',
 };
 // never serve the server-side code or secrets as static files
 const PRIVATE = /^\/(\.[^/]*|node_modules|api|db|scripts|server\.js|neon\.ts|package(-lock)?\.json)(\/|$)/i;
@@ -57,6 +65,10 @@ createServer(async (req, res) => {
     res.statusCode = 400;
     return res.end('Bad request');
   }
+  // only the check-in page may use the camera (vercel.json does the same)
+  if (path === '/checkin') res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  // the browser's PDF viewer does not work under object-src 'none'
+  if (path === '/api/review') res.removeHeader('Content-Security-Policy');
   if (Object.hasOwn(API, path)) return API[path](req, res);
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.setHeader('Allow', 'GET, HEAD');

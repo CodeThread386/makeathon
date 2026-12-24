@@ -11,6 +11,8 @@
     "@neon/config": "^1.11.3",
     "@neon/env": "^2.1.0",
     "@neondatabase/serverless": "^1.0.0",
-    "nodemailer": "^10.4.0"
+    "nodemailer": "^10.4.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
   }
 }

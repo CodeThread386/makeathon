@@ -5,7 +5,11 @@ import {
   tag, teamOf, toast, waLink,
 } from './core.js';
 import { importInProgress, renderImport } from './import.js';
+import { renderCheckin } from './checkin.js';
+import { renderJudging } from './judging.js';
 import { renderMail } from './mail.js';
+import { renderReview } from './review.js';
+import { renderScreen } from './screen.js';
 import { mail, mailReady, showPreview, sendTest } from './welcome.js';
 
 let route = { name: 'overview', id: null, params: {} };
@@ -170,6 +174,11 @@ function renderNav() {
     <h3>People</h3>
     ${link('participants', 'Participants', '#/participants', D.participants.length)}
     ${link('teams', 'Teams', '#/teams', D.teams.length)}
+    <h3>Event</h3>
+    ${link('review', 'Review and results', '#/review')}
+    ${link('checkin', 'Check-in', '#/checkin')}
+    ${link('judging', 'Judging', '#/judging')}
+    ${link('screen', 'Big screen', '#/screen')}
     <h3>Email</h3>
     ${link('mail', 'Send email', '#/mail')}
     <h3>Unstop</h3>
@@ -205,10 +214,11 @@ $('#scrim').addEventListener('click', () => menu(false));
 
 const PAGES = {
   overview: (v) => pOverview(v), participants: (v) => pParticipants(v), teams: (v) => pTeams(v), import: (v) => renderImport(v),
+  review: (v) => renderReview(v), checkin: (v) => renderCheckin(v), judging: (v) => renderJudging(v), screen: (v) => renderScreen(v),
   mail: (v) => renderMail(v), attention: (v) => pAttention(v), submissions: (v) => pList(v, 'submissions'), components: (v) => pList(v, 'components'),
   notify: (v) => pList(v, 'notify'), activity: (v) => pActivity(v),
 };
-const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', mail: 'Send email', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
+const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', mail: 'Send email', review: 'Review and results', checkin: 'Check-in', judging: 'Judging', screen: 'Big screen', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
 
 function renderView(fresh) {
   menu(false);
@@ -596,12 +606,12 @@ function pAttention(view) {
 
 function pActivity(view) {
   const mode = route.params.show === 'admin' ? 'admin' : 'site';
-  const ev = siteEvents().filter((e) => (mode === 'admin' ? e.kind === 'admin' : e.kind !== 'admin')).slice(0, 300);
+  const ev = siteEvents().filter((e) => (mode === 'admin' ? e.kind === 'admin' : e.kind !== 'admin')).slice(0, 2000);
   view.innerHTML = pageHead({
     crumbs: [['Activity']], title: 'Activity',
     desc: 'What has been happening: people registering, teams forming, work handed in, and what the admins have changed.',
-    actions: `<a class="btn ${mode === 'site' ? 'primary' : ''}" href="#/activity">On the website</a><a class="btn ${mode === 'admin' ? 'primary' : ''}" href="#/activity?show=admin">Admin changes</a>`,
-  }) + `<div class="card">${ev.length ? `<ul class="list">${ev.map((e) => `<li><span class="t">${e.href ? `<a href="${esc(e.href)}">${esc(e.text)}</a>` : esc(e.text)}${e.by ? `<small>by ${esc(e.by)}</small>` : ''}</span><span class="muted" title="${esc(fmt(e.at))}">${esc(fmt(e.at))} · ${esc(ago(e.at))}</span></li>`).join('')}</ul>` : `<div class="empty">${mode === 'admin' ? (S.D.setupDone ? 'No admin changes yet.' : 'Admin changes are recorded once the one-time setup has been run.') : 'Nothing yet.'}</div>`}</div>`;
+    actions: `<a class="btn ${mode === 'site' ? 'primary' : ''}" href="#/activity">On the website</a><a class="btn ${mode === 'admin' ? 'primary' : ''}" href="#/activity?show=admin">Staff actions</a>`,
+  }) + `<div class="card">${ev.length ? `<ul class="list">${ev.map((e) => `<li><span class="t">${e.href ? `<a href="${esc(e.href)}">${esc(e.text)}</a>` : esc(e.text)}${e.by ? `<small>by ${esc(e.by)}</small>` : ''}</span><span class="muted" title="${esc(fmt(e.at))}">${esc(fmt(e.at))} · ${esc(ago(e.at))}</span></li>`).join('')}</ul>` : `<div class="empty">${mode === 'admin' ? (S.D.setupDone ? 'Nothing yet.' : 'Actions are recorded once the one-time setup has been run.') : 'Nothing yet.'}</div>`}</div>`;
 }
 
 // ======================================================================

@@ -2,11 +2,14 @@
 // admin presses Send, and each person is checked against the category again just before their copy goes, so someone who
 // has since joined a team or submitted is not sent a wrong reminder. The console asks for one small batch at a time, so
 // no request runs long; who got it and who did not is kept in mail_recipients.
+import QRCode from 'qrcode';
 import { db } from './db.js';
 import { EVENT } from './event.js';
 import { HttpError } from './http.js';
 import { mailConfigured, mailFrom, sendMessage } from './mail.js';
+import { eventReady } from './schema.js';
 import { formatDeadline, submissionDeadline } from './settings.js';
+import { announced, checkinLink, ensureTeamNumbers, ensureTokens } from './teams.js';
 import { tidyName } from './welcome-email.js';
 
 export const BATCH = 10;
@@ -16,18 +19,22 @@ const replyTo = () => process.env.MAIL_REPLY_TO || EVENT.contactEmail;
 
 const short = (r) => r.teamId !== null && r.teamSize < EVENT.teamMin;
 // team: the category is about teams, so it can go to the leader only or to all members.
-// pick: who is in it. `later` marks categories whose data arrives with a later part of the system.
+// pick: who is in it. needs: 'results' or 'event' for the ones that only exist later. qr: each copy carries the
+// person's check-in QR code.
 export const CATEGORIES = [
   { id: 'everyone', label: 'Everyone registered', team: false, pick: () => true },
   { id: 'no_team', label: 'People not in a team', team: false, pick: (r) => r.teamId === null },
   { id: 'no_submission', label: 'Teams that have not submitted an idea', team: true, pick: (r) => r.teamId !== null && !r.submitted },
   { id: 'incomplete', label: `Incomplete teams (fewer than ${EVENT.teamMin} members)`, team: true, pick: short },
   { id: 'submitted', label: 'Teams that have submitted', team: true, pick: (r) => r.teamId !== null && r.submitted },
-  { id: 'shortlisted', label: 'Shortlisted teams', team: true, later: 'Available once results are announced' },
-  { id: 'rejected', label: 'Rejected teams', team: true, later: 'Available once results are announced' },
-  { id: 'checked_in', label: 'Checked in at the venue', team: false, later: 'Available once check-in is set up' },
-  { id: 'not_checked_in', label: 'Not checked in yet', team: false, later: 'Available once check-in is set up' },
+  { id: 'shortlisted', label: 'Shortlisted teams', team: true, needs: 'results', qr: true, pick: (r) => r.status === 'shortlisted' },
+  { id: 'rejected', label: 'Rejected teams', team: true, needs: 'results', pick: (r) => r.status === 'rejected' },
+  { id: 'checked_in', label: 'Checked in at the venue', team: false, needs: 'results', pick: (r) => r.checkedIn },
+  { id: 'not_checked_in', label: 'Shortlisted but not checked in', team: false, needs: 'results', qr: true, pick: (r) => r.status === 'shortlisted' && !r.checkedIn },
 ];
+const LATER = 'Available once results are announced';
+// these are all in shortlisted teams, so team placeholders make sense
+const inTeams = (c) => c.team || c.needs === 'results';
 
 export const TEMPLATES = [
   {
@@ -40,38 +47,57 @@ export const TEMPLATES = [
     subject: '{team_name}: your idea is not submitted yet',
     body: `Hi {name},\n\nYour team {team_name} has not submitted an idea for Makeathon 2027 yet. Teams without a submission cannot be shortlisted.\n\nYour team leader can submit it here:\n{link}\n\nThe deadline is {deadline}.\n\nMakeathon 2027 team`,
   },
+  {
+    id: 'shortlisted', label: 'Your team is shortlisted', category: 'shortlisted', audience: 'all',
+    subject: '{team_name} is shortlisted for Makeathon 2027',
+    body: `Hi {name},\n\nGood news: your team {team_name} has been shortlisted for Makeathon 2027.\n\nYour team ID is {team_no}. Your personal check-in QR code is below; show it at the venue. It is also on your page:\n{link}\n\nExternal participants: we will tell you how to pay the fee. Do not pay anyone who has not been announced by the organisers.\n\nMakeathon 2027 team`,
+  },
+  {
+    id: 'rejected', label: 'Your team was not shortlisted', category: 'rejected', audience: 'all',
+    subject: 'Your Makeathon 2027 result',
+    body: `Hi {name},\n\nThank you for submitting an idea with {team_name}. We had to choose between many good ideas, and your team has not been shortlisted this time.\n\nWe hope to see you again.\n\nMakeathon 2027 team`,
+  },
 ];
 
-const PLACEHOLDERS = { name: false, team_name: true, invite_code: true, deadline: false, link: false }; // true = needs a team
+const PLACEHOLDERS = { name: false, team_name: true, invite_code: true, team_no: true, deadline: false, link: false }; // true = needs a team
 
 async function loadRows() {
-  const rows = await db()`
+  const [event, results] = await Promise.all([eventReady(), announced()]);
+  if (event && results) await ensureTeamNumbers();
+  const rows = await db().query(`
     SELECT p.id, p.email, p.full_name, t.id AS team_id, t.name AS team_name, t.invite_code, t.leader_id,
            (SELECT count(*) FROM team_members x WHERE x.team_id = t.id)::int AS team_size,
            EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = t.id) AS submitted
+           ${event ? `, t.team_no, (SELECT r.status FROM reviews r WHERE r.team_id = t.id) AS status,
+           EXISTS (SELECT 1 FROM checkins c WHERE c.participant_id = p.id) AS checked_in` : ''}
     FROM participants p
     LEFT JOIN team_members m ON m.participant_id = p.id
     LEFT JOIN teams t ON t.id = m.team_id
-    ORDER BY p.id`;
+    ORDER BY p.id`);
   return rows.map((r) => ({
     id: r.id, email: r.email, name: r.full_name, teamId: r.team_id ?? null, teamName: r.team_name, inviteCode: r.invite_code,
     isLeader: r.team_id !== null && r.leader_id === r.id, teamSize: r.team_size, submitted: r.submitted === true,
+    // nobody counts as shortlisted or rejected until the results are announced
+    status: results ? r.status ?? null : null, teamNo: r.team_no ?? null, checkedIn: r.checked_in === true,
   }));
 }
 
 const pickFrom = (rows, category, audience) =>
   rows.filter((r) => category.pick(r) && (!category.team || audience === 'all' || r.isLeader));
 
-function categoryOf(id) {
+const lockedReason = async (c) => (c.needs === 'results' && !((await eventReady()) && (await announced())) ? LATER : null);
+
+async function categoryOf(id) {
   const c = CATEGORIES.find((x) => x.id === id);
   if (!c) throw new HttpError(400, 'Choose who to email', { field: 'category' });
-  if (c.later) throw new HttpError(409, c.later, { field: 'category' });
+  const why = await lockedReason(c);
+  if (why) throw new HttpError(409, why, { field: 'category' });
   return c;
 }
 
 // The admin's message, checked. Throws on a placeholder that would reach people as "{something}".
-function draft(input) {
-  const category = categoryOf(input?.category);
+async function draft(input) {
+  const category = await categoryOf(input?.category);
   const audience = category.team && input.audience === 'leader' ? 'leader' : 'all';
   const subject = String(input.subject ?? '').replace(/\s+/g, ' ').trim();
   const body = String(input.body ?? '').replace(/\r\n?/g, '\n').trim();
@@ -79,7 +105,7 @@ function draft(input) {
   if (body.length < 10 || body.length > 5000) throw new HttpError(400, 'Write a message of 10 to 5000 characters', { field: 'body' });
   for (const [whole, key] of `${subject}\n${body}`.matchAll(/\{([^{}\n]{0,30})\}/g)) {
     if (!Object.hasOwn(PLACEHOLDERS, key)) throw new HttpError(400, `${whole} is not a placeholder. Use ${Object.keys(PLACEHOLDERS).map((k) => `{${k}}`).join(', ')}.`, { field: 'body' });
-    if (PLACEHOLDERS[key] && !category.team && category.id !== 'checked_in' && category.id !== 'not_checked_in') {
+    if (PLACEHOLDERS[key] && !inTeams(category)) {
       throw new HttpError(400, `${whole} only works for team categories: some of these people have no team.`, { field: 'body' });
     }
   }
@@ -92,7 +118,7 @@ const linkify = (html) => html.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) =
 
 export function render({ subject, body }, person, { deadline, site }) {
   const values = {
-    name: tidyName(person.name) || 'there', team_name: person.teamName ?? '', invite_code: person.inviteCode ?? '',
+    name: tidyName(person.name) || 'there', team_name: person.teamName ?? '', invite_code: person.inviteCode ?? '', team_no: person.teamNo ?? '',
     deadline: formatDeadline(deadline), link: `${site}/register`,
   };
   const fill = (text) => text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole));
@@ -107,7 +133,14 @@ ${paragraphs}</div></div>`,
   };
 }
 
-const SAMPLE = { name: 'Aarav Sharma', teamName: 'Team Sparkforge', inviteCode: 'K7QW9P' };
+const SAMPLE = { name: 'Aarav Sharma', teamName: 'Team Sparkforge', inviteCode: 'K7QW9P', teamNo: 427 };
+
+// Puts the person's check-in QR code under the message: inside the email itself, so it shows without loading anything.
+async function withQr(mail, token, site) {
+  const png = await QRCode.toBuffer(checkinLink(site, token), { width: 480, margin: 2 });
+  const block = '<div style="margin-top:20px;text-align:center"><img src="cid:checkin-qr" width="240" height="240" alt="Your check-in QR code" style="background:#fff"></div>';
+  return { ...mail, html: mail.html.replace(/<\/div><\/div>$/, `${block}</div></div>`), attachments: [{ filename: 'makeathon-check-in.png', content: png, cid: 'checkin-qr' }] };
+}
 
 export async function mailInfo() {
   const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
@@ -123,9 +156,12 @@ export async function mailInfo() {
   return {
     configured: mailConfigured(), from: mailFrom(), deadline,
     templates: TEMPLATES,
-    categories: CATEGORIES.map((c) => ({
-      id: c.id, label: c.label, team: c.team, unavailable: c.later ?? null,
-      counts: c.later ? null : { all: pickFrom(rows, c, 'all').length, leader: pickFrom(rows, c, 'leader').length },
+    categories: await Promise.all(CATEGORIES.map(async (c) => {
+      const why = await lockedReason(c);
+      return {
+        id: c.id, label: c.label, team: c.team, inTeams: inTeams(c), qr: c.qr === true, unavailable: why,
+        counts: why ? null : { all: pickFrom(rows, c, 'all').length, leader: pickFrom(rows, c, 'leader').length },
+      };
     })),
     campaigns: campaigns.map((c) => ({
       id: c.id, createdAt: c.created_at, createdBy: c.created_by, category: c.category, audience: c.audience, subject: c.subject,
@@ -135,18 +171,28 @@ export async function mailInfo() {
 }
 
 export async function previewMail(input, site) {
-  const d = draft(input);
+  const d = await draft(input);
   const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
   const people = pickFrom(rows, d.category, d.audience);
   const person = people[0] ?? SAMPLE;
-  return { ...render(d, person, { deadline, site }), count: people.length, to: people[0]?.email ?? null };
+  let mail = render(d, person, { deadline, site });
+  if (d.category.qr) {
+    // a sample code: a preview must not show a real person's
+    const png = await QRCode.toDataURL(checkinLink(site, 'sample'), { width: 480, margin: 2 });
+    mail = { ...mail, html: mail.html.replace(/<\/div><\/div>$/, `<div style="margin-top:20px;text-align:center"><img src="${png}" width="240" height="240" alt="Check-in QR code" style="background:#fff"></div></div></div>`) };
+  }
+  return { ...mail, count: people.length, to: people[0]?.email ?? null };
 }
 
 export async function testMail(input, adminEmail, site) {
   if (!mailConfigured()) throw new HttpError(409, 'Email is not set up on the server (SMTP_HOST is missing)');
-  const mail = await previewMail(input, site);
+  const d = await draft(input);
+  const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
+  let mail = render(d, pickFrom(rows, d.category, d.audience)[0] ?? SAMPLE, { deadline, site });
+  // the sample code, so a test never carries someone else's real one
+  if (d.category.qr) mail = await withQr(mail, 'sample', site);
   try {
-    await sendMessage({ to: adminEmail, replyTo: replyTo(), subject: `[Test] ${mail.subject}`, text: mail.text, html: mail.html });
+    await sendMessage({ to: adminEmail, replyTo: replyTo(), subject: `[Test] ${mail.subject}`, text: mail.text, html: mail.html, attachments: mail.attachments });
   } catch (error) {
     throw new HttpError(502, `The mail server refused it: ${reason(error)}`);
   }
@@ -154,7 +200,7 @@ export async function testMail(input, adminEmail, site) {
 
 export async function startCampaign(input, adminEmail) {
   if (!mailConfigured()) throw new HttpError(409, 'Email is not set up on the server (SMTP_HOST is missing)');
-  const d = draft(input);
+  const d = await draft(input);
   const people = pickFrom(await loadRows(), d.category, d.audience);
   if (!people.length) throw new HttpError(409, 'Nobody is in that category right now, so there is nothing to send');
   const [same] = await db()`
@@ -185,7 +231,7 @@ export async function sendBatch(campaignId, site) {
   const sql = db();
   const [campaign] = await sql`SELECT * FROM mail_campaigns WHERE id = ${campaignId}`;
   if (!campaign) throw new HttpError(404, 'That send no longer exists');
-  const category = categoryOf(campaign.category);
+  const category = await categoryOf(campaign.category);
 
   // a request that died mid-send may or may not have delivered: never resend those without being asked
   await sql`
@@ -204,13 +250,15 @@ export async function sendBatch(campaignId, site) {
   if (claimed.length) {
     const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
     const eligible = new Map(pickFrom(rows, category, campaign.audience).map((r) => [r.id, r]));
+    const tokens = category.qr ? await ensureTokens(claimed.map((c) => c.participant_id).filter((id) => eligible.has(id))) : null;
     const results = await Promise.all(claimed.map(async ({ participant_id: id }, i) => {
       const person = eligible.get(id);
       if (!person) return { id, status: 'skipped', error: 'No longer in this category' };
       await pause((i * 1000) / rate());
-      const mail = render(campaign, person, { deadline, site });
+      let mail = render(campaign, person, { deadline, site });
       try {
-        await sendMessage({ to: { name: tidyName(person.name).replace(/["<>\r\n]/g, ''), address: person.email }, replyTo: replyTo(), subject: mail.subject, text: mail.text, html: mail.html });
+        if (tokens) mail = await withQr(mail, tokens.get(id), site);
+        await sendMessage({ to: { name: tidyName(person.name).replace(/["<>\r\n]/g, ''), address: person.email }, replyTo: replyTo(), subject: mail.subject, text: mail.text, html: mail.html, attachments: mail.attachments });
         return { id, status: 'sent', email: person.email };
       } catch (error) {
         return { id, status: temporary(error) ? 'queued' : 'failed', email: person.email, error: reason(error) };
