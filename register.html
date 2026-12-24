@@ -1543,10 +1543,10 @@ function resultPanel(t) {
   if (t.result === 'rejected') return note('', '<b>Not shortlisted this time.</b> Thank you for taking part.');
   return '<div class="pass" id="pass">' +
     '<div><div class="pass-k">Shortlisted</div><div class="pass-t">Team ID <b>' + esc(t.teamNo) + '</b></div>' +
-    '<p>Show this QR code at the venue. It is yours alone: every member has their own.</p>' +
+    (t.qr ? '<p>Show this QR code when you first arrive at the venue. It is yours alone.</p>' : '<p>VIT students do not need a QR code or check-in.</p>') +
     (t.payment === 'unpaid' ? '<p><b>Fee ₹500:</b> not marked as paid yet. The organisers will tell you how to pay.</p>' : t.payment === 'paid' ? '<p><b>Fee:</b> payment received.</p>' : '') +
     (t.checkedInAt ? '<p><b>Checked in</b> ' + esc(fmtDate(t.checkedInAt)) + '.</p>' : '') +
-    '</div><img src="' + esc(t.qr) + '" width="220" height="220" alt="Your check-in QR code"></div>';
+    '</div>' + (t.qr ? '<img src="' + esc(t.qr) + '" width="220" height="220" alt="Your check-in QR code">' : '') + '</div>';
 }
 
 // ---------- 06 submission ----------

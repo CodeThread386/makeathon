@@ -1,4 +1,4 @@
-// Check-in at the venue. Volunteers find a person by their QR code or by searching, and check them in one at a time.
+// Check-in at the venue, for external participants only, once, when they first arrive. Volunteers find a person by their QR code or by searching, and check them in one at a time.
 // The primary key on checkins means several volunteers can work at once without anyone being counted twice.
 import { db } from './_lib/db.js';
 import { HttpError, readJson, route } from './_lib/http.js';
@@ -22,7 +22,7 @@ function card(row, results) {
   const shortlisted = Boolean(results) && row.status === 'shortlisted';
   return {
     id: row.id, name: row.full_name, regNo: row.vit_reg_no, teamName: row.team_name, teamNo: row.team_no,
-    result: row.in_at ? 'already' : shortlisted ? 'ready' : 'not_shortlisted',
+    result: row.affiliation === 'internal' ? 'internal' : row.in_at ? 'already' : shortlisted ? 'ready' : 'not_shortlisted',
     at: row.in_at, by: row.in_by, payment: payment(row),
   };
 }
@@ -33,7 +33,7 @@ async function person(id) {
   const out = card(rows[0], results);
   out.announced = Boolean(results);
   if (rows[0].team_id) {
-    const members = await db().query(`${PERSON} WHERE t.id = $1 ORDER BY p.full_name`, [rows[0].team_id]);
+    const members = await db().query(`${PERSON} WHERE t.id = $1 AND p.affiliation = 'external' ORDER BY p.full_name`, [rows[0].team_id]);
     out.team = members.map((m) => ({ id: m.id, name: m.full_name, checkedIn: Boolean(m.in_at) }));
   } else out.team = [];
   return out;
@@ -43,6 +43,7 @@ async function totals() {
   const [t] = await db()`
     SELECT count(*)::int AS expected, count(c.participant_id)::int AS arrived
     FROM team_members m JOIN reviews r ON r.team_id = m.team_id AND r.status = 'shortlisted'
+    JOIN participants p ON p.id = m.participant_id AND p.affiliation = 'external'
     LEFT JOIN checkins c ON c.participant_id = m.participant_id`;
   return t;
 }
@@ -80,14 +81,16 @@ const volunteer = {
     const id = posId(body.id, 'person');
     const results = await announced();
     if (!results) throw new HttpError(409, 'Results have not been announced yet');
-    // only shortlisted teams, and only once
+    // only external members of shortlisted teams, and only once
     const added = await db()`
       INSERT INTO checkins (participant_id, by)
       SELECT m.participant_id, ${me} FROM team_members m JOIN reviews r ON r.team_id = m.team_id
+      JOIN participants p ON p.id = m.participant_id AND p.affiliation = 'external'
       WHERE m.participant_id = ${id} AND r.status = 'shortlisted'
       ON CONFLICT (participant_id) DO NOTHING
       RETURNING participant_id`;
     const out = await person(id);
+    if (out.result === 'internal') throw new HttpError(409, `${out.name} is a VIT student: check-in is for external participants only`);
     if (!added.length && out.result !== 'already') throw new HttpError(409, `${out.name} is not in a shortlisted team`);
     if (added.length) await log(me, 'check-in', `Checked in ${out.name}${out.teamNo ? ` (team ${out.teamNo})` : ''}`, { participantId: id });
     return { person: out, fresh: added.length > 0, totals: await totals() };
@@ -103,9 +106,9 @@ const volunteer = {
 };
 
 const admin = {
-  // every shortlisted team with who has arrived and who has paid
+  // every shortlisted team's external members: who has arrived and who has paid
   async overview() {
-    const rows = await db().query(`${PERSON} WHERE r.status = 'shortlisted' ORDER BY t.team_no NULLS LAST, t.name, p.full_name`);
+    const rows = await db().query(`${PERSON} WHERE r.status = 'shortlisted' AND p.affiliation = 'external' ORDER BY t.team_no NULLS LAST, t.name, p.full_name`);
     const teams = new Map();
     for (const r of rows) {
       if (!teams.has(r.team_id)) teams.set(r.team_id, { teamId: r.team_id, teamNo: r.team_no, teamName: r.team_name, members: [] });

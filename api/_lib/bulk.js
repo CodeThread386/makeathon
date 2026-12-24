@@ -19,8 +19,8 @@ const replyTo = () => process.env.MAIL_REPLY_TO || EVENT.contactEmail;
 
 const short = (r) => r.teamId !== null && r.teamSize < EVENT.teamMin;
 // team: the category is about teams, so it can go to the leader only or to all members.
-// pick: who is in it. needs: 'results' or 'event' for the ones that only exist later. qr: each copy carries the
-// person's check-in QR code.
+// pick: who is in it. needs: 'results' for the ones that only exist after the announcement. qr: each external
+// participant's copy carries their check-in QR code (VIT students do not check in).
 export const CATEGORIES = [
   { id: 'everyone', label: 'Everyone registered', team: false, pick: () => true },
   { id: 'no_team', label: 'People not in a team', team: false, pick: (r) => r.teamId === null },
@@ -29,8 +29,8 @@ export const CATEGORIES = [
   { id: 'submitted', label: 'Teams that have submitted', team: true, pick: (r) => r.teamId !== null && r.submitted },
   { id: 'shortlisted', label: 'Shortlisted teams', team: true, needs: 'results', qr: true, pick: (r) => r.status === 'shortlisted' },
   { id: 'rejected', label: 'Rejected teams', team: true, needs: 'results', pick: (r) => r.status === 'rejected' },
-  { id: 'checked_in', label: 'Checked in at the venue', team: false, needs: 'results', pick: (r) => r.checkedIn },
-  { id: 'not_checked_in', label: 'Shortlisted but not checked in', team: false, needs: 'results', qr: true, pick: (r) => r.status === 'shortlisted' && !r.checkedIn },
+  { id: 'checked_in', label: 'External participants who checked in', team: false, needs: 'results', pick: (r) => r.external && r.checkedIn },
+  { id: 'not_checked_in', label: 'External participants not checked in yet', team: false, needs: 'results', qr: true, pick: (r) => r.external && r.status === 'shortlisted' && !r.checkedIn },
 ];
 const LATER = 'Available once results are announced';
 // these are all in shortlisted teams, so team placeholders make sense
@@ -50,7 +50,7 @@ export const TEMPLATES = [
   {
     id: 'shortlisted', label: 'Your team is shortlisted', category: 'shortlisted', audience: 'all',
     subject: '{team_name} is shortlisted for Makeathon 2027',
-    body: `Hi {name},\n\nGood news: your team {team_name} has been shortlisted for Makeathon 2027.\n\nYour team ID is {team_no}. Your personal check-in QR code is below; show it at the venue. It is also on your page:\n{link}\n\nExternal participants: we will tell you how to pay the fee. Do not pay anyone who has not been announced by the organisers.\n\nMakeathon 2027 team`,
+    body: `Hi {name},\n\nGood news: your team {team_name} has been shortlisted for Makeathon 2027.\n\nYour team ID is {team_no}. Your page:\n{link}\n\nExternal participants: your personal check-in QR code is below (it is also on your page); show it when you first arrive. We will tell you how to pay the fee. Do not pay anyone who has not been announced by the organisers.\n\nMakeathon 2027 team`,
   },
   {
     id: 'rejected', label: 'Your team was not shortlisted', category: 'rejected', audience: 'all',
@@ -65,7 +65,7 @@ async function loadRows() {
   const [event, results] = await Promise.all([eventReady(), announced()]);
   if (event && results) await ensureTeamNumbers();
   const rows = await db().query(`
-    SELECT p.id, p.email, p.full_name, t.id AS team_id, t.name AS team_name, t.invite_code, t.leader_id,
+    SELECT p.id, p.email, p.full_name, p.affiliation, t.id AS team_id, t.name AS team_name, t.invite_code, t.leader_id,
            (SELECT count(*) FROM team_members x WHERE x.team_id = t.id)::int AS team_size,
            EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = t.id) AS submitted
            ${event ? `, t.team_no, (SELECT r.status FROM reviews r WHERE r.team_id = t.id) AS status,
@@ -78,6 +78,7 @@ async function loadRows() {
     id: r.id, email: r.email, name: r.full_name, teamId: r.team_id ?? null, teamName: r.team_name, inviteCode: r.invite_code,
     isLeader: r.team_id !== null && r.leader_id === r.id, teamSize: r.team_size, submitted: r.submitted === true,
     // nobody counts as shortlisted or rejected until the results are announced
+    external: r.affiliation === 'external',
     status: results ? r.status ?? null : null, teamNo: r.team_no ?? null, checkedIn: r.checked_in === true,
   }));
 }
@@ -250,14 +251,14 @@ export async function sendBatch(campaignId, site) {
   if (claimed.length) {
     const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
     const eligible = new Map(pickFrom(rows, category, campaign.audience).map((r) => [r.id, r]));
-    const tokens = category.qr ? await ensureTokens(claimed.map((c) => c.participant_id).filter((id) => eligible.has(id))) : null;
+    const tokens = category.qr ? await ensureTokens(claimed.map((c) => c.participant_id).filter((id) => eligible.get(id)?.external)) : null;
     const results = await Promise.all(claimed.map(async ({ participant_id: id }, i) => {
       const person = eligible.get(id);
       if (!person) return { id, status: 'skipped', error: 'No longer in this category' };
       await pause((i * 1000) / rate());
       let mail = render(campaign, person, { deadline, site });
       try {
-        if (tokens) mail = await withQr(mail, tokens.get(id), site);
+        if (tokens?.has(id)) mail = await withQr(mail, tokens.get(id), site);
         await sendMessage({ to: { name: tidyName(person.name).replace(/["<>\r\n]/g, ''), address: person.email }, replyTo: replyTo(), subject: mail.subject, text: mail.text, html: mail.html, attachments: mail.attachments });
         return { id, status: 'sent', email: person.email };
       } catch (error) {

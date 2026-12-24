@@ -76,7 +76,7 @@ function paint() {
     <label class="lbl" for="m-body" style="margin-top:12px">Message</label>
     <textarea class="in" id="m-body" rows="11" maxlength="5000">${esc(draft.body)}</textarea>
     <p class="muted" style="margin-top:6px">Filled in for each person: <span class="mono">{name}</span> <span class="mono">{deadline}</span> <span class="mono">{link}</span>${c && c.inTeams ? ' <span class="mono">{team_name}</span> <span class="mono">{invite_code}</span> <span class="mono">{team_no}</span>' : ''}</p>
-    ${c && c.qr ? '<p class="muted">Each person\'s own check-in QR code is added under the message.</p>' : ''}
+    ${c && c.qr ? '<p class="muted">Each external participant\'s own check-in QR code is added under the message. VIT students get no code.</p>' : ''}
     <div class="row" style="margin-top:14px">
       <button class="btn" type="button" id="m-preview">Preview</button>
       <button class="btn" type="button" id="m-test" ${info.configured ? '' : 'disabled'}>Send test to me</button>

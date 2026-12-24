@@ -84,24 +84,24 @@ async function loadState(email, req) {
 }
 
 // What the team is told about its idea. "Under review" until the admin announces; a shortlisted member also gets the
-// team ID and their own check-in QR code.
+// team ID, and an external one their own check-in QR code (VIT students do not check in).
 async function outcome(p, t, submitted, size, open, req) {
   if (!(await eventReady())) return {};
   const [results, [review]] = await Promise.all([announced(), db()`SELECT status FROM reviews WHERE team_id = ${t.id}`]);
   const status = results ? review?.status : null;
   if (status === 'shortlisted') {
     await ensureTeamNumbers();
+    const external = p.affiliation === 'external';
     const [[team], tokens, [me]] = await Promise.all([
       db()`SELECT team_no FROM teams WHERE id = ${t.id}`,
-      ensureTokens([p.id]),
+      ensureTokens(external ? [p.id] : []),
       db()`SELECT p.paid_at, c.at FROM participants p LEFT JOIN checkins c ON c.participant_id = p.id WHERE p.id = ${p.id}`,
     ]);
     return {
       result: 'shortlisted',
       teamNo: team.team_no,
-      qr: await QRCode.toDataURL(checkinLink(siteUrl(req), tokens.get(p.id)), { width: 480, margin: 2 }),
-      checkedInAt: me.at ?? null,
-      payment: p.affiliation === 'internal' ? 'free' : me.paid_at ? 'paid' : 'unpaid',
+      ...(external && { qr: await QRCode.toDataURL(checkinLink(siteUrl(req), tokens.get(p.id)), { width: 480, margin: 2 }), checkedInAt: me.at ?? null }),
+      payment: !external ? 'free' : me.paid_at ? 'paid' : 'unpaid',
     };
   }
   if (status === 'rejected') return { result: 'rejected' };

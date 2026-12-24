@@ -35,7 +35,7 @@ async function load() {
   }
 }
 
-const totalsHtml = () => `<div class="stats" id="totals"><span><b>${state.totals.arrived} / ${state.totals.expected}</b>arrived</span></div>`;
+const totalsHtml = () => `<div class="stats" id="totals"><span><b>${state.totals.arrived} / ${state.totals.expected}</b>external participants arrived</span></div>`;
 function setTotals(t) { if (!t) return; state.totals = t; const el = $('#totals'); if (el) el.outerHTML = totalsHtml(); }
 
 function paintHome() {
@@ -63,7 +63,7 @@ async function search() {
   try {
     const { people } = await post('search', { q: query });
     if (mine !== latest) return; // something newer has been asked for
-    const pill = { already: '<span class="pill ok">Checked in</span>', ready: '<span class="pill amber">Not here yet</span>', not_shortlisted: '<span class="pill bad">Not shortlisted</span>' };
+    const pill = { already: '<span class="pill ok">Checked in</span>', ready: '<span class="pill amber">Not here yet</span>', not_shortlisted: '<span class="pill bad">Not shortlisted</span>', internal: '<span class="pill">VIT, no check-in</span>' };
     out.innerHTML = people.length ? `<ul class="list">${people.map((p) => `<li><button class="item" type="button" data-id="${p.id}"><span>${esc(p.name)}<small>${esc([p.teamNo && `Team ${p.teamNo}`, p.teamName, p.regNo].filter(Boolean).join(' · '))}</small></span>${pill[p.result]}</button></li>`).join('')}</ul>`
       : '<p class="muted">Nobody matches that.</p>';
     $$('[data-id]', out).forEach((b) => b.addEventListener('click', () => show('person', { id: Number(b.dataset.id) })));
@@ -88,17 +88,17 @@ const find = (token) => show('find', { token });
 
 function paintPerson(p, fresh) {
   const arrived = p.team.filter((m) => m.checkedIn).length;
-  const kind = fresh ? 'done' : p.result === 'already' ? 'already' : p.result === 'ready' ? 'ready' : 'no';
-  const headline = fresh ? '✓ Checked in' : p.result === 'already' ? `Already checked in at ${time(p.at)}` : p.result === 'ready' ? 'Ready to check in' : p.announced ? 'Not shortlisted' : 'Results not announced';
+  const kind = fresh ? 'done' : p.result === 'already' ? 'already' : p.result === 'ready' ? 'ready' : p.result === 'internal' ? '' : 'no';
+  const headline = fresh ? '✓ Checked in' : p.result === 'already' ? `Already checked in at ${time(p.at)}` : p.result === 'ready' ? 'Ready to check in' : p.result === 'internal' ? 'VIT student: no check-in needed' : p.announced ? 'Not shortlisted' : 'Results not announced';
   $('#result').innerHTML = `<div class="verdict ${kind}" role="status">
       <div class="state">${esc(headline)}</div>
       <div class="name">${esc(p.name)}</div>
       <div>${p.teamName ? `${p.teamNo ? `Team <b>${p.teamNo}</b> · ` : ''}${esc(p.teamName)}` : 'Not in a team'}</div>
-      ${p.payment === 'unpaid' && p.result !== 'not_shortlisted' ? '<div class="note warn"><span><b>Fee not marked as paid.</b> Send them to the payment desk.</span></div>' : ''}
+      ${p.payment === 'unpaid' && p.result !== 'not_shortlisted' && p.result !== 'internal' ? '<div class="note warn"><span><b>Fee not marked as paid.</b> Send them to the payment desk.</span></div>' : ''}
       ${p.result === 'ready' ? '<button class="btn big yes" type="button" id="b-in">Check in</button>' : ''}
       ${p.result === 'already' ? '<button class="btn btn-o btn-sm" type="button" id="b-undo">Undo check-in</button>' : ''}
     </div>
-    ${p.team.length > 1 ? `<h2>${arrived} of ${p.team.length} arrived</h2><ul class="list">${p.team.map((m) => `<li><button class="item" type="button" data-id="${m.id}"><span>${esc(m.name)}</span><span class="pill ${m.checkedIn ? 'ok' : ''}">${m.checkedIn ? 'Arrived' : 'Not yet'}</span></button></li>`).join('')}</ul>` : ''}`;
+    ${p.team.length > 1 ? `<h2>${arrived} of ${p.team.length} external members arrived</h2><ul class="list">${p.team.map((m) => `<li><button class="item" type="button" data-id="${m.id}"><span>${esc(m.name)}</span><span class="pill ${m.checkedIn ? 'ok' : ''}">${m.checkedIn ? 'Arrived' : 'Not yet'}</span></button></li>`).join('')}</ul>` : ''}`;
   $('#b-in')?.addEventListener('click', (e) => busy(e.currentTarget, () => show('checkin', { id: p.id })));
   $('#b-undo')?.addEventListener('click', (e) => busy(e.currentTarget, () => show('undo', { id: p.id })));
   $$('#result [data-id]').forEach((b) => b.addEventListener('click', () => show('person', { id: Number(b.dataset.id) })));
