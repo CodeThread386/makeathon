@@ -75,6 +75,7 @@ function paint() {
     <input class="in" id="m-subject" maxlength="150" value="${esc(draft.subject)}">
     <label class="lbl" for="m-body" style="margin-top:12px">Message</label>
     <textarea class="in" id="m-body" rows="11" maxlength="5000">${esc(draft.body)}</textarea>
+    <p class="muted" style="margin-top:6px">Your text goes inside the Makeathon email design, with the subject as its heading. Leave a blank line between paragraphs, start a line with "- " for a list, and put <span class="mono">{link}</span> on its own line for a button. Press Preview to see it.</p>
     <p class="muted" style="margin-top:6px">Filled in for each person: <span class="mono">{name}</span> <span class="mono">{deadline}</span> <span class="mono">{link}</span>${c && c.inTeams ? ' <span class="mono">{team_name}</span> <span class="mono">{invite_code}</span> <span class="mono">{team_no}</span>' : ''}</p>
     ${c && c.qr ? '<p class="muted">Each external participant\'s own check-in QR code is added under the message. VIT students get no code.</p>' : ''}
     <div class="row" style="margin-top:14px">
@@ -141,7 +142,7 @@ function wire() {
   })));
 }
 
-const frame = (mail) => `${kv([['Subject', mail.subject]])}<div class="mailwrap" style="margin-top:10px"><iframe class="mailframe" style="height:min(52vh,560px)" sandbox="allow-same-origin" title="Email preview" srcdoc="${esc(mail.html)}"></iframe></div>`;
+const frame = (mail) => `${kv([['Subject', mail.subject]])}<div class="mailwrap" style="margin-top:10px;background:#E9EDEA"><iframe class="mailframe" style="height:min(52vh,560px);background:#E9EDEA" sandbox="allow-same-origin" title="Email preview" srcdoc="${esc(mail.html)}"></iframe></div>`;
 
 async function preview() {
   let mail;

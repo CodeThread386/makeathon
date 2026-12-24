@@ -7,6 +7,7 @@ import { db } from './db.js';
 import { EVENT } from './event.js';
 import { HttpError } from './http.js';
 import { mailConfigured, mailFrom, sendMessage } from './mail.js';
+import { mailTemplate } from './mail-template.js';
 import { eventReady } from './schema.js';
 import { formatDeadline, submissionDeadline } from './settings.js';
 import { announced, checkinLink, ensureTeamNumbers, ensureTokens } from './teams.js';
@@ -40,22 +41,22 @@ export const TEMPLATES = [
   {
     id: 'no_team', label: 'You are not in a team yet', category: 'no_team', audience: 'all',
     subject: 'You are not in a team yet',
-    body: `Hi {name},\n\nYou have registered for Makeathon 2027 but you are not in a team yet. Teams need ${EVENT.teamMin} to ${EVENT.teamMax} members to take part.\n\nSign in and create a team, or join one with its team code:\n{link}\n\nThe deadline is {deadline}.\n\nMakeathon 2027 team`,
+    body: `Dear {name},\n\nYou have registered for Makeathon 2027 but you are not in a team yet. Teams need ${EVENT.teamMin} to ${EVENT.teamMax} members to take part.\n\nSign in and create a team, or join one with its team code:\n{link}\n\nThe deadline is {deadline}.\n\nRegards,\nTeam Makeathon 2027\nSELECT, VIT Vellore`,
   },
   {
     id: 'no_submission', label: 'Your team has not submitted an idea yet', category: 'no_submission', audience: 'all',
     subject: '{team_name}: your idea is not submitted yet',
-    body: `Hi {name},\n\nYour team {team_name} has not submitted an idea for Makeathon 2027 yet. Teams without a submission cannot be shortlisted.\n\nYour team leader can submit it here:\n{link}\n\nThe deadline is {deadline}.\n\nMakeathon 2027 team`,
+    body: `Dear {name},\n\nYour team {team_name} has not submitted an idea for Makeathon 2027 yet. Teams without a submission cannot be shortlisted.\n\nYour team leader can submit it here:\n{link}\n\nThe deadline is {deadline}.\n\nRegards,\nTeam Makeathon 2027\nSELECT, VIT Vellore`,
   },
   {
     id: 'shortlisted', label: 'Your team is shortlisted', category: 'shortlisted', audience: 'all',
     subject: '{team_name} is shortlisted for Makeathon 2027',
-    body: `Hi {name},\n\nGood news: your team {team_name} has been shortlisted for Makeathon 2027.\n\nYour team ID is {team_no}. Your page:\n{link}\n\nExternal participants: your personal check-in QR code is below (it is also on your page); show it when you first arrive. We will tell you how to pay the fee. Do not pay anyone who has not been announced by the organisers.\n\nMakeathon 2027 team`,
+    body: `Dear {name},\n\nWe are pleased to inform you that your team {team_name} has been shortlisted for Makeathon 2027.\n\nYour team ID is {team_no}. Your page:\n{link}\n\nExternal participants: your personal check-in QR code is below (it is also on your page); show it when you first arrive. We will tell you how to pay the fee. Do not pay anyone who has not been announced by the organisers.\n\nRegards,\nTeam Makeathon 2027\nSELECT, VIT Vellore`,
   },
   {
     id: 'rejected', label: 'Your team was not shortlisted', category: 'rejected', audience: 'all',
     subject: 'Your Makeathon 2027 result',
-    body: `Hi {name},\n\nThank you for submitting an idea with {team_name}. We had to choose between many good ideas, and your team has not been shortlisted this time.\n\nWe hope to see you again.\n\nMakeathon 2027 team`,
+    body: `Dear {name},\n\nThank you for submitting an idea with {team_name}. We had to choose between many good ideas, and your team has not been shortlisted this time.\n\nWe wish you the very best and hope to see you again.\n\nRegards,\nTeam Makeathon 2027\nSELECT, VIT Vellore`,
   },
 ];
 
@@ -113,34 +114,30 @@ async function draft(input) {
   return { category, audience, subject, body };
 }
 
-const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ESC[c]);
-const linkify = (html) => html.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" style="color:#F2B84B">${u}</a>`);
-
-export function render({ subject, body }, person, { deadline, site }) {
+export function render({ subject, body }, person, { deadline, site, extra }) {
+  const link = `${site}/register`;
   const values = {
     name: tidyName(person.name) || 'there', team_name: person.teamName ?? '', invite_code: person.inviteCode ?? '', team_no: person.teamNo ?? '',
-    deadline: formatDeadline(deadline), link: `${site}/register`,
+    deadline: formatDeadline(deadline), link,
   };
   const fill = (text) => text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole));
   const text = fill(body);
-  const paragraphs = text.split(/\n{2,}/).map((p) => `<p style="font-size:15px;line-height:1.6;margin:0 0 14px">${linkify(esc(p)).replace(/\n/g, '<br>')}</p>`).join('');
-  return {
-    subject: fill(subject).replace(/[\r\n]+/g, ' '),
-    text,
-    html: `<div style="background:#0E1713;padding:20px 12px"><div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#17261F;color:#EDF1EF">
-<div style="font-size:13px;letter-spacing:3px;color:#F2B84B;margin-bottom:20px">MAKEATHON 2027</div>
-${paragraphs}</div></div>`,
-  };
+  const title = fill(subject).replace(/[\r\n]+/g, ' ');
+  return { subject: title, text, html: mailTemplate({ subject: title, text, site, link, extra }) };
 }
+
+// The check-in QR code, under the message.
+const qrBlock = (src) => `<div style="margin:6px 0 18px;text-align:center;"><img src="${src}" width="240" height="240" alt="Your check-in QR code" style="display:inline-block;background:#fff;border:1px solid #DCE2DE;"></div>`;
 
 const SAMPLE = { name: 'Aarav Sharma', teamName: 'Team Sparkforge', inviteCode: 'K7QW9P', teamNo: 427 };
 
-// Puts the person's check-in QR code under the message: inside the email itself, so it shows without loading anything.
-async function withQr(mail, token, site) {
+// One person's copy with their check-in QR code: inside the email itself, so it shows without loading anything.
+async function renderWithQr(campaign, person, token, { deadline, site }) {
   const png = await QRCode.toBuffer(checkinLink(site, token), { width: 480, margin: 2 });
-  const block = '<div style="margin-top:20px;text-align:center"><img src="cid:checkin-qr" width="240" height="240" alt="Your check-in QR code" style="background:#fff"></div>';
-  return { ...mail, html: mail.html.replace(/<\/div><\/div>$/, `${block}</div></div>`), attachments: [{ filename: 'makeathon-check-in.png', content: png, cid: 'checkin-qr' }] };
+  return {
+    ...render(campaign, person, { deadline, site, extra: qrBlock('cid:checkin-qr') }),
+    attachments: [{ filename: 'makeathon-check-in.png', content: png, cid: 'checkin-qr' }],
+  };
 }
 
 export async function mailInfo() {
@@ -176,12 +173,9 @@ export async function previewMail(input, site) {
   const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
   const people = pickFrom(rows, d.category, d.audience);
   const person = people[0] ?? SAMPLE;
-  let mail = render(d, person, { deadline, site });
-  if (d.category.qr) {
-    // a sample code: a preview must not show a real person's
-    const png = await QRCode.toDataURL(checkinLink(site, 'sample'), { width: 480, margin: 2 });
-    mail = { ...mail, html: mail.html.replace(/<\/div><\/div>$/, `<div style="margin-top:20px;text-align:center"><img src="${png}" width="240" height="240" alt="Check-in QR code" style="background:#fff"></div></div></div>`) };
-  }
+  // a sample code: a preview must not show a real person's
+  const extra = d.category.qr ? qrBlock(await QRCode.toDataURL(checkinLink(site, 'sample'), { width: 480, margin: 2 })) : '';
+  const mail = render(d, person, { deadline, site, extra });
   return { ...mail, count: people.length, to: people[0]?.email ?? null };
 }
 
@@ -189,9 +183,9 @@ export async function testMail(input, adminEmail, site) {
   if (!mailConfigured()) throw new HttpError(409, 'Email is not set up on the server (SMTP_HOST is missing)');
   const d = await draft(input);
   const [rows, deadline] = await Promise.all([loadRows(), submissionDeadline()]);
-  let mail = render(d, pickFrom(rows, d.category, d.audience)[0] ?? SAMPLE, { deadline, site });
+  const person = pickFrom(rows, d.category, d.audience)[0] ?? SAMPLE;
   // the sample code, so a test never carries someone else's real one
-  if (d.category.qr) mail = await withQr(mail, 'sample', site);
+  const mail = d.category.qr ? await renderWithQr(d, person, 'sample', { deadline, site }) : render(d, person, { deadline, site });
   try {
     await sendMessage({ to: adminEmail, replyTo: replyTo(), subject: `[Test] ${mail.subject}`, text: mail.text, html: mail.html, attachments: mail.attachments });
   } catch (error) {
@@ -256,9 +250,8 @@ export async function sendBatch(campaignId, site) {
       const person = eligible.get(id);
       if (!person) return { id, status: 'skipped', error: 'No longer in this category' };
       await pause((i * 1000) / rate());
-      let mail = render(campaign, person, { deadline, site });
       try {
-        if (tokens?.has(id)) mail = await withQr(mail, tokens.get(id), site);
+        const mail = tokens?.has(id) ? await renderWithQr(campaign, person, tokens.get(id), { deadline, site }) : render(campaign, person, { deadline, site });
         await sendMessage({ to: { name: tidyName(person.name).replace(/["<>\r\n]/g, ''), address: person.email }, replyTo: replyTo(), subject: mail.subject, text: mail.text, html: mail.html, attachments: mail.attachments });
         return { id, status: 'sent', email: person.email };
       } catch (error) {
