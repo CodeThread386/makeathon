@@ -1,14 +1,16 @@
 import { randomInt } from 'node:crypto';
+import { campaignDetail, mailInfo, previewMail, retryCampaign, sendBatch, startCampaign, testMail } from './_lib/bulk.js';
 import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
 import { mailConfigured, mailFrom } from './_lib/mail.js';
-import { runSetup, schemaReady, welcomeReady } from './_lib/schema.js';
+import { bulkReady, runSetup, schemaReady, welcomeReady } from './_lib/schema.js';
+import { formatDeadline, setSetting } from './_lib/settings.js';
 import { requireSession } from './_lib/session.js';
 import { profileOut, submissionOut } from './_lib/shape.js';
 import { commit, log, preview } from './_lib/unstop.js';
 import { cleanProfilePatch, cleanTeamName, cleanTeamPatch } from './_lib/validate.js';
-import { BATCH, previewFor, sendTest, sendWelcome } from './_lib/welcome.js';
+import { BATCH, previewFor, sendTest, sendWelcome, siteUrl } from './_lib/welcome.js';
 
 // Only the addresses in ADMIN_EMAILS (see api/_lib/event.js) get past this.
 async function requireAdmin(req) {
@@ -112,6 +114,10 @@ async function everything(session) {
   };
 }
 
+async function needBulk() {
+  if (!(await schemaReady()) || !(await bulkReady())) throw new HttpError(409, 'Press "Run setup" first; it adds the tables this page needs.');
+}
+
 const importOptions = (body) => ({ skipIncomplete: body.skipIncomplete === true });
 
 const actions = {
@@ -170,6 +176,63 @@ const actions = {
         { sent: result.sent.map((p) => p.name), failed: result.failed.map((p) => ({ name: p.name, error: p.error })) });
     }
     return { result };
+  },
+
+  // ----- bulk email -----
+  async mailInfo() {
+    if (!(await schemaReady()) || !(await bulkReady())) return { ready: false };
+    return { ready: true, ...(await mailInfo()) };
+  },
+
+  async mailPreview(admin, body, req) {
+    await needBulk();
+    return { mail: await previewMail(body, siteUrl(req)) };
+  },
+
+  async mailTest(admin, body, req) {
+    await needBulk();
+    await testMail(body, admin, siteUrl(req));
+    return { message: `Test email sent to ${admin}. Check the inbox (and spam).` };
+  },
+
+  async mailStart(admin, body) {
+    await needBulk();
+    const c = await startCampaign(body, admin);
+    await log(admin, 'bulk-email', `Started the email "${c.subject}" to ${c.category} (${c.total} people)`, { campaignId: c.campaignId });
+    return { campaignId: c.campaignId, total: c.total };
+  },
+
+  async mailBatch(admin, body, req) {
+    await needBulk();
+    const campaignId = id(body.campaignId, 'send');
+    const result = await sendBatch(campaignId, siteUrl(req));
+    if (result.claimed && (result.stopped || !result.remaining)) {
+      await log(admin, 'bulk-email', `${result.stopped ? 'Paused' : 'Finished'} the email "${result.subject}"`, { campaignId });
+    }
+    return { result };
+  },
+
+  async mailRetry(admin, body) {
+    await needBulk();
+    const campaignId = id(body.campaignId, 'send');
+    const count = await retryCampaign(campaignId);
+    if (count) await log(admin, 'bulk-email', `Retrying ${count} failed email${count === 1 ? '' : 's'}`, { campaignId });
+    return { count };
+  },
+
+  async mailCampaign(admin, body) {
+    await needBulk();
+    return { campaign: await campaignDetail(id(body.campaignId, 'send')) };
+  },
+
+  // The date {deadline} shows, and after which teams can no longer submit.
+  async setDeadline(admin, body) {
+    await needBulk();
+    const at = new Date(String(body.deadline ?? ''));
+    if (Number.isNaN(at.getTime()) || at.getUTCFullYear() < 2026 || at.getUTCFullYear() > 2028) throw new HttpError(400, 'Enter a valid date and time');
+    await setSetting('submission_deadline', at.toISOString(), admin);
+    await log(admin, 'deadline', `Set the submission deadline to ${formatDeadline(at.toISOString())}`);
+    return { message: `Submissions now close on ${formatDeadline(at.toISOString())}` };
   },
 
   // ----- people -----

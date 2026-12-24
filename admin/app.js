@@ -5,6 +5,7 @@ import {
   tag, teamOf, toast, waLink,
 } from './core.js';
 import { importInProgress, renderImport } from './import.js';
+import { renderMail } from './mail.js';
 import { mail, mailReady, showPreview, sendTest } from './welcome.js';
 
 let route = { name: 'overview', id: null, params: {} };
@@ -169,6 +170,8 @@ function renderNav() {
     <h3>People</h3>
     ${link('participants', 'Participants', '#/participants', D.participants.length)}
     ${link('teams', 'Teams', '#/teams', D.teams.length)}
+    <h3>Email</h3>
+    ${link('mail', 'Send email', '#/mail')}
     <h3>Unstop</h3>
     ${link('import', 'Import from Unstop', '#/import', D.setupDone ? null : '!', 'bad')}
     <h3>Keep an eye on</h3>
@@ -202,10 +205,10 @@ $('#scrim').addEventListener('click', () => menu(false));
 
 const PAGES = {
   overview: (v) => pOverview(v), participants: (v) => pParticipants(v), teams: (v) => pTeams(v), import: (v) => renderImport(v),
-  attention: (v) => pAttention(v), submissions: (v) => pList(v, 'submissions'), components: (v) => pList(v, 'components'),
+  mail: (v) => renderMail(v), attention: (v) => pAttention(v), submissions: (v) => pList(v, 'submissions'), components: (v) => pList(v, 'components'),
   notify: (v) => pList(v, 'notify'), activity: (v) => pActivity(v),
 };
-const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
+const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', mail: 'Send email', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
 
 function renderView(fresh) {
   menu(false);

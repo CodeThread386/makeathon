@@ -45,6 +45,34 @@ export const SETUP_STATEMENTS = [
   `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_emailed_at timestamptz`,
   `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_claimed_at timestamptz`,
   `ALTER TABLE participants ADD COLUMN IF NOT EXISTS welcome_error text`,
+  // bulk email and settings (db/migrations/006_bulk_email.sql)
+  `CREATE TABLE IF NOT EXISTS settings (
+  key        text PRIMARY KEY,
+  value      jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by text
+)`,
+  `CREATE TABLE IF NOT EXISTS mail_campaigns (
+  id         serial PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by text NOT NULL,
+  category   text NOT NULL,
+  audience   text NOT NULL,
+  subject    text NOT NULL,
+  body       text NOT NULL
+)`,
+  `CREATE TABLE IF NOT EXISTS mail_recipients (
+  campaign_id    integer NOT NULL REFERENCES mail_campaigns (id) ON DELETE CASCADE,
+  participant_id integer NOT NULL,
+  email          text NOT NULL,
+  full_name      text NOT NULL,
+  status         text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'skipped')),
+  error          text,
+  claimed_at     timestamptz,
+  sent_at        timestamptz,
+  PRIMARY KEY (campaign_id, participant_id)
+)`,
+  `CREATE INDEX IF NOT EXISTS mail_recipients_status_idx ON mail_recipients (campaign_id, status)`,
 ];
 
 let ready = false;
@@ -78,10 +106,21 @@ export async function welcomeReady() {
   return welcomeOk;
 }
 
+// True once migration 006 has been applied (bulk email and settings).
+let bulkOk = false;
+export async function bulkReady() {
+  if (bulkOk) return true;
+  const [row] = await db()`
+    SELECT to_regclass('public.settings') IS NOT NULL AND to_regclass('public.mail_recipients') IS NOT NULL AS ok`;
+  bulkOk = Boolean(row.ok);
+  return bulkOk;
+}
+
 export async function runSetup() {
   const sql = db();
   for (const statement of SETUP_STATEMENTS) await sql.query(statement);
   ready = false;
   welcomeOk = false;
+  bulkOk = false;
   return schemaReady();
 }

@@ -3,6 +3,7 @@ import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
 import { requireSession } from './_lib/session.js';
+import { formatDeadline, submissionDeadline, submissionsOpen } from './_lib/settings.js';
 import { profileOut, submissionOut } from './_lib/shape.js';
 import {
   cleanComponents, cleanInviteCode, cleanProfile, cleanSubmission, cleanTeamName, cleanTrack,
@@ -35,7 +36,9 @@ async function findParticipant(email) {
 // Everything /register shows for the signed-in person.
 async function loadState(email) {
   const sql = db();
-  const base = { event: EVENT, email, profile: null, team: null };
+  const deadline = await submissionDeadline();
+  const event = { ...EVENT, submissionsOpen: submissionsOpen(deadline), submissionsClose: deadline };
+  const base = { event, email, profile: null, team: null };
   const p = await findParticipant(email);
   if (!p) return base;
   base.profile = profileOut(p);
@@ -238,7 +241,8 @@ const actions = {
   },
 
   async submission(email, body) {
-    needOpen('submissionsOpen', 'Submission');
+    const deadline = await submissionDeadline(); // an admin can move it from the console
+    if (!submissionsOpen(deadline)) throw new HttpError(403, `Submissions closed on ${formatDeadline(deadline)}`);
     const ctx = await context(email);
     needLeader(ctx);
     const s = cleanSubmission(body);

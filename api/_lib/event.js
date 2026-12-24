@@ -200,5 +200,5 @@ export const EVENT = {
   get registrationOpen() { return !deadlinePassed(); },
   get registrationClosed() { return deadlinePassed(); },
   componentsOpen: true,
-  get submissionsOpen() { return !deadlinePassed(); },
+  get submissionsOpen() { return !deadlinePassed(); }, // the default; an admin can move the submission deadline (settings.js)
 };
