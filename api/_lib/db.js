@@ -1,5 +1,8 @@
-import { neon } from '@neondatabase/serverless';
+import { neon, neonConfig } from '@neondatabase/serverless';
 import { HttpError, sha256 } from './http.js';
+
+// A query that gets no answer fails after 15 seconds instead of holding the function (and the person) for minutes.
+neonConfig.fetchFunction = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
 
 let sql;
 
@@ -7,6 +10,10 @@ export function db() {
   if (!process.env.DATABASE_URL) throw new Error('Database configuration unavailable');
   return (sql ??= neon(process.env.DATABASE_URL));
 }
+
+// Everyone on the campus Wi-Fi reaches us from one address, so a limit per address has to leave room for the whole
+// crowd (120 people at once, each trying more than once). Limits per email address are the tight ones.
+export const PER_ADDRESS = 600;
 
 // Fixed-window counter shared by every instance; throws 429 past `max` hits per window.
 export async function rateLimit(bucket, key, max, windowSeconds) {

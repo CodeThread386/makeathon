@@ -109,9 +109,26 @@ async function payload(state, info, live = state.live) {
   return { views, every: state.rotate.every, urgent: state.urgent, ticker: state.ticker, blank: state.blank, countdown: state.countdown };
 }
 
+// Every open screen asks once a second and all of them get the same answer, so it is worked out at most once a second
+// however many are watching. Each server instance keeps its own copy.
+const KEEP_MS = 1000;
+let shown = { until: 0, answer: null };
+function currentScreen() {
+  if (Date.now() < shown.until) return shown.answer;
+  const answer = (async () => {
+    const [state, info] = await Promise.all([loadState(), loadInfo()]);
+    const out = await payload(state, info);
+    return { tag: sha256(JSON.stringify(out)).slice(0, 16), out };
+  })();
+  shown = { until: Date.now() + KEEP_MS, answer };
+  answer.catch(() => { if (shown.answer === answer) shown.until = 0; }); // a failure is not kept
+  return answer;
+}
+
 const save = async (me, state) => {
   state.v += 1;
   await setSetting('screen', state, me);
+  shown.until = 0;
 };
 
 const actions = {
@@ -284,9 +301,7 @@ export default route('screen', {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       return res.end(Buffer.from(match[2], 'base64'));
     }
-    const [state, info] = await Promise.all([loadState(), loadInfo()]);
-    const out = await payload(state, info);
-    const tag = sha256(JSON.stringify(out)).slice(0, 16);
+    const { tag, out } = await currentScreen();
     // nothing changed: just the clock, so the screen stays in step for the countdown
     return q.get('have') === tag ? { now: Date.now(), same: true } : { now: Date.now(), tag, ...out };
   },

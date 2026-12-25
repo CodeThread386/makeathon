@@ -20,16 +20,14 @@ const newInviteCode = () => Array.from({ length: 6 }, () => CODE_CHARS[randomInt
 const violated = (error, constraint) =>
   error?.code === '23505' && (error.constraint === constraint || String(error.message).includes(constraint));
 
-// Team changes run as SERIALIZABLE transactions, so two people joining a 4/5 team at
-// the same moment cannot both get in; Postgres aborts one, and it is retried.
-async function serializable(build) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await db().transaction(build, { isolationLevel: 'Serializable' });
-    } catch (error) {
-      if (error?.code !== '40001' || attempt >= 2) throw error;
-    }
-  }
+// Membership changes first lock the team's row, so two people joining a 4/5 team at the same moment go one after the
+// other and the second sees a full team. Other teams are not held up. Returns the rows of the second statement.
+async function withTeamLocked(teamId, build) {
+  const [, rows] = await db().transaction(
+    (sql) => [sql`SELECT id FROM teams WHERE id = ${teamId} FOR UPDATE`, build(sql)],
+    { isolationLevel: 'ReadCommitted' }, // so the second statement sees what the previous holder of the lock did
+  );
+  return rows;
 }
 
 async function findParticipant(email) {
@@ -83,6 +81,15 @@ async function loadState(email, req) {
   return base;
 }
 
+async function newTeamNumber(teamId) {
+  await ensureTeamNumbers();
+  const [team] = await db()`SELECT team_no FROM teams WHERE id = ${teamId}`;
+  return team?.team_no ?? null;
+}
+
+// SVG, not PNG: 0.4 ms of work instead of 15, which counts when everyone opens their result at the same moment.
+const qrImage = async (link) => `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(link, { type: 'svg', margin: 2 })).toString('base64')}`;
+
 // What the team is told about its idea. "Under review" until the admin announces; a shortlisted member also gets the
 // team ID, and an external one their own check-in QR code (VIT students do not check in).
 async function outcome(p, t, submitted, size, open, req) {
@@ -90,18 +97,16 @@ async function outcome(p, t, submitted, size, open, req) {
   const [results, [review]] = await Promise.all([announced(), db()`SELECT status FROM reviews WHERE team_id = ${t.id}`]);
   const status = results ? review?.status : null;
   if (status === 'shortlisted') {
-    await ensureTeamNumbers();
-    const external = p.affiliation === 'external';
-    const [[team], tokens, [me]] = await Promise.all([
-      db()`SELECT team_no FROM teams WHERE id = ${t.id}`,
-      ensureTokens(external ? [p.id] : []),
-      db()`SELECT p.paid_at, c.at FROM participants p LEFT JOIN checkins c ON c.participant_id = p.id WHERE p.id = ${p.id}`,
+    // the number and the token are made once; after that they are already in the rows read above
+    const teamNo = t.team_no ?? (await newTeamNumber(t.id));
+    if (p.affiliation !== 'external') return { result: 'shortlisted', teamNo, payment: 'free' };
+    const [token, [arrived]] = await Promise.all([
+      p.checkin_token ?? ensureTokens([p.id]).then((tokens) => tokens.get(p.id)),
+      db()`SELECT at FROM checkins WHERE participant_id = ${p.id}`,
     ]);
     return {
-      result: 'shortlisted',
-      teamNo: team.team_no,
-      ...(external && { qr: await QRCode.toDataURL(checkinLink(siteUrl(req), tokens.get(p.id)), { width: 480, margin: 2 }), checkedInAt: me.at ?? null }),
-      payment: !external ? 'free' : me.paid_at ? 'paid' : 'unpaid',
+      result: 'shortlisted', teamNo, qr: await qrImage(checkinLink(siteUrl(req), token)),
+      checkedInAt: arrived?.at ?? null, payment: p.paid_at ? 'paid' : 'unpaid',
     };
   }
   if (status === 'rejected') return { result: 'rejected' };
@@ -201,23 +206,25 @@ const actions = {
     const ctx = await context(email);
     if (ctx.teamId) throw new HttpError(409, 'You are already in a team. Leave it first to join another.');
     const code = cleanInviteCode(body);
+    const noSuchTeam = () => new HttpError(404, 'No team has that code. Check it with your team leader.', { field: 'code' });
     const [wanted] = await db()`SELECT id FROM teams WHERE invite_code = ${code}`;
-    await needUnlocked(wanted?.id);
+    if (!wanted) throw noSuchTeam();
+    await needUnlocked(wanted.id);
     let joined;
     try {
-      [joined] = await serializable((sql) => [sql`
+      joined = await withTeamLocked(wanted.id, (sql) => sql`
         INSERT INTO team_members (team_id, participant_id)
         SELECT t.id, ${ctx.p.id} FROM teams t
-        WHERE t.invite_code = ${code}
+        WHERE t.id = ${wanted.id}
           AND (SELECT count(*) FROM team_members m WHERE m.team_id = t.id) < ${EVENT.teamMax}
-        RETURNING team_id`]);
+        RETURNING team_id`);
     } catch (error) {
       if (error?.code === '23505') throw new HttpError(409, 'You are already in a team');
       throw error;
     }
     if (joined.length) return;
-    const [team] = await db()`SELECT id FROM teams WHERE invite_code = ${code}`;
-    if (!team) throw new HttpError(404, 'No team has that code. Check it with your team leader.', { field: 'code' });
+    const [team] = await db()`SELECT id FROM teams WHERE id = ${wanted.id}`; // it may have been deleted meanwhile
+    if (!team) throw noSuchTeam();
     throw new HttpError(409, `That team is full (${EVENT.teamMax} of ${EVENT.teamMax})`, { field: 'code' });
   },
 
@@ -225,14 +232,14 @@ const actions = {
     const ctx = await context(email);
     needTeam(ctx);
     await needUnlocked(ctx.teamId);
-    const [left] = await serializable((sql) => [ctx.isLeader
+    const left = await withTeamLocked(ctx.teamId, (sql) => ctx.isLeader
       // a leader can leave only as the last member, which deletes the team
       ? sql`DELETE FROM teams WHERE id = ${ctx.teamId} AND leader_id = ${ctx.p.id}
               AND (SELECT count(*) FROM team_members WHERE team_id = ${ctx.teamId}) = 1
             RETURNING id`
-      : sql`DELETE FROM team_members m WHERE m.participant_id = ${ctx.p.id}
+      : sql`DELETE FROM team_members m WHERE m.team_id = ${ctx.teamId} AND m.participant_id = ${ctx.p.id}
               AND NOT EXISTS (SELECT 1 FROM teams t WHERE t.id = m.team_id AND t.leader_id = ${ctx.p.id})
-            RETURNING team_id`]);
+            RETURNING team_id`);
     if (!left.length) throw new HttpError(409, 'Make another member the leader before you leave');
   },
 
@@ -242,11 +249,11 @@ const actions = {
     const target = memberId(body);
     if (target === ctx.p.id) throw new HttpError(400, 'Use “Leave team” to leave');
     await needUnlocked(ctx.teamId);
-    const [removed] = await serializable((sql) => [sql`
+    const removed = await withTeamLocked(ctx.teamId, (sql) => sql`
       DELETE FROM team_members m USING teams t
       WHERE m.team_id = t.id AND t.id = ${ctx.teamId} AND t.leader_id = ${ctx.p.id}
         AND m.participant_id = ${target} AND m.participant_id <> t.leader_id
-      RETURNING m.participant_id`]);
+      RETURNING m.participant_id`);
     if (!removed.length) throw new HttpError(404, 'That person is not in your team');
   },
 
@@ -254,11 +261,11 @@ const actions = {
     const ctx = await context(email);
     needLeader(ctx);
     const target = memberId(body);
-    const [moved] = await serializable((sql) => [sql`
+    const moved = await withTeamLocked(ctx.teamId, (sql) => sql`
       UPDATE teams SET leader_id = ${target}, updated_at = now()
       WHERE id = ${ctx.teamId} AND leader_id = ${ctx.p.id}
         AND EXISTS (SELECT 1 FROM team_members WHERE team_id = ${ctx.teamId} AND participant_id = ${target})
-      RETURNING id`]);
+      RETURNING id`);
     if (!moved.length) throw new HttpError(404, 'That person is not in your team');
   },
 

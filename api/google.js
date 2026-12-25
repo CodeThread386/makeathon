@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { rateLimit } from './_lib/db.js';
+import { PER_ADDRESS, rateLimit } from './_lib/db.js';
 import { appendCookie, clientAddress, getCookie, isProduction, redirect, route } from './_lib/http.js';
 import { startSession } from './_lib/session.js';
 import { EVENT } from './_lib/event.js';
@@ -125,7 +125,7 @@ async function finish(req, res, q) {
     return redirect(res, withStatus(back, 'failed'));
   }
   try {
-    await rateLimit('google-ip', clientAddress(req), 30, 600);
+    await rateLimit('google-ip', clientAddress(req), PER_ADDRESS, 600);
     const email = await verifiedEmail(req, q.get('code'), saved.verifier);
     await startSession(res, email);
     return redirect(res, back);

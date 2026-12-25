@@ -1,5 +1,5 @@
 import { randomInt, timingSafeEqual } from 'node:crypto';
-import { db, rateLimit, sweep } from './_lib/db.js';
+import { PER_ADDRESS, db, rateLimit, sweep } from './_lib/db.js';
 import { isAdmin } from './_lib/event.js';
 import { HttpError, clientAddress, readJson, route, sha256 } from './_lib/http.js';
 import { sendCode } from './_lib/mail.js';
@@ -35,7 +35,7 @@ export default route('auth', {
 
     if (body.action === 'request') {
       const email = readEmail(body);
-      await rateLimit('code-ip', address, 15, 600);
+      await rateLimit('code-ip', address, PER_ADDRESS / 2, 600);
       await rateLimit('code-email', email, 4, 600);
       const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
       const expires = new Date(Date.now() + CODE_TTL_MINUTES * 60_000).toISOString();
@@ -53,7 +53,7 @@ export default route('auth', {
       const email = readEmail(body);
       const code = typeof body.code === 'string' ? body.code.replace(/\D/g, '') : '';
       if (code.length !== 6) throw new HttpError(400, 'Enter the 6-digit code from the email', { field: 'code' });
-      await rateLimit('verify-ip', address, 40, 600);
+      await rateLimit('verify-ip', address, PER_ADDRESS, 600);
       // count the attempt before comparing, so parallel guesses cannot exceed the limit
       const [row] = await sql`
         UPDATE email_codes SET attempts = attempts + 1

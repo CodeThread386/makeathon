@@ -28,6 +28,19 @@ export async function sendMessage({ to, subject, text, html, replyTo, attachment
   return smtp().sendMail({ from: mailFrom(), to, replyTo, subject, text, html, attachments });
 }
 
+// Providers cap messages per second (often 14 on SES). When a crowd asks for codes at once the extra ones are told to
+// slow down (a 4xx reply); those wait a random moment and try again, for about 12 seconds in all.
+async function sendPatiently(message) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await smtp().sendMail(message);
+    } catch (error) {
+      if (!(error?.responseCode >= 400 && error.responseCode < 500) || attempt >= 6) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * (400 + Math.random() * 800)));
+    }
+  }
+}
+
 export async function sendCode(email, code) {
   if (!process.env.SMTP_HOST) {
     if (isProduction()) throw new HttpError(503, 'Email is not set up on the server yet. Please try again later.');
@@ -36,7 +49,7 @@ export async function sendCode(email, code) {
     return;
   }
   try {
-    await smtp().sendMail({
+    await sendPatiently({
       from: mailFrom(),
       to: email,
       subject: `${code} is your Makeathon 2027 code`,
