@@ -56,7 +56,7 @@ export function jobHtml() {
   if (job.state === 'sending') {
     const pct = job.total ? Math.round((job.done / job.total) * 100) : 0;
     return `<div class="alert info" style="margin-bottom:16px" role="status"><b><span class="spin"></span> Sending welcome emails: ${job.done} of ${job.total}</b>
-      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="sendbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <p class="muted" style="margin-top:6px">Keep this page open until it finishes. Nobody is emailed twice, even if you stop and start again.</p></div>`;
   }
   const bad = job.failed.length || job.stopped;

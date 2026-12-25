@@ -34,7 +34,7 @@ function progressHtml() {
   const summary = `${job.sent} sent${job.failed ? `, ${job.failed} failed` : ''}${job.skipped ? `, ${job.skipped} skipped because they no longer match` : ''}`;
   if (mailBusy()) {
     return `<div class="alert info" style="margin-bottom:16px" role="status"><b><span class="spin"></span> Sending: ${done} of ${job.total}</b>
-      <div class="bar" aria-hidden="true"><i style="width:${job.total ? Math.round((done / job.total) * 100) : 0}%"></i></div>
+      <div class="sendbar" aria-hidden="true"><i style="width:${job.total ? Math.round((done / job.total) * 100) : 0}%"></i></div>
       <p class="muted" style="margin-top:6px">${esc(summary)}. Keep this tab open. If you close it, sending pauses and you can resume it from the history.</p></div>`;
   }
   return `<div class="alert ${job.failed || job.stopped ? 'bad' : 'ok'}" style="margin-bottom:16px" role="status"><b>${job.stopped ? 'Sending paused.' : 'Finished.'}</b> ${esc(summary)}.
