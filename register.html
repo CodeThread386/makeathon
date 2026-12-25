@@ -188,6 +188,12 @@ body.pk-on .toast{bottom:104px}
   .pk-state{font-size:10.5px;letter-spacing:.04em}
   .pk-review{font-size:11px;letter-spacing:.1em}
 }
+.idea+.idea{margin-top:18px}
+.idea-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.idea h3{margin-top:10px;font-size:34px;overflow-wrap:anywhere}
+.idea .m-sub{margin-top:8px}
+.idea details{margin-top:16px}.idea summary{cursor:pointer;color:var(--amber)}
+.idea-text{margin-top:10px;font-size:18px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
 .ro-table{width:100%;border-collapse:collapse;font-size:18px}
 .ro-table th{padding:0 12px 10px 0;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.16em;color:var(--dim);text-align:left;text-transform:uppercase}
 .ro-table td{padding:12px 12px 12px 0;border-top:1px solid var(--line);vertical-align:top}
@@ -576,7 +582,7 @@ body.booting .proc-cta{visibility:hidden}
       <ol class="proc-list">
         <li class="cap">
           <div class="cap-top"><span class="cap-n" aria-hidden="true">01</span><div><span class="cap-tag">Open until 27 Dec 2026</span><h3>Register</h3></div></div>
-          <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. You can keep refining it until submissions close. No payment is needed to register.</p>
+          <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. A team can send more than one, and can keep refining them until submissions close. No payment is needed to register.</p>
           <ul class="cap-facts" aria-label="What you fill in"><li>Profile</li><li>Team</li><li>Track</li><li>Components</li><li>Idea</li></ul>
         </li>
         <li class="cap">
@@ -725,7 +731,7 @@ function status() {
     team: t ? (t.members.length >= S.event.teamMin ? 'done' : 'part') : p ? 'todo' : 'locked',
     track: t ? (trackDone ? 'done' : 'todo') : 'locked',
     components: t ? (t.components.length ? 'done' : 'todo') : 'locked',
-    submission: t ? (t.submission ? 'done' : 'todo') : 'locked',
+    submission: t ? (t.submissions.length ? 'done' : 'todo') : 'locked',
   };
 }
 const LOCKED = { profile: 'Sign in first', team: 'Save your profile first' };
@@ -783,7 +789,7 @@ function apply(next, msg) {
 }
 
 function signedOut(msg) {
-  S = null; compList = null; pk.q = ''; pk.cat = ''; profileFilled = false;
+  S = null; compList = null; ideaOpen = null; pk.q = ''; pk.cat = ''; profileFilled = false;
   showEmailForm();
   go('verify');
   if (msg) toast(msg, true);
@@ -1124,9 +1130,9 @@ async function teamAction(btn) {
   const act = btn.dataset.act, id = Number(btn.dataset.id), t = S.team;
   const who = id ? (t.members.find((m) => m.id === id) || {}).fullName : '';
   const confirmText = {
-    leaveTeam: t.isLeader && t.members.length === 1 ? 'Delete ' + t.name + '? This removes the team, its track choice, component list and submission.' : t.isLeader ? '' : 'Leave ' + t.name + '?',
+    leaveTeam: t.isLeader && t.members.length === 1 ? 'Delete ' + t.name + '? This removes the team, its track choice, component list and submissions.' : t.isLeader ? '' : 'Leave ' + t.name + '?',
     removeMember: 'Remove ' + who + ' from the team?',
-    makeLeader: 'Make ' + who + ' the team leader? Only the leader can change the track, components and submission.',
+    makeLeader: 'Make ' + who + ' the team leader? Only the leader can change the track, components and submissions.',
   }[act];
   if (act === 'leaveTeam' && t.isLeader && t.members.length > 1) { toast('Make another member the leader before you leave', true); return; }
   if (confirmText && !window.confirm(confirmText)) return;
@@ -1538,11 +1544,13 @@ window.addEventListener('beforeunload', (e) => { if (compDirty()) { e.preventDef
 function resultPanel(t) {
   if (!t || !t.result) return '';
   const note = (cls, html) => '<div class="note ' + cls + '" style="margin-bottom:26px"><span>' + html + '</span></div>';
-  if (t.result === 'review') return note('', '<b>Your idea: under review.</b> The result will appear here once it is announced.');
-  if (t.result === 'incomplete') return note('', '<b>Not in review yet.</b> A team needs at least ' + S.event.teamMin + ' members for its idea to be reviewed.');
+  const several = t.submissions.length > 1, picked = t.submissions.filter((s) => s.result === 'shortlisted');
+  if (t.result === 'review') return note('', '<b>Your ' + (several ? 'ideas' : 'idea') + ': under review.</b> The result will appear here once it is announced.');
+  if (t.result === 'incomplete') return note('', '<b>Not in review yet.</b> A team needs at least ' + S.event.teamMin + ' members for its ' + (several ? 'ideas' : 'idea') + ' to be reviewed.');
   if (t.result === 'rejected') return note('', '<b>Not shortlisted this time.</b> Thank you for taking part.');
   return '<div class="pass" id="pass">' +
     '<div><div class="pass-k">Shortlisted</div><div class="pass-t">Team ID <b>' + esc(t.teamNo) + '</b></div>' +
+    (several && picked.length ? '<p><b>Shortlisted ' + (picked.length > 1 ? 'ideas' : 'idea') + ':</b> ' + esc(picked.map((s) => s.title).join(', ')) + '</p>' : '') +
     (t.qr ? '<p>Show this QR code when you first arrive at the venue. It is yours alone.</p>' : '<p>VIT students do not need a QR code or check-in.</p>') +
     (t.payment === 'unpaid' ? '<p><b>Fee ₹500:</b> not marked as paid yet. The organisers will tell you how to pay.</p>' : t.payment === 'paid' ? '<p><b>Fee:</b> payment received.</p>' : '') +
     (t.checkedInAt ? '<p><b>Checked in</b> ' + esc(fmtDate(t.checkedInAt)) + '.</p>' : '') +
@@ -1550,35 +1558,94 @@ function resultPanel(t) {
 }
 
 // ---------- 06 submission ----------
+// A team can send several ideas (event.submissionsMax). The step lists them; the form adds one or edits one.
+let ideaOpen = null;   // what the form shows: an idea's id, 'new', or null for the list
+const statementLabel = (trackId, ps) => {
+  const tr = S.event.tracks.find((x) => x.id === trackId), st = tr && tr.statements.find((x) => x.id === ps);
+  return tr ? tr.name + (st ? ' · ' + st.id + ' ' + st.title : '') : '';
+};
+function openIdea(id) {
+  ideaOpen = id;
+  renderSubmission();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const to = $('#sb-title') || $('#h-submission'); if (to) to.focus({ preventScroll: true });
+}
 function renderSubmission() {
-  const P = $('#p-submission'), t = S.team, s = t.submission || {}, lead = t.isLeader, open = S.event.submissionsOpen;
-  const dis = lead && open ? '' : ' disabled';
-  const field = (k, label, input, hint) => '<div class="field' + (k === 'abstract' || k === 'title' ? ' wide' : '') + '" data-f="' + k + '"><label class="lbl" for="sb-' + k + '">' + label + '</label>' + input + (hint ? '<div class="hint">' + hint + '</div>' : '') + '<div class="ferr"></div></div>';
-  const url = (k, label, ph, hint) => field(k, label + ' <em>Optional</em>', '<input class="in" id="sb-' + k + '" name="' + k + '" type="url" inputmode="url" maxlength="500" spellcheck="false" placeholder="' + ph + '" value="' + esc(s[k] || '') + '"' + dis + '>', hint);
-  P.innerHTML = head('06', 'submission', 'Submission', 'Submit your<br>solution.', 'Describe what you are building and link your work. You can update the submission until submissions close; the latest version counts.') +
+  const t = S.team, ideas = t.submissions, max = S.event.submissionsMax, lead = t.isLeader, open = S.event.submissionsOpen;
+  const edit = lead && open, idea = ideas.find((x) => x.id === ideaOpen);
+  if (edit && (idea || ideaOpen === 'new' || !ideas.length)) return renderIdeaForm(idea);
+  const card = (s, i) => {
+    const res = { shortlisted: '<span class="tag">Shortlisted</span>', rejected: '<span class="tag plain">Not shortlisted</span>', pending: '<span class="tag plain">Under review</span>' }[s.result] || '';
+    const link = /^https?:\/\//i.test(s.documentUrl || '') ? '<p style="margin-top:14px"><a class="ul" href="' + esc(s.documentUrl) + '" target="_blank" rel="noopener noreferrer">Open the document</a></p>' : '';
+    return '<div class="card idea"><div class="idea-top"><div class="eyebrow">Idea ' + (i + 1) + '</div>' + res + '</div><h3>' + esc(s.title) + '</h3>' +
+      '<div class="m-sub">' + esc([statementLabel(s.track || t.track, s.track ? s.problemStatement : t.problemStatement), 'Last updated ' + fmtDate(s.updatedAt)].filter(Boolean).join(' · ')) + '</div>' +
+      '<details' + (ideas.length === 1 ? ' open' : '') + '><summary>Solution summary</summary><p class="idea-text">' + esc(s.abstract) + '</p></details>' + link +
+      (edit ? '<div class="actions"><button type="button" class="btn btn-o btn-sm" data-edit="' + s.id + '">Edit</button>' +
+        (max > 1 ? '<button type="button" class="btn btn-q btn-sm danger" data-withdraw="' + s.id + '">Withdraw</button>' : '') + '</div>' : '') + '</div>';
+  };
+  const P = $('#p-submission'), left = max - ideas.length;
+  P.innerHTML = head('06', 'submission', 'Submission', max > 1 ? 'Your<br>ideas.' : 'Your<br>solution.',
+    max > 1 ? 'A team can submit up to ' + max + ' ideas. Each one is reviewed on its own, and one shortlisted idea is enough. You can update them until submissions close.' : 'You can update the submission until submissions close; the latest version counts.') +
     (!open ? '<div class="note ro-note"><span>Submissions are closed.</span></div>' : lead ? '' : readOnlyNote()) +
     resultPanel(t) +
+    (ideas.map(card).join('') || '<p class="muted">Nothing submitted yet.</p>') +
+    '<div class="actions">' + (edit && left > 0 ? '<button type="button" class="btn" id="b-idea">Submit another idea ' + ARR + '</button><span class="muted">' + left + ' more allowed</span>' : '') +
+    '<span class="spacer"></span><button type="button" class="ul" data-go="team">Back to team ' + ARR + '</button></div>';
+  if ($('#b-idea')) $('#b-idea').addEventListener('click', () => openIdea('new'));
+  $$('[data-edit]', P).forEach((b) => b.addEventListener('click', () => openIdea(Number(b.dataset.edit))));
+  $$('[data-withdraw]', P).forEach((b) => b.addEventListener('click', async () => {
+    const id = Number(b.dataset.withdraw), it = ideas.find((x) => x.id === id);
+    if (!window.confirm('Withdraw “' + it.title + '”? It is deleted and will not be reviewed.')) return;
+    await busy(b, async () => {
+      try { apply(await reg('withdrawSubmission', { submissionId: id }), 'Idea withdrawn'); }
+      catch (err) { fail(err); }
+    });
+  }));
+}
+
+// s: the idea to edit; undefined for a new one
+function renderIdeaForm(s) {
+  const P = $('#p-submission'), t = S.team, ideas = t.submissions, max = S.event.submissionsMax, isNew = !s;
+  s = s || {};
+  const field = (k, label, input, hint) => '<div class="field wide" data-f="' + k + '"><label class="lbl" for="sb-' + k + '">' + label + '</label>' + input + (hint ? '<div class="hint">' + hint + '</div>' : '') + '<div class="ferr"></div></div>';
+  // the first idea answers the track and problem from step 04; any other one can answer a different problem
+  const chosen = s.track ? s.track + '|' + (s.problemStatement || '') : '';
+  const opt = (v, label) => '<option value="' + esc(v) + '"' + (v === chosen ? ' selected' : '') + '>' + esc(label) + '</option>';
+  const problem = ideas.length > (isNew ? 0 : 1) || s.track
+    ? field('track', 'Problem statement', '<select class="in" id="sb-track" name="track">' + opt('', 'Same as the team: ' + (statementLabel(t.track, t.problemStatement) || 'no track chosen yet')) +
+      S.event.tracks.map((tr) => '<optgroup label="' + esc(tr.name) + '">' + (tr.statements.length ? tr.statements.map((x) => opt(tr.id + '|' + x.id, x.id + ' ' + x.title)).join('') : opt(tr.id + '|', 'Our own problem (explain it in the summary)')) + '</optgroup>').join('') + '</select>',
+      'Which problem does this idea solve? Your team keeps one components list, so add the parts for every idea there.')
+    : '';
+  P.innerHTML = head('06', 'submission', 'Submission', isNew && ideas.length ? 'Another<br>idea.' : 'Submit your<br>solution.',
+    'Describe what you are building and link your work. ' + (max > 1 ? 'A team can submit up to ' + max + ' ideas, each reviewed on its own. ' : '') + 'You can update the submission until submissions close; the latest version counts.') +
+    resultPanel(t) +
     '<div class="note" style="margin-bottom:26px"><span><b>Ideas are reviewed anonymously.</b> Do not put your team name, your names, emails, phone numbers or college ID in the title, summary or document.</span></div>' +
-    (t.submission ? '<div class="note ok" style="margin-bottom:26px"><span><b>Submitted.</b> Last updated ' + esc(fmtDate(s.updatedAt)) + '.</span></div>' : '') +
     '<form id="f-sub" novalidate><div class="grid">' +
-    field('title', 'Project title', '<input class="in" id="sb-title" name="title" maxlength="120" placeholder="What is it called?" value="' + esc(s.title || '') + '"' + dis + '>') +
-    field('abstract', 'Solution summary', '<textarea class="in" id="sb-abstract" name="abstract" rows="8" maxlength="3000" placeholder="The problem, your approach, the hardware and software involved, and how you will show it working"' + dis + '>' + esc(s.abstract || '') + '</textarea>', '<span class="counter" id="sb-count"></span>') +
-    '<div class="wide">' + url('documentUrl', 'Document or slides', 'https://drive.google.com/…', 'A Google Drive, OneDrive or Docs link. Set sharing to “anyone with the link can view”.') + '</div>' +
-    '</div><div class="actions">' + (lead && open ? '<button class="btn" type="submit">' + (t.submission ? 'Update submission' : 'Submit solution') + ' ' + ARR + '</button><span class="form-msg" aria-live="polite"></span>' : '') +
+    field('title', 'Project title', '<input class="in" id="sb-title" name="title" maxlength="120" placeholder="What is it called?" value="' + esc(s.title || '') + '">') + problem +
+    field('abstract', 'Solution summary', '<textarea class="in" id="sb-abstract" name="abstract" rows="8" maxlength="3000" placeholder="The problem, your approach, the hardware and software involved, and how you will show it working">' + esc(s.abstract || '') + '</textarea>', '<span class="counter" id="sb-count"></span>') +
+    field('documentUrl', 'Document or slides <em>Optional</em>', '<input class="in" id="sb-documentUrl" name="documentUrl" type="url" inputmode="url" maxlength="500" spellcheck="false" placeholder="https://drive.google.com/…" value="' + esc(s.documentUrl || '') + '">', 'A Google Drive, OneDrive or Docs link. Set sharing to “anyone with the link can view”.') +
+    '</div><div class="actions"><button class="btn" type="submit">' + (isNew ? 'Submit solution' : 'Update submission') + ' ' + ARR + '</button>' +
+    (ideas.length ? '<button type="button" class="btn btn-q" id="b-cancel">Cancel</button>' : '') + '<span class="form-msg" aria-live="polite"></span>' +
     '<span class="spacer"></span><button type="button" class="ul" data-go="team">Back to team ' + ARR + '</button></div></form>';
   const f = $('#f-sub'), ab = $('#sb-abstract'), cnt = $('#sb-count');
   const count = () => { cnt.textContent = ab.value.length + ' / 3000'; };
   ab.addEventListener('input', count); count();
+  if ($('#b-cancel')) $('#b-cancel').addEventListener('click', () => openIdea(null));
   f.addEventListener('input', (e) => { const fl = e.target.closest('.field'); if (fl) { fl.classList.remove('is-err'); $('.ferr', fl).textContent = ''; } });
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f);
-    const body = {};
+    const body = { submissionId: isNew ? null : s.id };
     ['title', 'abstract', 'documentUrl'].forEach((k) => { body[k] = f.elements[k].value.trim(); });
+    if (f.elements.track) [body.track, body.problemStatement] = f.elements.track.value.split('|');
     if (body.title.length < 3) { markErr(fieldFor(f, 'title'), 'Give the project a title'); f.elements.title.focus(); return; }
     if (body.abstract.length < 30) { markErr(fieldFor(f, 'abstract'), 'Write at least 30 characters'); f.elements.abstract.focus(); return; }
     await busy($('.btn[type=submit]', f), async () => {
-      try { apply(await reg('submission', body), t.submission ? 'Submission updated' : 'Solution submitted'); }
-      catch (err) { fail(err, f); }
+      try {
+        const next = await reg('submission', body);
+        ideaOpen = null;
+        apply(next, isNew ? 'Solution submitted' : 'Submission updated');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) { fail(err, f); }
     });
   });
 }

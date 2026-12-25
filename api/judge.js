@@ -36,8 +36,8 @@ async function openPhase(id) {
 
 async function teamInPhase(phase, where) {
   const [team] = where.teamNo
-    ? await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN reviews r ON r.team_id = t.id AND r.status = 'shortlisted' WHERE t.team_no = ${where.teamNo}`
-    : await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN reviews r ON r.team_id = t.id AND r.status = 'shortlisted' WHERE t.id = ${where.teamId}`;
+    ? await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN team_results r ON r.team_id = t.id AND r.status = 'shortlisted' WHERE t.team_no = ${where.teamNo}`
+    : await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN team_results r ON r.team_id = t.id AND r.status = 'shortlisted' WHERE t.id = ${where.teamId}`;
   if (!team) throw new HttpError(404, 'No team has that ID. Check the number with the team.', { field: 'teamNo' });
   if (Array.isArray(phase.onlyTeams) && !phase.onlyTeams.includes(team.id)) {
     throw new HttpError(409, `${team.name} is not in ${phase.name}`, { field: 'teamNo' });
@@ -87,12 +87,14 @@ const judging = {
 
   // the optional "Read more about this project"
   async about(judge, body) {
-    const [row] = await db()`
-      SELECT s.title, s.abstract, t.components FROM teams t LEFT JOIN submissions s ON s.team_id = t.id
-      JOIN reviews r ON r.team_id = t.id AND r.status = 'shortlisted'
-      WHERE t.id = ${posId(body.teamId, 'team')}`;
-    if (!row) throw new HttpError(404, 'That team is not there');
-    return { title: row.title, abstract: row.abstract, components: (row.components || []).map((c) => ({ name: c.name, qty: c.qty })) };
+    const teamId = posId(body.teamId, 'team');
+    const [[team], ideas] = await Promise.all([
+      db()`SELECT t.components FROM teams t JOIN team_results r ON r.team_id = t.id AND r.status = 'shortlisted' WHERE t.id = ${teamId}`,
+      db()`SELECT s.title, s.abstract FROM submissions s JOIN reviews x ON x.submission_id = s.id AND x.status = 'shortlisted'
+           WHERE s.team_id = ${teamId} ORDER BY s.id`, // a team can have more than one shortlisted idea
+    ]);
+    if (!team) throw new HttpError(404, 'That team is not there');
+    return { ideas, components: (team.components || []).map((c) => ({ name: c.name, qty: c.qty })) };
   },
 
   // autosave while marking; a card that was already submitted only changes when it is submitted again
@@ -131,7 +133,7 @@ async function adminState() {
   const [data, judges, teams] = await Promise.all([
     loadScoring(),
     sql`SELECT id, name, code, active FROM judges ORDER BY name, id`,
-    sql`SELECT t.id, t.name, t.team_no FROM teams t JOIN reviews r ON r.team_id = t.id AND r.status = 'shortlisted' ORDER BY t.team_no NULLS LAST, t.name`,
+    sql`SELECT t.id, t.name, t.team_no FROM teams t JOIN team_results r ON r.team_id = t.id AND r.status = 'shortlisted' ORDER BY t.team_no NULLS LAST, t.name`,
   ]);
   return {
     judges, ...data,

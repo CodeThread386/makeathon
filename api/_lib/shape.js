@@ -38,8 +38,11 @@ export function profileOut(p) {
 
 export function submissionOut(s) {
   return s && {
+    id: s.id ?? 0, // no id until migration 008 has run
     title: s.title,
     abstract: s.abstract,
+    track: s.track ?? null, // null: the track and problem the team chose
+    problemStatement: s.problem_statement ?? null,
     repoUrl: s.repo_url,
     demoUrl: s.demo_url,
     documentUrl: s.document_url,

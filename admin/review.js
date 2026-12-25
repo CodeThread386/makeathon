@@ -8,7 +8,7 @@ const post = (action, extra) => api('/api/review', { action, ...extra });
 
 export const renderReview = panel({
   hash: '#/review', title: 'Review and results',
-  desc: 'Who the OC shortlisted, with the real team names that they never see. Teams see "Under review" until you announce.',
+  desc: 'Who the OC shortlisted, with the real team names that they never see. Teams see "Under review" until you announce. A team with several ideas is shortlisted as soon as one of them is.',
   every: 20000,
   load: () => post('adminList'),
   paint,
@@ -29,10 +29,10 @@ function paint(root, d, ui) {
   root.innerHTML = `
     ${d.closedReason ? `<div class="alert warn" style="margin-bottom:16px">${esc(d.closedReason)} You can already add the OC members.</div>` : ''}
     <div class="tiles">
-      <div class="tile"><div class="k">Shortlisted</div><div class="v">${d.shortlisted}${d.spots ? ` / ${d.spots}` : ''}</div><div class="s">${d.spots ? 'places' : 'no limit set'}</div></div>
-      <div class="tile"><div class="k">Rejected</div><div class="v">${d.rejected}</div></div>
-      <div class="tile"><div class="k">Not reviewed</div><div class="v">${d.pending}</div></div>
-      <div class="tile"><div class="k">Submissions</div><div class="v">${d.submissions.length}</div></div>
+      <div class="tile"><div class="k">Teams shortlisted</div><div class="v">${d.shortlisted}${d.spots ? ` / ${d.spots}` : ''}</div><div class="s">${d.spots ? 'places' : 'no limit set'}</div></div>
+      <div class="tile"><div class="k">Teams rejected</div><div class="v">${d.rejected}</div></div>
+      <div class="tile"><div class="k">Not reviewed</div><div class="v">${d.pending}</div><div class="s">submissions</div></div>
+      <div class="tile"><div class="k">Submissions</div><div class="v">${d.submissions.length}</div><div class="s">from ${plural(new Set(d.submissions.map((s) => s.teamId)).size, 'team')}</div></div>
     </div>
     <div class="card"><h2>Results</h2><div class="pad">
       ${d.announced ? `<p>${tag('Announced', 'ok')} ${esc(fmt(d.announced.at))} by ${esc(d.announced.by)}. Teams can see their result. Now send the emails from <a href="#/mail">Send email</a>.</p>`
@@ -56,13 +56,13 @@ function paint(root, d, ui) {
     const list = rows(d);
     $('#r-count', root).textContent = plural(list.length, 'submission');
     $('#r-table', root).innerHTML = list.length ? `<div class="table-wrap"><table class="tbl compact"><thead><tr>${['Code', 'Team', 'Title', 'Status', 'Decided by', 'Comment'].map((h) => `<th class="plain">${h}</th>`).join('')}</tr></thead><tbody>${list.map((s) => `
-      <tr class="go" data-team="${s.teamId}" tabindex="0"><td class="mono">${esc(s.code || '—')}</td>
-      <td>${esc(s.teamName)}${s.teamNo ? ` <span class="muted">#${s.teamNo}</span>` : ''}${s.members < d.teamMin ? ` ${tag(`${s.members} members`, 'warn')}` : ''}</td>
+      <tr class="go" data-idea="${s.id}" tabindex="0"><td class="mono">${esc(s.code || '—')}</td>
+      <td>${esc(s.teamName)}${s.teamNo ? ` <span class="muted">#${s.teamNo}</span>` : ''}${s.ideas > 1 ? ` ${tag(plural(s.ideas, 'idea'))}` : ''}${s.members < d.teamMin ? ` ${tag(`${s.members} members`, 'warn')}` : ''}</td>
       <td>${esc(s.title)}</td><td>${tag(...STATUS[s.status])}${s.originalStatus && s.originalStatus !== s.status ? ' <span class="muted">changed</span>' : ''}</td>
       <td>${s.decidedBy ? `${esc(s.decidedBy)}<br><span class="muted">${esc(fmt(s.decidedAt))}</span>` : ''}</td><td>${esc(s.comment || '')}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="empty">Nothing matches.</div>';
-    $$('[data-team]', root).forEach((tr) => {
-      const go = () => detail(d, d.submissions.find((s) => s.teamId === Number(tr.dataset.team)), ui);
+    $$('[data-idea]', root).forEach((tr) => {
+      const go = () => detail(d, d.submissions.find((s) => s.id === Number(tr.dataset.idea)), ui);
       tr.addEventListener('click', go);
       tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     });
@@ -91,7 +91,7 @@ function detail(d, s, ui) {
   const hidden = s.redacted || {};
   const parts = (s.components || []).map((c) => `${c.name} × ${c.qty}${c.notes ? ` (${c.notes})` : ''}`);
   const body = openDialog(`${s.teamName}${s.code ? ` · ${s.code}` : ''}`, `
-    <p class="muted">${esc(s.leader)} (${esc(s.leaderEmail)}), ${plural(s.members, 'member')}${s.track ? ` · ${esc(trackName(d, s.track))}` : ''} · <a href="#/teams/${s.teamId}" data-close-dlg>open the team</a></p>
+    <p class="muted">${esc(s.leader)} (${esc(s.leaderEmail)}), ${plural(s.members, 'member')}${s.ideas > 1 ? ` · one of ${s.ideas} ideas` : ''}${s.track ? ` · ${esc(trackName(d, s.track))}` : ''} · <a href="#/teams/${s.teamId}" data-close-dlg>open the team</a></p>
     <h3 style="margin-top:12px">${esc(s.title)}</h3><p class="prose">${esc(s.abstract)}</p>
     ${parts.length ? `<p class="muted" style="margin-top:8px">${esc(parts.join(', '))}</p>` : ''}
     ${s.documentUrl ? `<p style="margin-top:8px">${ext(s.documentUrl, 'Team\'s document link')}${s.code ? ` · <a href="/api/review?doc=${esc(s.code)}" target="_blank">what the OC gets</a>` : ''}</p>` : ''}
@@ -110,7 +110,7 @@ function detail(d, s, ui) {
         <div class="row" style="margin-top:8px"><button class="btn" type="button" id="d-redact">Save what the OC sees</button><button class="btn" type="button" id="d-preview">Check what they see</button><button class="btn" type="button" id="d-clear">Undo hiding</button></div>
         <div id="d-shown"></div></details>`}`);
   $('[data-close-dlg]', body)?.addEventListener('click', closeDialog);
-  const send = async (button, action, payload) => { if (await ui.run(button, '/api/review', action, { teamId: s.teamId, ...payload })) closeDialog(); };
+  const send = async (button, action, payload) => { if (await ui.run(button, '/api/review', action, { submissionId: s.id, ...payload })) closeDialog(); };
   $$('[data-set]', body).forEach((b) => b.addEventListener('click', () => send(b, 'adminDecide', { status: b.dataset.set, comment: $('#d-comment', body).value })));
   $('#d-redact', body)?.addEventListener('click', (e) => send(e.currentTarget, 'redact', {
     title: $('#d-title', body).value, abstract: $('#d-abstract', body).value, components: $('#d-parts', body).value.split('\n'), hideDocument: $('#d-hide', body).checked,
@@ -118,7 +118,7 @@ function detail(d, s, ui) {
   $('#d-clear', body)?.addEventListener('click', (e) => send(e.currentTarget, 'redact', { hideDocument: false }));
   $('#d-preview', body)?.addEventListener('click', async () => {
     try {
-      const { item } = await post('preview', { teamId: s.teamId });
+      const { item } = await post('preview', { submissionId: s.id });
       $('#d-shown', body).innerHTML = `<div class="alert info" style="margin-top:10px"><b>Saved version the OC sees: ${esc(item.title)}</b><p class="prose">${esc(item.abstract)}</p><p>${esc(item.components.map((c) => c.name).join(', '))}</p><p>Document: ${item.document === 'yes' ? 'shown' : 'not shown'}</p></div>`;
     } catch (e) { toast(e.message, true); }
   });

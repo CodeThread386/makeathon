@@ -23,6 +23,7 @@ export const EVENT = {
   name: 'Makeathon 2027',
   teamMin: 3,
   teamMax: 5,
+  submissionsMax: 3, // ideas one team can send; each is reviewed on its own
   // Shown in the welcome email (api/_lib/welcome-email.js). register.html and the home page carry their own copies of these words.
   dates: '19–20 Jan 2027',
   venue: 'Anna Auditorium, VIT Vellore',

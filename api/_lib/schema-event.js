@@ -1,4 +1,5 @@
-// Tables for the event itself: team roles, review, check-in, judging (db/migrations/007_event_day.sql is the same list).
+// Tables for the event itself: team roles, review, check-in, judging (db/migrations/007_event_day.sql is the same list,
+// then 008_several_ideas.sql).
 // Every statement is idempotent, so "Run setup" can be pressed again safely.
 export const EVENT_STATEMENTS = [
   // OC members and check-in volunteers. Admins are still the ADMIN_EMAILS list and can do everything.
@@ -70,4 +71,22 @@ export const EVENT_STATEMENTS = [
   submitted_at timestamptz,
   PRIMARY KEY (judge_id, phase_id, team_id)
 )`,
+  // Several ideas per team (db/migrations/008_several_ideas.sql). Submissions and reviews used to have one row per team.
+  // An idea's track is empty when it answers the track and problem the team chose.
+  `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS id serial`,
+  `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS track text`,
+  `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS problem_statement text`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS submissions_id_key ON submissions (id)`,
+  `CREATE INDEX IF NOT EXISTS submissions_team_idx ON submissions (team_id)`,
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS submission_id integer REFERENCES submissions (id) ON DELETE CASCADE`,
+  `UPDATE reviews r SET submission_id = s.id FROM submissions s WHERE s.team_id = r.team_id AND r.submission_id IS NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reviews_submission_key ON reviews (submission_id)`,
+  `CREATE INDEX IF NOT EXISTS reviews_team_idx ON reviews (team_id)`,
+  `ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_pkey`,
+  `ALTER TABLE submissions DROP CONSTRAINT IF EXISTS submissions_pkey`,
+  // One row per team, whatever number of ideas it sent: shortlisted if any idea is, rejected only if all are.
+  // Kept last: eventReady() takes its existence to mean that everything above has run.
+  `CREATE OR REPLACE VIEW team_results AS
+  SELECT team_id, CASE WHEN bool_or(status = 'shortlisted') THEN 'shortlisted' WHEN bool_and(status = 'rejected') THEN 'rejected' ELSE 'pending' END AS status
+  FROM reviews GROUP BY team_id`,
 ];

@@ -179,8 +179,19 @@ export function cleanComponents(body) {
   return items;
 }
 
+// An idea answers the team's own track and problem unless it names another. An Open Innovation idea explains its problem
+// in the summary.
+function cleanIdeaTrack(body) {
+  if (!body.track) return { track: null, problem_statement: null };
+  const track = EVENT.tracks.find((t) => t.id === body.track);
+  if (!track) throw bad('track', 'Choose a problem statement');
+  const statement = track.statements.length ? oneOf(body, 'problemStatement', 'a problem statement', track.statements.map((s) => s.id)) : null;
+  return { track: track.id, problem_statement: statement };
+}
+
 export function cleanSubmission(body) {
   return {
+    ...cleanIdeaTrack(body),
     title: str(body, 'title', 'Project title', { min: 3, max: 120 }),
     abstract: str(body, 'abstract', 'Solution summary', { min: 30, max: 3000, multiline: true }),
     document_url: url(body, 'documentUrl', 'Document link'),

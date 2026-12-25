@@ -38,8 +38,11 @@ async function findParticipant(email) {
 // Everything /register shows for the signed-in person.
 async function loadState(email, req) {
   const sql = db();
-  const deadline = await submissionDeadline();
-  const event = { ...EVENT, submissionsOpen: submissionsOpen(deadline), submissionsClose: deadline };
+  const [deadline, several] = await Promise.all([submissionDeadline(), eventReady()]);
+  const event = {
+    ...EVENT, submissionsOpen: submissionsOpen(deadline), submissionsClose: deadline,
+    submissionsMax: several ? EVENT.submissionsMax : 1, // one idea per team until "Run setup" has been pressed
+  };
   const base = { event, email, profile: null, team: null };
   const p = await findParticipant(email);
   if (!p) return base;
@@ -48,12 +51,13 @@ async function loadState(email, req) {
   const [t] = await sql`
     SELECT t.* FROM teams t JOIN team_members m ON m.team_id = t.id WHERE m.participant_id = ${p.id}`;
   if (!t) return base;
-  const [members, [submission]] = await Promise.all([
+  const [members, rows] = await Promise.all([
     sql`SELECT p.id, p.full_name, p.email, p.participant_type, p.affiliation, p.org_name, m.joined_at
         FROM team_members m JOIN participants p ON p.id = m.participant_id
         WHERE m.team_id = ${t.id} ORDER BY m.joined_at`,
-    sql`SELECT * FROM submissions WHERE team_id = ${t.id}`,
+    sql`SELECT * FROM submissions WHERE team_id = ${t.id} ORDER BY created_at`,
   ]);
+  const submissions = rows.map(submissionOut);
   base.team = {
     id: t.id,
     name: t.name,
@@ -75,9 +79,10 @@ async function loadState(email, req) {
       isLeader: m.id === t.leader_id,
       joinedAt: m.joined_at,
     })),
-    submission: submissionOut(submission),
+    submissions,
+    submission: submissions[0] ?? null, // for a page that was opened before teams could send several
   };
-  Object.assign(base.team, await outcome(p, t, Boolean(submission), members.length, event.submissionsOpen, req));
+  Object.assign(base.team, await outcome(p, t, submissions, members.length, event.submissionsOpen, req));
   return base;
 }
 
@@ -90,12 +95,16 @@ async function newTeamNumber(teamId) {
 // SVG, not PNG: 0.4 ms of work instead of 15, which counts when everyone opens their result at the same moment.
 const qrImage = async (link) => `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(link, { type: 'svg', margin: 2 })).toString('base64')}`;
 
-// What the team is told about its idea. "Under review" until the admin announces; a shortlisted member also gets the
-// team ID, and an external one their own check-in QR code (VIT students do not check in).
-async function outcome(p, t, submitted, size, open, req) {
+// What the team is told about its ideas. "Under review" until the admin announces; then each idea carries its own result
+// and one shortlisted idea is enough for the team. A shortlisted member also gets the team ID, and an external one their
+// own check-in QR code (VIT students do not check in).
+async function outcome(p, t, submissions, size, open, req) {
   if (!(await eventReady())) return {};
-  const [results, [review]] = await Promise.all([announced(), db()`SELECT status FROM reviews WHERE team_id = ${t.id}`]);
-  const status = results ? review?.status : null;
+  const [results, reviews] = await Promise.all([announced(), db()`
+    SELECT r.submission_id, r.status, x.status AS team_status
+    FROM reviews r JOIN team_results x ON x.team_id = r.team_id WHERE r.team_id = ${t.id}`]);
+  if (results) for (const s of submissions) s.result = reviews.find((r) => r.submission_id === s.id)?.status ?? 'pending';
+  const status = results ? reviews[0]?.team_status : null;
   if (status === 'shortlisted') {
     // the number and the token are made once; after that they are already in the rows read above
     const teamNo = t.team_no ?? (await newTeamNumber(t.id));
@@ -110,14 +119,14 @@ async function outcome(p, t, submitted, size, open, req) {
     };
   }
   if (status === 'rejected') return { result: 'rejected' };
-  if (!submitted) return {};
+  if (!submissions.length) return {};
   return { result: !open && size < EVENT.teamMin ? 'incomplete' : 'review' };
 }
 
 // Once results are out, a shortlisted team stays as it was reviewed. An admin can still change it from the console.
 async function needUnlocked(teamId) {
   if (!teamId || !(await eventReady()) || !(await announced())) return;
-  const [r] = await db()`SELECT 1 AS x FROM reviews WHERE team_id = ${teamId} AND status = 'shortlisted'`;
+  const [r] = await db()`SELECT 1 AS x FROM team_results WHERE team_id = ${teamId} AND status = 'shortlisted'`;
   if (r) throw new HttpError(409, 'Your team has been shortlisted, so its members can no longer change. Ask the organisers if you need to.');
 }
 
@@ -146,6 +155,17 @@ function needOpen(flag, what) {
 const memberId = (body) => {
   const id = Number(body.participantId);
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Choose a team member');
+  return id;
+};
+
+async function needSubmissionsOpen() {
+  const deadline = await submissionDeadline(); // an admin can move it from the console
+  if (!submissionsOpen(deadline)) throw new HttpError(403, `Submissions closed on ${formatDeadline(deadline)}`);
+}
+
+const ideaId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Choose an idea');
   return id;
 };
 
@@ -289,18 +309,64 @@ const actions = {
       WHERE id = ${ctx.teamId} AND leader_id = ${ctx.p.id}`;
   },
 
+  // submissionId null adds an idea; a number changes that one.
   async submission(email, body) {
-    const deadline = await submissionDeadline(); // an admin can move it from the console
-    if (!submissionsOpen(deadline)) throw new HttpError(403, `Submissions closed on ${formatDeadline(deadline)}`);
+    await needSubmissionsOpen();
     const ctx = await context(email);
     needLeader(ctx);
     const s = cleanSubmission(body);
-    await db()`
-      INSERT INTO submissions (team_id, title, abstract, document_url, submitted_by)
-      VALUES (${ctx.teamId}, ${s.title}, ${s.abstract}, ${s.document_url}, ${ctx.p.id})
-      ON CONFLICT (team_id) DO UPDATE SET
-        title = EXCLUDED.title, abstract = EXCLUDED.abstract, document_url = EXCLUDED.document_url,
-        submitted_by = EXCLUDED.submitted_by, updated_at = now()`;
+    if (!(await eventReady())) { // before migration 008 the table holds one idea per team
+      await db()`
+        INSERT INTO submissions (team_id, title, abstract, document_url, submitted_by)
+        VALUES (${ctx.teamId}, ${s.title}, ${s.abstract}, ${s.document_url}, ${ctx.p.id})
+        ON CONFLICT (team_id) DO UPDATE SET
+          title = EXCLUDED.title, abstract = EXCLUDED.abstract, document_url = EXCLUDED.document_url,
+          submitted_by = EXCLUDED.submitted_by, updated_at = now()`;
+      return;
+    }
+    let id = null;
+    if (body.submissionId) id = ideaId(body.submissionId);
+    else if (body.submissionId !== null) { // a page opened before teams could send several gives no id: it means the first idea
+      const [first] = await db()`SELECT id FROM submissions WHERE team_id = ${ctx.teamId} ORDER BY created_at LIMIT 1`;
+      id = first?.id ?? null;
+    }
+    if (id) {
+      const saved = await db()`
+        UPDATE submissions SET title = ${s.title}, abstract = ${s.abstract}, document_url = ${s.document_url},
+          track = ${s.track}, problem_statement = ${s.problem_statement}, submitted_by = ${ctx.p.id}, updated_at = now()
+        WHERE id = ${id} AND team_id = ${ctx.teamId} RETURNING id`;
+      if (!saved.length) throw new HttpError(404, 'That idea is no longer there. Reload the page.');
+      return;
+    }
+    // under the team's lock, so pressing Submit in two tabs cannot go past the limit or save the same idea twice
+    const added = await withTeamLocked(ctx.teamId, (sql) => sql`
+      INSERT INTO submissions (team_id, title, abstract, document_url, track, problem_statement, submitted_by)
+      SELECT t.id, ${s.title}, ${s.abstract}, ${s.document_url}, ${s.track}, ${s.problem_statement}, ${ctx.p.id} FROM teams t
+      WHERE t.id = ${ctx.teamId}
+        AND (SELECT count(*) FROM submissions x WHERE x.team_id = t.id) < ${EVENT.submissionsMax}
+        AND NOT EXISTS (SELECT 1 FROM submissions x WHERE x.team_id = t.id AND lower(x.title) = lower(${s.title}))
+      RETURNING id`);
+    if (added.length) return;
+    const [same] = await db()`SELECT 1 AS x FROM submissions WHERE team_id = ${ctx.teamId} AND lower(title) = lower(${s.title})`;
+    if (same) throw new HttpError(409, 'Your team has already submitted an idea with this title', { field: 'title' });
+    throw new HttpError(409, `A team can submit up to ${EVENT.submissionsMax} ideas. Edit or withdraw one first.`);
+  },
+
+  async withdrawSubmission(email, body) {
+    await needSubmissionsOpen();
+    const ctx = await context(email);
+    needLeader(ctx);
+    if (!(await eventReady())) throw new HttpError(409, 'Ideas cannot be withdrawn yet. Edit it instead.');
+    const id = ideaId(body.submissionId);
+    // submissions can be reopened after review began: a decision the OC has made is not thrown away
+    const gone = await db()`
+      DELETE FROM submissions s WHERE s.id = ${id} AND s.team_id = ${ctx.teamId}
+        AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.submission_id = s.id AND r.status <> 'pending')
+      RETURNING id`;
+    if (gone.length) return;
+    const [there] = await db()`SELECT 1 AS x FROM submissions WHERE id = ${id} AND team_id = ${ctx.teamId}`;
+    if (!there) throw new HttpError(404, 'That idea is no longer there. Reload the page.');
+    throw new HttpError(409, 'This idea has already been reviewed, so it cannot be withdrawn');
   },
 };
 

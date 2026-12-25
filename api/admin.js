@@ -4,7 +4,7 @@ import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
 import { mailConfigured, mailFrom } from './_lib/mail.js';
-import { bulkReady, runSetup, schemaReady, welcomeReady } from './_lib/schema.js';
+import { bulkReady, eventReady, runSetup, schemaReady, welcomeReady } from './_lib/schema.js';
 import { formatDeadline, setSetting } from './_lib/settings.js';
 import { requireSession } from './_lib/session.js';
 import { profileOut, submissionOut } from './_lib/shape.js';
@@ -51,24 +51,25 @@ async function everything(session) {
   const sql = db();
   const ready = await schemaReady();
   const welcomeSetup = ready && (await welcomeReady());
+  const eventSetup = ready && (await eventReady());
   const [participants, teams, submissions, subscribers, unstop, activity] = await Promise.all([
     sql`SELECT p.*, p.dob::text AS dob_text, m.team_id
         FROM participants p LEFT JOIN team_members m ON m.participant_id = p.id
         ORDER BY p.created_at DESC`,
     sql`SELECT t.*, (SELECT count(*) FROM team_members m WHERE m.team_id = t.id)::int AS member_count
         FROM teams t ORDER BY t.created_at DESC`,
-    sql`SELECT * FROM submissions`,
+    sql`SELECT * FROM submissions ORDER BY created_at`,
     sql`SELECT email, created_at FROM subscribers ORDER BY created_at DESC`,
     ready ? sql`SELECT * FROM unstop_registrations ORDER BY last_imported_at DESC` : [],
     ready ? sql`SELECT id, at, admin_email, action, summary, CASE WHEN action = 'import' THEN detail END AS detail
                 FROM admin_log ORDER BY at DESC LIMIT 2000` : [],
   ]);
-  const bySubmission = new Map(submissions.map((s) => [s.team_id, s]));
   return {
     event: EVENT,
     admin: session.email,
     generatedAt: new Date().toISOString(),
     setupDone: ready,
+    eventSetupDone: eventSetup, // review and several ideas per team need migrations 007 and 008
     // the welcome email: is a mail server set up, and has migration 005 been applied
     mail: { configured: mailConfigured(), from: mailFrom(), setupDone: welcomeSetup },
     participants: participants.map((p) => ({ ...profileOut(p), teamId: p.team_id, welcomeEmailedAt: p.welcome_emailed_at ?? null, welcomeError: p.welcome_error ?? null })),
@@ -86,7 +87,7 @@ async function everything(session) {
       unstopTeamId: t.unstop_team_id ?? null,
       createdAt: t.created_at,
       updatedAt: t.updated_at,
-      submission: submissionOut(bySubmission.get(t.id)),
+      submissions: submissions.filter((s) => s.team_id === t.id).map(submissionOut),
     })),
     subscribers: subscribers.map((s) => ({ email: s.email, createdAt: s.created_at })),
     unstop: unstop.map((u) => ({
@@ -125,7 +126,7 @@ const actions = {
   async setup(admin) {
     const ok = await runSetup();
     if (!ok) throw new HttpError(500, 'The setup ran but the tables are still not complete. Run db/migrations/004_unstop_import.sql in the Neon SQL editor.');
-    await log(admin, 'setup', 'Ran the one-time database setup for the Unstop import');
+    await log(admin, 'setup', 'Ran the database setup');
     return { message: 'Setup finished' };
   },
 

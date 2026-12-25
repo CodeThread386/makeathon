@@ -118,13 +118,13 @@ export async function bulkReady() {
   return bulkOk;
 }
 
-// True once migration 007 has been applied (review, check-in, judging, big screen).
+// True once migrations 007 and 008 have been applied (review, check-in, judging, big screen, several ideas per team).
 let eventOk = false;
 export async function eventReady() {
   if (eventOk) return true;
   const [row] = await db()`
-    SELECT to_regclass('public.scorecards') IS NOT NULL AND to_regclass('public.reviews') IS NOT NULL
-       AND to_regclass('public.checkins') IS NOT NULL AS ok`;
+    SELECT to_regclass('public.scorecards') IS NOT NULL AND to_regclass('public.checkins') IS NOT NULL
+       AND to_regclass('public.team_results') IS NOT NULL AS ok`;
   eventOk = Boolean(row.ok);
   return eventOk;
 }

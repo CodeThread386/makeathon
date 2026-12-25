@@ -69,7 +69,7 @@ async function loadRows() {
     SELECT p.id, p.email, p.full_name, p.affiliation, t.id AS team_id, t.name AS team_name, t.invite_code, t.leader_id,
            (SELECT count(*) FROM team_members x WHERE x.team_id = t.id)::int AS team_size,
            EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = t.id) AS submitted
-           ${event ? `, t.team_no, (SELECT r.status FROM reviews r WHERE r.team_id = t.id) AS status,
+           ${event ? `, t.team_no, (SELECT r.status FROM team_results r WHERE r.team_id = t.id) AS status,
            EXISTS (SELECT 1 FROM checkins c WHERE c.participant_id = p.id) AS checked_in` : ''}
     FROM participants p
     LEFT JOIN team_members m ON m.participant_id = p.id

@@ -1,7 +1,7 @@
 // The admin console at /melonlusk: sign-in, navigation and every page except the Unstop import.
 import {
   $, $$, RES, S, TYPE, act, age, ago, api, busy, closeDialog, computeChecks, confirmDialog, copyText, dialogOpen,
-  downloadCsv, esc, ext, fmt, fmtDay, from, index, kv, leaderOf, needsLabels, openDialog, pageHead, plural, problemLabel,
+  downloadCsv, esc, ext, fmt, fmtDay, from, ideasOf, index, kv, leaderOf, needsLabels, openDialog, pageHead, plural, problemLabel,
   tag, teamOf, toast, waLink,
 } from './core.js';
 import { importInProgress, renderImport } from './import.js';
@@ -185,7 +185,7 @@ function renderNav() {
     ${link('import', 'Import from Unstop', '#/import', D.setupDone ? null : '!', 'bad')}
     <h3>Keep an eye on</h3>
     ${link('attention', 'Needs attention', '#/attention', bad + warn || null, bad ? 'bad' : 'warn')}
-    ${link('submissions', 'Submissions', '#/submissions', D.teams.filter((t) => t.submission).length)}
+    ${link('submissions', 'Submissions', '#/submissions', D.teams.flatMap((t) => t.submissions).length)}
     ${link('components', 'Components', '#/components', componentTotals().length)}
     ${link('notify', 'Notify list', '#/notify', D.subscribers.length)}
     ${link('activity', 'Activity', '#/activity')}`;
@@ -356,41 +356,42 @@ const LISTS = {
       { k: 'track', l: 'Track', v: (t) => S.I.track.get(t.track) || '', h: (t) => (t.track ? esc(S.I.track.get(t.track) || t.track) : '<span class="faint">Not chosen</span>') },
       { k: 'ps', l: 'Problem statement', v: problemLabel },
       { k: 'parts', l: 'Parts', v: (t) => (t.components || []).length },
-      { k: 'sub', l: 'Submission', v: (t) => (t.submission ? t.submission.updatedAt : ''), h: (t) => (t.submission ? tag('Submitted', 'ok') : '<span class="faint">—</span>') },
+      { k: 'sub', l: 'Submissions', v: (t) => t.submissions.length, h: (t) => (t.submissions.length ? tag(plural(t.submissions.length, 'idea'), 'ok') : '<span class="faint">—</span>') },
       { k: 'source', l: 'Source', v: (t) => t.source, h: (t) => sourceTag(t.source) },
       { k: 'created', l: 'Created', v: (t) => t.createdAt, f: asDate },
     ],
     filters: () => [
       { k: 'track', opts: [['', 'All tracks'], ...S.D.event.tracks.map((t) => [t.id, t.name]), ['__none', 'No track yet']], test: (t, v) => (v === '__none' ? !t.track : t.track === v) },
       { k: 'size', opts: [['', 'Any size'], ['ok', `Ready (${S.D.event.teamMin}+)`], ['short', 'Need members']], test: (t, v) => (v === 'ok') === (t.memberCount >= S.D.event.teamMin) },
-      { k: 'sub', opts: [['', 'Any submission'], ['yes', 'Submitted'], ['no', 'Not submitted']], test: (t, v) => (v === 'yes') === !!t.submission },
+      { k: 'sub', opts: [['', 'Any submission'], ['yes', 'Submitted'], ['no', 'Not submitted']], test: (t, v) => (v === 'yes') === t.submissions.length > 0 },
       { k: 'src', opts: [['', 'Website and Unstop'], ['website', 'Website only'], ['unstop', 'Unstop only']], test: (t, v) => t.source === v },
     ],
     text: (t) => S.I.tHay.get(t.id),
     sort: { k: 'created', d: -1 },
     csv: (rows) => [
-      ['ID', 'Team', 'Code', 'Members', 'Leader', 'Leader email', 'Member names', 'Member emails', 'Track', 'Problem statement', 'Components', 'Submission title', 'Summary', 'Document', 'Source', 'Unstop team id', 'Created'],
-      ...rows.map((t) => { const ms = S.I.members.get(t.id) || [], l = leaderOf(t) || {}, s = t.submission || {}; return [t.id, t.name, t.inviteCode, t.memberCount, l.fullName, l.email, ms.map((m) => m.fullName).join('; '), ms.map((m) => m.email).join('; '), S.I.track.get(t.track) || '', problemLabel(t), (t.components || []).map((c) => `${c.name} x${c.qty}${c.notes ? ` (${c.notes})` : ''}`).join('; '), s.title, s.abstract, s.documentUrl, t.source, t.unstopTeamId, t.createdAt]; }),
+      ['ID', 'Team', 'Code', 'Members', 'Leader', 'Leader email', 'Member names', 'Member emails', 'Track', 'Problem statement', 'Components', 'Ideas', 'Submission titles', 'Summaries', 'Documents', 'Source', 'Unstop team id', 'Created'],
+      ...rows.map((t) => { const ms = S.I.members.get(t.id) || [], l = leaderOf(t) || {}; return [t.id, t.name, t.inviteCode, t.memberCount, l.fullName, l.email, ms.map((m) => m.fullName).join('; '), ms.map((m) => m.email).join('; '), S.I.track.get(t.track) || '', problemLabel(t), (t.components || []).map((c) => `${c.name} x${c.qty}${c.notes ? ` (${c.notes})` : ''}`).join('; '), t.submissions.length, t.submissions.map((s) => s.title).join('; '), t.submissions.map((s) => s.abstract).join('\n\n'), t.submissions.map((s) => s.documentUrl).filter(Boolean).join('; '), t.source, t.unstopTeamId, t.createdAt]; }),
     ],
     actions: () => '<button class="btn primary" type="button" data-act="create-team">Create a team</button>',
   },
   submissions: {
     title: 'Submissions',
-    desc: 'The solutions teams have handed in. Teams can update theirs until submissions close; the latest version counts.',
-    rows: () => S.D.teams.filter((t) => t.submission),
-    href: (t) => `#/teams/${t.id}`,
+    desc: 'Every idea teams have handed in, one row each. A team can send more than one, and can update them until submissions close.',
+    rows: () => S.D.teams.flatMap(ideasOf),
+    href: (s) => `#/teams/${s.team.id}`,
     cols: () => [
-      { k: 'team', l: 'Team', v: (t) => t.name, h: (t) => `<a class="name" href="#/teams/${t.id}">${esc(t.name)}</a>` },
-      { k: 'title', l: 'Title', v: (t) => t.submission.title },
-      { k: 'track', l: 'Track', v: (t) => S.I.track.get(t.track) || '' },
-      { k: 'doc', l: 'Document', v: (t) => t.submission.documentUrl || '', h: (t) => ext(t.submission.documentUrl, 'Open') || '<span class="faint">—</span>' },
-      { k: 'old', l: 'Other links', v: (t) => [t.submission.repoUrl, t.submission.demoUrl].filter(Boolean).length, h: (t) => [ext(t.submission.repoUrl, 'Repository'), ext(t.submission.demoUrl, 'Demo')].filter(Boolean).join(' · ') || '<span class="faint">—</span>' },
-      { k: 'updated', l: 'Updated', v: (t) => t.submission.updatedAt, f: asDate },
+      { k: 'team', l: 'Team', v: (s) => s.team.name, h: (s) => `<a class="name" href="#/teams/${s.team.id}">${esc(s.team.name)}</a>` },
+      { k: 'title', l: 'Title', v: (s) => s.title },
+      { k: 'track', l: 'Track', v: (s) => S.I.track.get(s.track) || '' },
+      { k: 'ps', l: 'Problem statement', v: problemLabel },
+      { k: 'doc', l: 'Document', v: (s) => s.documentUrl || '', h: (s) => ext(s.documentUrl, 'Open') || '<span class="faint">—</span>' },
+      { k: 'old', l: 'Other links', v: (s) => [s.repoUrl, s.demoUrl].filter(Boolean).length, h: (s) => [ext(s.repoUrl, 'Repository'), ext(s.demoUrl, 'Demo')].filter(Boolean).join(' · ') || '<span class="faint">—</span>' },
+      { k: 'updated', l: 'Updated', v: (s) => s.updatedAt, f: asDate },
     ],
-    filters: () => [{ k: 'track', opts: [['', 'All tracks'], ...S.D.event.tracks.map((t) => [t.id, t.name])], test: (t, v) => t.track === v }],
-    text: (t) => `${t.name} ${t.submission.title} ${t.submission.abstract} ${S.I.track.get(t.track) || ''}`.toLowerCase(),
+    filters: () => [{ k: 'track', opts: [['', 'All tracks'], ...S.D.event.tracks.map((t) => [t.id, t.name])], test: (s, v) => s.track === v }],
+    text: (s) => `${s.team.name} ${s.title} ${s.abstract} ${S.I.track.get(s.track) || ''}`.toLowerCase(),
     sort: { k: 'updated', d: -1 },
-    csv: (rows) => [['Team', 'Title', 'Track', 'Summary', 'Document', 'Repository', 'Demo', 'Updated'], ...rows.map((t) => [t.name, t.submission.title, S.I.track.get(t.track) || '', t.submission.abstract, t.submission.documentUrl, t.submission.repoUrl, t.submission.demoUrl, t.submission.updatedAt])],
+    csv: (rows) => [['Team', 'Title', 'Track', 'Problem statement', 'Summary', 'Document', 'Repository', 'Demo', 'Updated'], ...rows.map((s) => [s.team.name, s.title, S.I.track.get(s.track) || '', problemLabel(s), s.abstract, s.documentUrl, s.repoUrl, s.demoUrl, s.updatedAt])],
   },
   components: {
     title: 'Components',
@@ -507,7 +508,7 @@ function siteEvents() {
   D.participants.filter((p) => p.source !== 'unstop').forEach((p) => ev.push({ at: p.createdAt, text: `${p.fullName} registered`, href: `#/participants/${p.id}`, kind: 'person' }));
   D.teams.filter((t) => t.source !== 'unstop').forEach((t) => ev.push({ at: t.createdAt, text: `Team "${t.name}" was created`, href: `#/teams/${t.id}`, kind: 'team' }));
   D.teams.forEach((t) => {
-    if (t.submission) ev.push({ at: t.submission.updatedAt, text: `${t.name} submitted "${t.submission.title}"`, href: `#/teams/${t.id}`, kind: 'submit' });
+    t.submissions.forEach((s) => ev.push({ at: s.updatedAt, text: `${t.name} submitted "${s.title}"`, href: `#/teams/${t.id}`, kind: 'submit' }));
     if (t.componentsUpdatedAt) ev.push({ at: t.componentsUpdatedAt, text: `${t.name} saved a list of ${plural((t.components || []).length, 'part')}`, href: `#/teams/${t.id}`, kind: 'parts' });
   });
   D.subscribers.forEach((s) => ev.push({ at: s.createdAt, text: `${s.email} joined the notify list`, href: '#/notify', kind: 'notify' }));
@@ -535,7 +536,8 @@ function pOverview(view) {
   const ready = T.filter((t) => t.memberCount >= E.teamMin).length;
   const loose = P.filter((p) => !p.teamId).length;
   const gaps = P.filter((p) => p.needsDetails.length).length;
-  const subs = T.filter((t) => t.submission).length;
+  const subs = T.filter((t) => t.submissions.length).length;
+  const ideas = T.flatMap((t) => t.submissions).length;
   const waiting = D.subscribers.filter((s) => !I.emails.has(s.email.toLowerCase())).length;
   const tile = (k, v, s, href) => `<a class="tile" href="${href}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></a>`;
   const open = (b) => (b ? tag('Open', 'ok') : tag('Closed', 'bad'));
@@ -549,12 +551,13 @@ function pOverview(view) {
     desc: `Makeathon 2027 at a glance. Everything on this page is a link: click a number to see the people or teams behind it.`,
     actions: '<a class="btn primary" href="#/import">Import from Unstop</a><button class="btn" type="button" data-act="export-participants">Download participants</button><button class="btn" type="button" data-act="export-teams">Download teams</button>',
   }) + (D.setupDone ? '' : `<div class="alert bad" style="margin-bottom:16px"><b>One-time database setup is pending.</b> You need it before importing from Unstop. <a href="#/import">Open the Import page</a> and press "Run setup".</div>`) +
+  (D.setupDone && !D.eventSetupDone ? '<div class="alert warn" style="margin-bottom:16px"><b>One setup step is pending.</b> Until it is done a team can send only one idea, and review is not available. It takes a second and is safe to repeat.<div class="row"><button class="btn primary" type="button" data-act="setup">Run setup</button></div></div>' : '') +
   `<div class="tiles">
     ${tile('Participants', P.length, `${P.length - unstop} on the website · ${unstop} from Unstop`, '#/participants')}
     ${tile('Teams', T.length, `${ready} ready · ${T.length - ready} need members`, '#/teams')}
     ${tile('Not in a team', loose, 'registered but alone', '#/participants?team=none')}
     ${tile('Profiles to finish', gaps, 'imported, details missing', '#/participants?profile=incomplete')}
-    ${tile('Submissions', subs, `of ${T.length} teams`, '#/submissions')}
+    ${tile('Submissions', ideas, `from ${subs} of ${T.length} teams`, '#/submissions')}
     ${tile('Notify list', D.subscribers.length, `${waiting} not registered yet`, '#/notify')}
   </div>
   <div class="grid g2">
@@ -705,13 +708,12 @@ function pTeam(view, id) {
   }
   const { D, I } = S;
   const ms = I.members.get(t.id) || [];
-  const s = t.submission;
   const comps = (t.components || []).length
     ? `<div class="table-wrap" style="max-height:none"><table class="tbl compact"><thead><tr><th class="plain">Part</th><th class="plain">Qty</th><th class="plain">Notes</th></tr></thead><tbody>${t.components.map((c) => `<tr><td class="wrap">${esc(c.name)}</td><td class="num">${esc(c.qty)}</td><td class="wrap muted">${esc(c.notes || '')}</td></tr>`).join('')}</tbody></table></div>`
     : '<div class="pad muted">No components listed yet.</div>';
   view.innerHTML = pageHead({
     crumbs: [['Teams', '#/teams'], [t.name]], title: t.name,
-    tags: [tag(`Code ${t.inviteCode}`), tag(`${t.memberCount} / ${D.event.teamMax} members`, t.memberCount >= D.event.teamMin ? 'ok' : 'warn'), sourceTag(t.source), s ? tag('Submitted', 'ok') : '', t.track ? tag(I.track.get(t.track) || t.track, 'info') : tag('No track yet', 'warn')].join(''),
+    tags: [tag(`Code ${t.inviteCode}`), tag(`${t.memberCount} / ${D.event.teamMax} members`, t.memberCount >= D.event.teamMin ? 'ok' : 'warn'), sourceTag(t.source), t.submissions.length ? tag(plural(t.submissions.length, 'idea'), 'ok') : '', t.track ? tag(I.track.get(t.track) || t.track, 'info') : tag('No track yet', 'warn')].join(''),
     actions: `<button class="btn primary" type="button" data-act="edit-team" data-id="${t.id}">Edit team</button><button class="btn" type="button" data-act="add-member" data-id="${t.id}">Add a member</button><button class="btn danger" type="button" data-act="delete-team" data-id="${t.id}">Delete team</button>`,
   }) + (t.memberCount < D.event.teamMin ? `<div class="alert warn" style="margin-bottom:16px">This team has ${plural(t.memberCount, 'member')}; it needs at least ${D.event.teamMin}. Use <b>Add a member</b> to put someone without a team in it.</div>` : '') +
   `<div class="card"><h2>Members <span class="sub-h"><button class="link" type="button" data-act="copy-team-emails" data-id="${t.id}">Copy all emails</button></span></h2>
@@ -723,7 +725,7 @@ function pTeam(view, id) {
     <div class="card"><h2>Track and problem</h2><div class="pad">${kv([['Track', I.track.get(t.track) || 'Not chosen yet'], ['Problem statement', problemLabel(t) || (t.track ? '' : 'Not chosen yet')]])}</div></div>
     <div class="card"><h2>Components${t.componentsUpdatedAt ? ` <span class="sub-h">saved ${esc(ago(t.componentsUpdatedAt))}</span>` : ''}</h2>${comps}</div>
   </div><div>
-    <div class="card"><h2>Submission</h2><div class="pad">${s ? `${kv([['Title', s.title], ['Document', ext(s.documentUrl), '', true], ['Repository', ext(s.repoUrl), '', true], ['Demo', ext(s.demoUrl), '', true], ['Updated', fmt(s.updatedAt)]])}<p class="prose" style="margin-top:12px">${esc(s.abstract)}</p>` : '<p class="muted">Nothing submitted yet.</p>'}</div></div>
+    ${ideasOf(t).map((s, i, all) => `<div class="card"><h2>Submission${all.length > 1 ? ` ${i + 1} of ${all.length}` : ''}</h2><div class="pad">${kv([['Title', s.title], ['Track', I.track.get(s.track) || 'Not chosen yet'], ['Problem statement', problemLabel(s)], ['Document', ext(s.documentUrl), '', true], ['Repository', ext(s.repoUrl), '', true], ['Demo', ext(s.demoUrl), '', true], ['Updated', fmt(s.updatedAt)]])}<p class="prose" style="margin-top:12px">${esc(s.abstract)}</p></div></div>`).join('') || '<div class="card"><h2>Submission</h2><div class="pad"><p class="muted">Nothing submitted yet.</p></div></div>'}
     <div class="card"><h2>Record</h2><div class="pad">${kv([['ID', t.id], ['Created', fmt(t.createdAt)], ['Last changed', fmt(t.updatedAt)], ['Came from', t.source === 'unstop' ? 'Unstop import' : 'The website'], ['Unstop team id', t.unstopTeamId, 'mono']])}</div></div>
   </div></div>`;
 }
@@ -919,9 +921,10 @@ const ACT = {
   'edit-team': (b) => editTeam(S.I.t.get(Number(b.dataset.id))),
   'add-member': (b) => addMember(S.I.t.get(Number(b.dataset.id))),
   'create-team': () => createTeam(),
+  setup: (b) => busy(b, async () => { try { await act('setup'); } catch (err) { toast(err.message, true); } }),
   async 'delete-team'(b) {
     const t = S.I.t.get(Number(b.dataset.id));
-    const ok = await confirmDialog({ title: `Delete ${t.name}?`, danger: true, confirm: 'Delete team', message: `<p>This deletes the team <b>${esc(t.name)}</b>${t.submission ? ', its submission' : ''} and its parts list. Its ${plural(t.memberCount, 'member')} stay registered, with no team. It cannot be undone.</p>` });
+    const ok = await confirmDialog({ title: `Delete ${t.name}?`, danger: true, confirm: 'Delete team', message: `<p>This deletes the team <b>${esc(t.name)}</b>${t.submissions.length ? `, its ${plural(t.submissions.length, 'idea')}` : ''} and its parts list. Its ${plural(t.memberCount, 'member')} stay registered, with no team. It cannot be undone.</p>` });
     if (!ok) return;
     try { await act('deleteTeam', { id: t.id }, { to: '#/teams' }); } catch (err) { toast(err.message, true); }
   },

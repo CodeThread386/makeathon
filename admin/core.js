@@ -87,6 +87,9 @@ export function index(D) {
 export const teamOf = (p) => (p.teamId ? S.I.t.get(p.teamId) : null);
 export const from = (p) => (p.affiliation === 'internal' ? `VIT ${p.vitCampus || ''}`.trim() : 'External');
 export const leaderOf = (t) => S.I.p.get(t.leaderId);
+// Every idea with its team, and the track and problem it answers (the team's own unless the idea names another).
+export const ideasOf = (t) => t.submissions.map((s) => ({ ...s, team: t, track: s.track || t.track, problemStatement: s.track ? s.problemStatement : t.problemStatement }));
+// for a team or an idea
 export function problemLabel(t) {
   if (!t.problemStatement) return '';
   const track = S.D.event.tracks.find((x) => x.id === t.track);
@@ -133,7 +136,7 @@ export function computeChecks() {
   add({ id: 'no-track', level: 'info', title: 'Teams that have not chosen a track', help: 'The team leader picks a track and problem statement on the registration page.', items: noTrack.map((t) => tItem(t, `${t.memberCount} members`)), list: '#/teams?track=__none' });
   const noParts = D.teams.filter((t) => !(t.components || []).length);
   add({ id: 'no-parts', level: 'info', title: 'Teams without a components list', help: 'Needed so the lab knows what to stock for each team.', items: noParts.map((t) => tItem(t)) });
-  const noSub = D.teams.filter((t) => !t.submission);
+  const noSub = D.teams.filter((t) => !t.submissions.length);
   add({ id: 'no-submission', level: 'info', title: 'Teams that have not submitted a solution', help: '', items: noSub.map((t) => tItem(t)), list: '#/teams?sub=no' });
   const incomplete = D.participants.filter((p) => /incomplete/i.test(I.uByPid.get(p.id)?.regStatus || ''));
   add({ id: 'unstop-incomplete', level: 'info', title: 'Unstop marks their registration Incomplete', help: 'From the last sheet you imported. Import a newer sheet to refresh this.', items: incomplete.map((p) => pItem(p, I.uByPid.get(p.id)?.teamName || '')) });

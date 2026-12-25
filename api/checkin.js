@@ -12,7 +12,7 @@ const PERSON = `
   FROM participants p
   LEFT JOIN team_members m ON m.participant_id = p.id
   LEFT JOIN teams t ON t.id = m.team_id
-  LEFT JOIN reviews r ON r.team_id = t.id
+  LEFT JOIN team_results r ON r.team_id = t.id
   LEFT JOIN checkins c ON c.participant_id = p.id`;
 
 // VIT students take part free; external participants pay after being shortlisted, and an admin marks it
@@ -42,7 +42,7 @@ async function person(id) {
 async function totals() {
   const [t] = await db()`
     SELECT count(*)::int AS expected, count(c.participant_id)::int AS arrived
-    FROM team_members m JOIN reviews r ON r.team_id = m.team_id AND r.status = 'shortlisted'
+    FROM team_members m JOIN team_results r ON r.team_id = m.team_id AND r.status = 'shortlisted'
     JOIN participants p ON p.id = m.participant_id AND p.affiliation = 'external'
     LEFT JOIN checkins c ON c.participant_id = m.participant_id`;
   return t;
@@ -84,7 +84,7 @@ const volunteer = {
     // only external members of shortlisted teams, and only once
     const added = await db()`
       INSERT INTO checkins (participant_id, by)
-      SELECT m.participant_id, ${me} FROM team_members m JOIN reviews r ON r.team_id = m.team_id
+      SELECT m.participant_id, ${me} FROM team_members m JOIN team_results r ON r.team_id = m.team_id
       JOIN participants p ON p.id = m.participant_id AND p.affiliation = 'external'
       WHERE m.participant_id = ${id} AND r.status = 'shortlisted'
       ON CONFLICT (participant_id) DO NOTHING
