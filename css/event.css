@@ -25,7 +25,14 @@
 .parts{margin:0;padding-left:20px}
 textarea.in{width:100%;min-height:90px}
 input.in{width:100%}
+.idea{margin-top:18px;padding:18px;border:1px solid var(--line2)}
+.idea h2{margin:8px 0 10px}
+.idea:has(input:checked){border-color:var(--ok);background:rgba(134,212,159,.08)}
+.pick{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:18px;padding:0 14px;border:1px solid var(--line2);cursor:pointer}
+.pick:has(input:checked){border-color:var(--ok);color:var(--ok)}
+.pick input{width:22px;height:22px;margin:0;accent-color:var(--ok)}
 .decide{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+body:has(.decide) .toast{bottom:92px} /* above the decision buttons */
 .btn.no{background:var(--err)}
 .btn.yes{background:var(--ok)}
 

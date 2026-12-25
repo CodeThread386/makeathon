@@ -11,7 +11,7 @@ export async function ensureTeamNumbers() {
   const sql = db();
   for (let round = 0; round < 8; round++) {
     const waiting = await sql`
-      SELECT t.id FROM teams t JOIN team_results r ON r.team_id = t.id
+      SELECT t.id FROM teams t JOIN reviews r ON r.team_id = t.id
       WHERE r.status = 'shortlisted' AND t.team_no IS NULL`;
     if (!waiting.length) return;
     const taken = new Set((await sql`SELECT team_no FROM teams WHERE team_no IS NOT NULL`).map((r) => r.team_no));

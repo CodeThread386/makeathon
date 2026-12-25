@@ -72,7 +72,7 @@ keep them where they are. If you move any file, run `npm run check`.
 
 ## The event: review, check-in, judging, big screen
 
-Press **Run setup** once in `/melonlusk` (`db/migrations/007_event_day.sql` and `008_several_ideas.sql`). Until 008 has run, a team can send one idea and these pages ask for the setup. Deploy first, then press it: code from before 008 can no longer save submissions once it has run. Admins can do everything; the other roles are checked on the server for every request.
+Press **Run setup** once in `/melonlusk` (`db/migrations/007_event_day.sql` to `009_pick_one_idea.sql`); until then these pages ask for it. Deploy first, then press it: code from before 008 can no longer save submissions once it has run. Admins can do everything; the other roles are checked on the server for every request.
 
 | Who | Page | How they get in |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Press **Run setup** once in `/melonlusk` (`db/migrations/007_event_day.sql` and 
 In order:
 
 1. **Before the deadline**, add the OC members. Review opens by itself when submissions close, for teams of at least 3.
-2. **Review.** Every idea is reviewed on its own, with its own code; a team is shortlisted if any of its ideas is, and rejected only if all are (the `team_results` view, which check-in, judging, email and the big screen read). The OC sees a random code, the title, description, components and a copy of the document. Names, emails, phone numbers, registration numbers and links in the text are masked; use **Hide a name the team left in** for anything else, including inside a document. Only Google Drive PDFs and Google Docs/Slides/Sheets shared with "anyone with the link" can be shown anonymously.
+2. **Review.** The OC reads all the ideas of a team together, under one random code, and shortlists one of them or none (`reviews.submission_id` is the one it picked; judges see only that one). It sees each title and description, the components and a copy of each document. Names, emails, phone numbers, registration numbers and links in the text are masked; use **Hide a name the team left in** for anything else, including inside a document. Only Google Drive PDFs and Google Docs/Slides/Sheets shared with "anyone with the link" can be shown anonymously.
 3. **Announce results.** Cannot be undone. Shortlisted teams get a 3-digit team ID, each external member gets a QR code, and membership is locked. Then send the result emails.
 4. **Check-in** (external participants only, once, on first arrival; VIT students do not check in). Volunteers scan with the page's scanner or the phone camera, or search. Mark external participants' ₹500 under **Check-in** (volunteers see who is unpaid).
 5. **Judging.** Add rounds with categories and judges, then **Open** a round. Marks can be changed until it is closed. A team's round score is the average of its judges; overall adds the rounds.

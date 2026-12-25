@@ -1,5 +1,5 @@
 // Tables for the event itself: team roles, review, check-in, judging (db/migrations/007_event_day.sql is the same list,
-// then 008_several_ideas.sql).
+// then 008_several_ideas.sql and 009_pick_one_idea.sql).
 // Every statement is idempotent, so "Run setup" can be pressed again safely.
 export const EVENT_STATEMENTS = [
   // OC members and check-in volunteers. Admins are still the ADMIN_EMAILS list and can do everything.
@@ -11,7 +11,7 @@ export const EVENT_STATEMENTS = [
   added_by text,
   PRIMARY KEY (email, role)
 )`,
-  // One row per submission that has entered review. The OC only ever sees \`code\`.
+  // One row per team that has entered review. The OC only ever sees \`code\`.
   `CREATE TABLE IF NOT EXISTS reviews (
   team_id         integer PRIMARY KEY REFERENCES teams (id) ON DELETE CASCADE,
   code            text NOT NULL UNIQUE,
@@ -71,7 +71,7 @@ export const EVENT_STATEMENTS = [
   submitted_at timestamptz,
   PRIMARY KEY (judge_id, phase_id, team_id)
 )`,
-  // Several ideas per team (db/migrations/008_several_ideas.sql). Submissions and reviews used to have one row per team.
+  // Several ideas per team (db/migrations/008_several_ideas.sql). A team used to have one submission, its primary key.
   // An idea's track is empty when it answers the track and problem the team chose.
   `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS id serial`,
   `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS track text`,
@@ -79,14 +79,15 @@ export const EVENT_STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS submissions_id_key ON submissions (id)`,
   `CREATE INDEX IF NOT EXISTS submissions_team_idx ON submissions (team_id)`,
   `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS submission_id integer REFERENCES submissions (id) ON DELETE CASCADE`,
-  `UPDATE reviews r SET submission_id = s.id FROM submissions s WHERE s.team_id = r.team_id AND r.submission_id IS NULL`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS reviews_submission_key ON reviews (submission_id)`,
-  `CREATE INDEX IF NOT EXISTS reviews_team_idx ON reviews (team_id)`,
-  `ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_pkey`,
   `ALTER TABLE submissions DROP CONSTRAINT IF EXISTS submissions_pkey`,
-  // One row per team, whatever number of ideas it sent: shortlisted if any idea is, rejected only if all are.
+  // The OC picks one idea of a team or none (db/migrations/009_pick_one_idea.sql). reviews.submission_id is the idea it
+  // picked, empty unless the team is shortlisted. What an admin hides from the OC is kept with each idea.
+  `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS redacted jsonb`,
+  `ALTER TABLE submissions ADD COLUMN IF NOT EXISTS hide_document boolean NOT NULL DEFAULT false`,
+  `DROP VIEW IF EXISTS team_results`,
+  `UPDATE reviews SET submission_id = NULL WHERE status <> 'shortlisted'`,
+  `UPDATE reviews r SET submission_id = s.id FROM submissions s WHERE s.team_id = r.team_id AND r.status = 'shortlisted' AND r.submission_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM submissions o WHERE o.team_id = s.team_id AND o.id <> s.id)`,
   // Kept last: eventReady() takes its existence to mean that everything above has run.
-  `CREATE OR REPLACE VIEW team_results AS
-  SELECT team_id, CASE WHEN bool_or(status = 'shortlisted') THEN 'shortlisted' WHEN bool_and(status = 'rejected') THEN 'rejected' ELSE 'pending' END AS status
-  FROM reviews GROUP BY team_id`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reviews_team_key ON reviews (team_id)`,
 ];

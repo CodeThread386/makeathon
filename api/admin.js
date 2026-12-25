@@ -69,7 +69,7 @@ async function everything(session) {
     admin: session.email,
     generatedAt: new Date().toISOString(),
     setupDone: ready,
-    eventSetupDone: eventSetup, // review and several ideas per team need migrations 007 and 008
+    eventSetupDone: eventSetup, // review, check-in and judging need migrations 007 to 009
     // the welcome email: is a mail server set up, and has migration 005 been applied
     mail: { configured: mailConfigured(), from: mailFrom(), setupDone: welcomeSetup },
     participants: participants.map((p) => ({ ...profileOut(p), teamId: p.team_id, welcomeEmailedAt: p.welcome_emailed_at ?? null, welcomeError: p.welcome_error ?? null })),

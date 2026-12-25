@@ -551,7 +551,7 @@ function pOverview(view) {
     desc: `Makeathon 2027 at a glance. Everything on this page is a link: click a number to see the people or teams behind it.`,
     actions: '<a class="btn primary" href="#/import">Import from Unstop</a><button class="btn" type="button" data-act="export-participants">Download participants</button><button class="btn" type="button" data-act="export-teams">Download teams</button>',
   }) + (D.setupDone ? '' : `<div class="alert bad" style="margin-bottom:16px"><b>One-time database setup is pending.</b> You need it before importing from Unstop. <a href="#/import">Open the Import page</a> and press "Run setup".</div>`) +
-  (D.setupDone && !D.eventSetupDone ? '<div class="alert warn" style="margin-bottom:16px"><b>One setup step is pending.</b> Until it is done a team can send only one idea, and review is not available. It takes a second and is safe to repeat.<div class="row"><button class="btn primary" type="button" data-act="setup">Run setup</button></div></div>' : '') +
+  (D.setupDone && !D.eventSetupDone ? '<div class="alert warn" style="margin-bottom:16px"><b>One setup step is pending.</b> Review, check-in and judging need it. It takes a second and is safe to repeat.<div class="row"><button class="btn primary" type="button" data-act="setup">Run setup</button></div></div>' : '') +
   `<div class="tiles">
     ${tile('Participants', P.length, `${P.length - unstop} on the website · ${unstop} from Unstop`, '#/participants')}
     ${tile('Teams', T.length, `${ready} ready · ${T.length - ready} need members`, '#/teams')}

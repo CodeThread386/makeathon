@@ -1,6 +1,6 @@
-// The submissions portal. OC members get the queue and one anonymous submission at a time: a random code, the idea,
-// the description, the components and a cleaned copy of the document. Nothing that says who wrote it is ever sent to
-// them. Admins get the same submissions with the real teams attached, and announce the results.
+// The submissions portal. OC members get the queue and one anonymous team at a time: a random code, all of the team's
+// ideas, the components and a cleaned copy of each document. They shortlist one of the ideas or none. Nothing that says
+// who wrote them is ever sent to them. Admins get the same with the real teams attached, and announce the results.
 import { randomInt } from 'node:crypto';
 import { scrubber } from './_lib/anonymise.js';
 import { db } from './_lib/db.js';
@@ -15,23 +15,24 @@ import { log } from './_lib/unstop.js';
 const LOCK_SECONDS = 90; // the page renews its lock every 25 seconds
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-// Gives every submission of a complete team its anonymous code. A team's ideas get separate codes, reviewed separately.
+// Gives every complete team with a submission its anonymous code. All its ideas are reviewed under that one code.
 async function ensureReviews() {
   const sql = db();
   for (let round = 0; round < 8; round++) {
     const waiting = await sql`
-      SELECT s.id, s.team_id FROM submissions s
-      WHERE NOT EXISTS (SELECT 1 FROM reviews r WHERE r.submission_id = s.id)
-        AND (SELECT count(*) FROM team_members m WHERE m.team_id = s.team_id) >= ${EVENT.teamMin}
+      SELECT t.id AS team_id FROM teams t
+      WHERE EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = t.id)
+        AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.team_id = t.id)
+        AND (SELECT count(*) FROM team_members m WHERE m.team_id = t.id) >= ${EVENT.teamMin}
       ORDER BY random()`;
     if (!waiting.length) return;
     const taken = new Set((await sql`SELECT code FROM reviews`).map((r) => r.code));
-    for (const { id, team_id: teamId } of waiting) {
+    for (const { team_id: teamId } of waiting) {
       let code;
       do code = LETTERS[randomInt(LETTERS.length)] + String(randomInt(10, taken.size > 1500 ? 1000 : 100)); while (taken.has(code));
       taken.add(code);
       try {
-        await sql`INSERT INTO reviews (submission_id, team_id, code) VALUES (${id}, ${teamId}, ${code}) ON CONFLICT (submission_id) DO NOTHING`;
+        await sql`INSERT INTO reviews (team_id, code) VALUES (${teamId}, ${code}) ON CONFLICT (team_id) DO NOTHING`;
       } catch (error) {
         if (error?.code !== '23505') throw error;
       }
@@ -45,29 +46,29 @@ async function windowState() {
   return { done, closedReason: '' };
 }
 
-// shortlisted and rejected count teams (places are for teams); pending counts submissions still to be read.
 async function counts() {
   const [[c], spots] = await Promise.all([
-    db()`SELECT (SELECT count(*) FROM team_results WHERE status = 'shortlisted')::int AS shortlisted,
-                (SELECT count(*) FROM team_results WHERE status = 'rejected')::int AS rejected,
-                (SELECT count(*) FROM reviews r WHERE r.status = 'pending'
-                   AND (SELECT count(*) FROM team_members m WHERE m.team_id = r.team_id) >= ${EVENT.teamMin})::int AS pending`,
+    db()`SELECT count(*) FILTER (WHERE status = 'shortlisted')::int AS shortlisted,
+                count(*) FILTER (WHERE status = 'rejected')::int AS rejected,
+                count(*) FILTER (WHERE status = 'pending')::int AS pending
+         FROM reviews r WHERE r.status <> 'pending'
+            OR (SELECT count(*) FROM team_members m WHERE m.team_id = r.team_id) >= ${EVENT.teamMin}`,
     getSetting('shortlist_spots', null),
   ]);
   return { ...c, spots };
 }
 
-// Exactly what an OC member may see of one submission.
+// Exactly what an OC member may see of one team.
 async function anonymousItem(code) {
   const sql = db();
   const [r] = await sql`
-    SELECT r.*, t.name, t.invite_code, t.components, s.title, s.abstract, s.document_url
-    FROM reviews r JOIN teams t ON t.id = r.team_id JOIN submissions s ON s.id = r.submission_id
-    WHERE r.code = ${code}`;
-  if (!r) throw new HttpError(404, 'That submission is no longer there');
-  const members = await sql`
-    SELECT p.full_name, p.email, p.vit_email, p.personal_email, p.phone, p.vit_reg_no
-    FROM team_members m JOIN participants p ON p.id = m.participant_id WHERE m.team_id = ${r.team_id}`;
+    SELECT r.*, t.name, t.invite_code, t.components FROM reviews r JOIN teams t ON t.id = r.team_id WHERE r.code = ${code}`;
+  const [ideas, members] = r ? await Promise.all([
+    sql`SELECT id, title, abstract, document_url, redacted, hide_document FROM submissions WHERE team_id = ${r.team_id} ORDER BY id`,
+    sql`SELECT p.full_name, p.email, p.vit_email, p.personal_email, p.phone, p.vit_reg_no
+        FROM team_members m JOIN participants p ON p.id = m.participant_id WHERE m.team_id = ${r.team_id}`,
+  ]) : [[], []];
+  if (!ideas.length) throw new HttpError(404, 'That submission is no longer there');
   const scrub = scrubber(r, members);
   const hidden = r.redacted || {};
   // what the admin rewrote replaces the original; everything is scrubbed either way
@@ -76,10 +77,14 @@ async function anonymousItem(code) {
     : (r.components || []).map((c) => ({ name: c.name, qty: c.qty, notes: c.notes || '' }));
   return {
     code: r.code,
-    title: scrub(hidden.title ?? r.title),
-    abstract: scrub(hidden.abstract ?? r.abstract),
+    ideas: ideas.map((s) => ({
+      id: s.id,
+      title: scrub(s.redacted?.title ?? s.title),
+      abstract: scrub(s.redacted?.abstract ?? s.abstract),
+      document: s.document_url && !s.hide_document ? (downloadUrl(s.document_url) ? 'yes' : 'unsupported') : 'none',
+    })),
+    picked: r.submission_id, // the idea that was shortlisted, if one was
     components: components.map((c) => ({ name: scrub(c.name), qty: c.qty, notes: scrub(c.notes) })),
-    document: r.document_url && !r.hide_document ? (downloadUrl(r.document_url) ? 'yes' : 'unsupported') : 'none',
     status: r.status,
     comment: r.comment || '',
     decidedByMe: false,
@@ -92,9 +97,10 @@ async function queue(me) {
   const sql = db();
   const [waiting, mine, total] = await Promise.all([
     state.closedReason ? [] : sql`
-      SELECT r.code, (r.lock_by IS NOT NULL AND r.lock_by <> ${me} AND r.lock_at > now() - make_interval(secs => ${LOCK_SECONDS})) AS busy
+      SELECT r.code, (SELECT count(*) FROM submissions s WHERE s.team_id = r.team_id)::int AS ideas,
+             (r.lock_by IS NOT NULL AND r.lock_by <> ${me} AND r.lock_at > now() - make_interval(secs => ${LOCK_SECONDS})) AS busy
       FROM reviews r
-      WHERE r.status = 'pending' AND r.submission_id IS NOT NULL
+      WHERE r.status = 'pending' AND EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = r.team_id)
         AND (SELECT count(*) FROM team_members m WHERE m.team_id = r.team_id) >= ${EVENT.teamMin}
       ORDER BY r.code`,
     sql`SELECT code, status, decided_at FROM reviews WHERE decided_by = ${me} AND status <> 'pending' ORDER BY decided_at DESC`,
@@ -102,7 +108,7 @@ async function queue(me) {
   ]);
   return {
     me, announced: Boolean(state.done), closedReason: state.closedReason,
-    queue: waiting.map((w) => ({ code: w.code, busy: w.busy === true })),
+    queue: waiting.map((w) => ({ code: w.code, ideas: w.ideas, busy: w.busy === true })),
     mine: mine.map((m) => ({ code: m.code, status: m.status })),
     ...total,
   };
@@ -113,6 +119,15 @@ const codeOf = (value) => {
   if (!/^[A-Z]\d{2,3}$/.test(code)) throw new HttpError(400, 'Choose a submission');
   return code;
 };
+
+// The idea a decision is about: one of that team's own when shortlisting, none otherwise.
+async function pickedIdea(teamId, status, value) {
+  if (status !== 'shortlisted') return null;
+  const ideas = await db()`SELECT id, title FROM submissions WHERE team_id = ${teamId}`;
+  const idea = value == null && ideas.length === 1 ? ideas[0] : ideas.find((s) => s.id === Number(value));
+  if (!idea) throw new HttpError(400, 'Choose which idea to shortlist');
+  return idea;
+}
 
 const release = (me, except = '') => db()`UPDATE reviews SET lock_by = NULL, lock_at = NULL WHERE lock_by = ${me} AND code <> ${except}`;
 
@@ -157,10 +172,13 @@ const oc = {
     const state = await windowState();
     if (state.done) throw new HttpError(409, 'Results have been announced, so decisions can only be changed by an admin now');
     if (state.closedReason) throw new HttpError(409, state.closedReason);
+    const [team] = await db()`SELECT team_id FROM reviews WHERE code = ${code}`;
+    if (!team) throw new HttpError(404, 'That submission is no longer there');
+    const idea = await pickedIdea(team.team_id, status, body.ideaId);
     // one statement, so two people can never both decide the same submission
     const [done] = await db()`
       UPDATE reviews SET
-        status = ${status}, comment = ${comment}, decided_by = ${me}, decided_at = now(),
+        status = ${status}, submission_id = ${idea?.id ?? null}, comment = ${comment}, decided_by = ${me}, decided_at = now(),
         original_status = COALESCE(original_status, ${status}), original_by = COALESCE(original_by, ${me}), original_at = COALESCE(original_at, now()),
         lock_by = NULL, lock_at = NULL
       WHERE code = ${code} AND (
@@ -168,7 +186,7 @@ const oc = {
         OR (status = 'pending' AND (lock_by IS NULL OR lock_by = ${me} OR lock_at <= now() - make_interval(secs => ${LOCK_SECONDS}))))
       RETURNING code`;
     if (!done) throw new HttpError(409, 'Someone else has this one. Go back to the queue.');
-    await log(me, 'review', `${status === 'shortlisted' ? 'Shortlisted' : 'Rejected'} submission ${code}`, { code, status });
+    await log(me, 'review', `${status === 'shortlisted' ? 'Shortlisted' : 'Rejected'} submission ${code}`, { code, status, submissionId: idea?.id ?? null });
     return { ok: true };
   },
 };
@@ -178,16 +196,14 @@ async function adminList() {
   const sql = db();
   const state = await windowState();
   if (!state.closedReason) await ensureReviews();
-  const [rows, staff, total] = await Promise.all([
-    sql`SELECT s.id, s.team_id, s.title, s.abstract, s.document_url, s.updated_at, t.name, t.team_no, COALESCE(s.track, t.track) AS track, t.components,
-               p.full_name AS leader, p.email AS leader_email,
+  const [rows, ideas, staff, total] = await Promise.all([
+    sql`SELECT t.id AS team_id, t.name, t.team_no, t.track, t.components, p.full_name AS leader, p.email AS leader_email,
                (SELECT count(*) FROM team_members m WHERE m.team_id = t.id)::int AS members,
-               (SELECT count(*) FROM submissions x WHERE x.team_id = t.id)::int AS ideas,
-               r.code, r.status, r.comment, r.decided_by, r.decided_at, r.original_status, r.original_by, r.original_at,
-               r.redacted, r.hide_document
-        FROM submissions s JOIN teams t ON t.id = s.team_id JOIN participants p ON p.id = t.leader_id
-        LEFT JOIN reviews r ON r.submission_id = s.id
+               r.code, r.status, r.submission_id, r.comment, r.decided_by, r.decided_at, r.original_status, r.original_by, r.original_at, r.redacted
+        FROM teams t JOIN participants p ON p.id = t.leader_id LEFT JOIN reviews r ON r.team_id = t.id
+        WHERE EXISTS (SELECT 1 FROM submissions s WHERE s.team_id = t.id)
         ORDER BY r.code NULLS LAST, t.name`,
+    sql`SELECT id, team_id, title, abstract, document_url, track, redacted, hide_document FROM submissions ORDER BY id`,
     sql`SELECT email, role, name FROM staff ORDER BY role, email`,
     counts(),
   ]);
@@ -195,20 +211,21 @@ async function adminList() {
     announced: state.done, closedReason: state.closedReason, teamMin: EVENT.teamMin, ...total, staff,
     tracks: EVENT.tracks.map((t) => ({ id: t.id, name: t.name })),
     submissions: rows.map((r) => ({
-      id: r.id, ideas: r.ideas, teamId: r.team_id, teamName: r.name, teamNo: r.team_no, track: r.track, leader: r.leader, leaderEmail: r.leader_email,
-      members: r.members, code: r.code, status: r.status || 'pending', comment: r.comment, decidedBy: r.decided_by,
+      teamId: r.team_id, teamName: r.name, teamNo: r.team_no, leader: r.leader, leaderEmail: r.leader_email,
+      members: r.members, code: r.code, status: r.status || 'pending', picked: r.submission_id, comment: r.comment, decidedBy: r.decided_by,
       decidedAt: r.decided_at, originalStatus: r.original_status, originalBy: r.original_by, originalAt: r.original_at,
-      title: r.title, abstract: r.abstract, documentUrl: r.document_url, components: r.components || [],
-      redacted: r.redacted, hideDocument: r.hide_document === true, updatedAt: r.updated_at,
+      components: r.components || [], hiddenComponents: r.redacted?.components ?? null,
+      ideas: ideas.filter((s) => s.team_id === r.team_id).map((s) => ({
+        id: s.id, title: s.title, abstract: s.abstract, documentUrl: s.document_url, track: s.track || r.track,
+        redacted: s.redacted, hideDocument: s.hide_document,
+      })),
     })),
   };
 }
 
-async function needReview(submissionId) {
-  const [r] = await db()`
-    SELECT r.code, r.status, r.decided_by, r.team_id, t.name FROM reviews r JOIN teams t ON t.id = r.team_id
-    WHERE r.submission_id = ${submissionId}`;
-  if (!r) throw new HttpError(409, `This submission is not in review yet. Review starts after the submission deadline, for teams of at least ${EVENT.teamMin}.`);
+async function needReview(teamId) {
+  const [r] = await db()`SELECT r.code, t.name FROM reviews r JOIN teams t ON t.id = r.team_id WHERE r.team_id = ${teamId}`;
+  if (!r) throw new HttpError(409, `This team is not in review yet. Review starts after the submission deadline, for teams of at least ${EVENT.teamMin}.`);
   return r;
 }
 
@@ -217,41 +234,53 @@ const admin = {
 
   // any time, even after the announcement; the first decision is kept beside the new one
   async adminDecide(me, body) {
-    const id = posId(body.submissionId, 'submission');
+    const teamId = posId(body.teamId, 'team');
     const status = body.status;
     if (!['shortlisted', 'rejected', 'pending'].includes(status)) throw new HttpError(400, 'Choose a status');
     const comment = text(body.comment, 1000, { multiline: true }) || null;
-    const before = await needReview(id);
+    const r = await needReview(teamId);
+    const [before] = await db()`SELECT status, decided_by, submission_id FROM reviews WHERE team_id = ${teamId}`;
+    const idea = await pickedIdea(teamId, status, body.ideaId);
     if (status === 'pending') {
-      await db()`UPDATE reviews SET status = 'pending', comment = ${comment}, decided_by = NULL, decided_at = NULL, lock_by = NULL WHERE submission_id = ${id}`;
+      await db()`UPDATE reviews SET status = 'pending', submission_id = NULL, comment = ${comment}, decided_by = NULL, decided_at = NULL, lock_by = NULL WHERE team_id = ${teamId}`;
     } else {
       await db()`
-        UPDATE reviews SET status = ${status}, comment = ${comment}, decided_by = ${me}, decided_at = now(), lock_by = NULL, lock_at = NULL,
+        UPDATE reviews SET status = ${status}, submission_id = ${idea?.id ?? null}, comment = ${comment}, decided_by = ${me}, decided_at = now(), lock_by = NULL, lock_at = NULL,
           original_status = COALESCE(original_status, ${status}), original_by = COALESCE(original_by, ${me}), original_at = COALESCE(original_at, now())
-        WHERE submission_id = ${id}`;
+        WHERE team_id = ${teamId}`;
       if (await announced()) await ensureTeamNumbers();
     }
-    await log(me, 'review', `Set "${before.name}" (${before.code}) to ${status === 'pending' ? 'not reviewed' : status}`,
-      { teamId: before.team_id, submissionId: id, from: before.status, fromBy: before.decided_by, to: status });
+    await log(me, 'review', `Set "${r.name}" (${r.code}) to ${status === 'pending' ? 'not reviewed' : status}${idea ? `: "${idea.title}"` : ''}`,
+      { teamId, from: before.status, fromBy: before.decided_by, fromIdea: before.submission_id, to: status, idea: idea?.id ?? null });
     return { message: 'Saved' };
   },
 
-  // hide a name that slipped into the idea text, the components or the document
+  // hide a name that slipped into an idea, the components or a document: { teamId, ideas: [{ id, title, abstract, hideDocument }], components }
   async redact(me, body) {
-    const id = posId(body.submissionId, 'submission');
-    const r = await needReview(id);
-    const hidden = {};
-    if (body.title != null) hidden.title = text(body.title, 120);
-    if (body.abstract != null) hidden.abstract = text(body.abstract, 3000, { multiline: true });
-    if (Array.isArray(body.components)) hidden.components = body.components.map((c) => text(c, 160)).filter(Boolean).slice(0, 40);
-    const json = Object.keys(hidden).length ? JSON.stringify(hidden) : null;
-    await db()`UPDATE reviews SET redacted = ${json}::jsonb, hide_document = ${body.hideDocument === true} WHERE submission_id = ${id}`;
-    await log(me, 'redact', `Changed what the OC sees of "${r.name}" (${r.code})${body.hideDocument ? ', document hidden' : ''}`, { teamId: r.team_id, submissionId: id });
+    const teamId = posId(body.teamId, 'team');
+    const r = await needReview(teamId);
+    const mine = new Map((await db()`SELECT id, title, abstract FROM submissions WHERE team_id = ${teamId}`).map((s) => [s.id, s]));
+    let documents = 0;
+    for (const input of Array.isArray(body.ideas) ? body.ideas : []) {
+      const idea = mine.get(Number(input?.id));
+      if (!idea) throw new HttpError(404, 'That idea is no longer there. Reload the page.');
+      // only what differs from the team's own text is kept
+      const hidden = {};
+      const title = text(input.title, 120), abstract = text(input.abstract, 3000, { multiline: true });
+      if (input.title != null && title !== idea.title) hidden.title = title;
+      if (input.abstract != null && abstract !== idea.abstract) hidden.abstract = abstract;
+      const json = Object.keys(hidden).length ? JSON.stringify(hidden) : null;
+      if (input.hideDocument === true) documents++;
+      await db()`UPDATE submissions SET redacted = ${json}::jsonb, hide_document = ${input.hideDocument === true} WHERE id = ${idea.id}`;
+    }
+    const parts = Array.isArray(body.components) ? { components: body.components.map((c) => text(c, 160)).filter(Boolean).slice(0, 40) } : null;
+    await db()`UPDATE reviews SET redacted = ${parts && JSON.stringify(parts)}::jsonb WHERE team_id = ${teamId}`;
+    await log(me, 'redact', `Changed what the OC sees of "${r.name}" (${r.code})${documents ? `, ${documents} document${documents === 1 ? '' : 's'} hidden` : ''}`, { teamId });
     return { message: 'Saved. The OC now sees this version.' };
   },
 
   async preview(me, body) {
-    const r = await needReview(posId(body.submissionId, 'submission'));
+    const r = await needReview(posId(body.teamId, 'team'));
     return { item: await anonymousItem(r.code) };
   },
 
@@ -263,7 +292,7 @@ const admin = {
     if (!total.shortlisted) throw new HttpError(409, 'No team is shortlisted yet');
     await setSetting('results_announced', { at: new Date().toISOString(), by: me }, me);
     await ensureTeamNumbers();
-    await log(me, 'announce', `Announced the results: ${total.shortlisted} teams shortlisted, ${total.rejected} rejected, ${total.pending} submissions not reviewed`);
+    await log(me, 'announce', `Announced the results: ${total.shortlisted} shortlisted, ${total.rejected} rejected, ${total.pending} not reviewed`);
     return { message: 'Results announced. Teams can see them now.' };
   },
 
@@ -295,18 +324,18 @@ const admin = {
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// GET /api/review?doc=A47 -> the cleaned copy of that submission's document
-async function sendDocument(req, res, code) {
+// GET /api/review?doc=A47&idea=12 -> the cleaned copy of that idea's document
+async function sendDocument(req, res, code, ideaId) {
   const session = await requireRole(req, 'oc');
   const [r] = await db()`
-    SELECT r.status, r.decided_by, r.hide_document, s.document_url
-    FROM reviews r JOIN submissions s ON s.id = r.submission_id WHERE r.code = ${code}`;
+    SELECT r.status, r.decided_by, s.hide_document, s.document_url
+    FROM reviews r JOIN submissions s ON s.team_id = r.team_id WHERE r.code = ${code} AND s.id = ${ideaId}`;
   if (!r || !r.document_url || r.hide_document) throw new HttpError(404, 'There is no document for this submission');
   if (!session.admin && r.status !== 'pending' && r.decided_by !== session.email) throw new HttpError(403, 'Someone else decided this one');
   const pdf = await anonymousPdf(r.document_url);
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename="Submission-${code}.pdf"`);
+  res.setHeader('Content-Disposition', `inline; filename="Submission-${code}-${ideaId}.pdf"`);
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   // written in pieces: a single response body over 4.5 MB is refused by the host
@@ -316,10 +345,11 @@ async function sendDocument(req, res, code) {
 
 export default route('review', {
   async GET(req, res) {
-    const doc = new URL(req.url, 'http://localhost').searchParams.get('doc');
+    const q = new URL(req.url, 'http://localhost').searchParams;
+    const doc = q.get('doc');
     if (doc !== null) {
       try {
-        return await sendDocument(req, res, codeOf(doc));
+        return await sendDocument(req, res, codeOf(doc), posId(q.get('idea'), 'document'));
       } catch (error) {
         if (!(error instanceof HttpError)) throw error;
         // this opens in its own tab, so explain in words rather than JSON
@@ -334,7 +364,7 @@ export default route('review', {
   },
 
   async POST(req) {
-    const body = await readJson(req, 24 * 1024);
+    const body = await readJson(req, 64 * 1024); // hiding names sends the text of every idea
     if (Object.hasOwn(admin, body.action)) {
       const session = await requireAdmin(req);
       return admin[body.action](session.email, body);

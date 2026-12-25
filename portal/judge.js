@@ -174,7 +174,7 @@ function review() {
   $('#about').addEventListener('click', (e) => busy(e.currentTarget, async () => {
     try {
       const a = await post('about', { teamId: team.id });
-      $('#more').innerHTML = `${a.ideas.map((i) => `<h2>${esc(i.title)}</h2><p class="doc-text">${esc(i.abstract)}</p>`).join('')}
+      $('#more').innerHTML = `<h2>${esc(a.title || 'No idea submitted')}</h2><p class="doc-text">${esc(a.abstract || '')}</p>
         ${a.components.length ? `<h2>Components</h2><ul class="parts">${a.components.map((c) => `<li>${esc(c.name)} × ${c.qty}</li>`).join('')}</ul>` : ''}`;
     } catch (x) { toast(x.message, true); }
   }));

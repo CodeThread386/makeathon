@@ -76,7 +76,7 @@ async function resolve(content, state, info, cache) {
     }
     case 'teams': {
       if (!(await announced())) return { type: 'teams', title: content.which === 'finalists' ? 'Finalists' : 'Shortlisted teams', teams: [] };
-      const all = await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN team_results r ON r.team_id = t.id AND r.status = 'shortlisted' ORDER BY t.team_no`;
+      const all = await db()`SELECT t.id, t.name, t.team_no FROM teams t JOIN reviews r ON r.team_id = t.id AND r.status = 'shortlisted' ORDER BY t.team_no`;
       let teams = all;
       if (content.which === 'finalists') {
         const { phases } = await scoring();

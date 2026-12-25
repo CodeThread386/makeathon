@@ -1544,13 +1544,13 @@ window.addEventListener('beforeunload', (e) => { if (compDirty()) { e.preventDef
 function resultPanel(t) {
   if (!t || !t.result) return '';
   const note = (cls, html) => '<div class="note ' + cls + '" style="margin-bottom:26px"><span>' + html + '</span></div>';
-  const several = t.submissions.length > 1, picked = t.submissions.filter((s) => s.result === 'shortlisted');
+  const several = t.submissions.length > 1, picked = several && t.submissions.find((s) => s.result === 'shortlisted');
   if (t.result === 'review') return note('', '<b>Your ' + (several ? 'ideas' : 'idea') + ': under review.</b> The result will appear here once it is announced.');
   if (t.result === 'incomplete') return note('', '<b>Not in review yet.</b> A team needs at least ' + S.event.teamMin + ' members for its ' + (several ? 'ideas' : 'idea') + ' to be reviewed.');
   if (t.result === 'rejected') return note('', '<b>Not shortlisted this time.</b> Thank you for taking part.');
   return '<div class="pass" id="pass">' +
     '<div><div class="pass-k">Shortlisted</div><div class="pass-t">Team ID <b>' + esc(t.teamNo) + '</b></div>' +
-    (several && picked.length ? '<p><b>Shortlisted ' + (picked.length > 1 ? 'ideas' : 'idea') + ':</b> ' + esc(picked.map((s) => s.title).join(', ')) + '</p>' : '') +
+    (picked ? '<p><b>Shortlisted idea:</b> ' + esc(picked.title) + '</p>' : '') +
     (t.qr ? '<p>Show this QR code when you first arrive at the venue. It is yours alone.</p>' : '<p>VIT students do not need a QR code or check-in.</p>') +
     (t.payment === 'unpaid' ? '<p><b>Fee ₹500:</b> not marked as paid yet. The organisers will tell you how to pay.</p>' : t.payment === 'paid' ? '<p><b>Fee:</b> payment received.</p>' : '') +
     (t.checkedInAt ? '<p><b>Checked in</b> ' + esc(fmtDate(t.checkedInAt)) + '.</p>' : '') +
@@ -1585,7 +1585,7 @@ function renderSubmission() {
   };
   const P = $('#p-submission'), left = max - ideas.length;
   P.innerHTML = head('06', 'submission', 'Submission', max > 1 ? 'Your<br>ideas.' : 'Your<br>solution.',
-    max > 1 ? 'A team can submit up to ' + max + ' ideas. Each one is reviewed on its own, and one shortlisted idea is enough. You can update them until submissions close.' : 'You can update the submission until submissions close; the latest version counts.') +
+    max > 1 ? 'A team can submit up to ' + max + ' ideas. They are reviewed together, and at most one is shortlisted. You can update them until submissions close.' : 'You can update the submission until submissions close; the latest version counts.') +
     (!open ? '<div class="note ro-note"><span>Submissions are closed.</span></div>' : lead ? '' : readOnlyNote()) +
     resultPanel(t) +
     (ideas.map(card).join('') || '<p class="muted">Nothing submitted yet.</p>') +
@@ -1617,7 +1617,7 @@ function renderIdeaForm(s) {
       'Which problem does this idea solve? Your team keeps one components list, so add the parts for every idea there.')
     : '';
   P.innerHTML = head('06', 'submission', 'Submission', isNew && ideas.length ? 'Another<br>idea.' : 'Submit your<br>solution.',
-    'Describe what you are building and link your work. ' + (max > 1 ? 'A team can submit up to ' + max + ' ideas, each reviewed on its own. ' : '') + 'You can update the submission until submissions close; the latest version counts.') +
+    'Describe what you are building and link your work. ' + (max > 1 ? 'A team can submit up to ' + max + ' ideas; at most one is shortlisted. ' : '') + 'You can update the submission until submissions close; the latest version counts.') +
     resultPanel(t) +
     '<div class="note" style="margin-bottom:26px"><span><b>Ideas are reviewed anonymously.</b> Do not put your team name, your names, emails, phone numbers or college ID in the title, summary or document.</span></div>' +
     '<form id="f-sub" novalidate><div class="grid">' +
