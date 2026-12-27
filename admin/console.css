@@ -150,8 +150,7 @@ a.tile:hover{border-color:var(--accent);text-decoration:none;box-shadow:0 1px 4p
 
 /* toolbar and tables */
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.toolbar .in{width:auto;max-width:100%}
-.toolbar select.in{max-width:min(100%,360px)}
+.toolbar .in{width:auto}
 .toolbar .q{flex:1 1 240px;max-width:420px}
 .toolbar .count{margin-left:auto;color:var(--mute);font-size:13px}
 .table-wrap{overflow:auto;max-height:calc(100vh - 230px)}

@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { campaignDetail, mailInfo, mailLog, previewMail, retryCampaign, sendBatch, startCampaign, testMail } from './_lib/bulk.js';
+import { campaignDetail, mailInfo, previewMail, retryCampaign, sendBatch, startCampaign, testMail } from './_lib/bulk.js';
 import { db } from './_lib/db.js';
 import { EVENT } from './_lib/event.js';
 import { HttpError, readJson, route } from './_lib/http.js';
@@ -183,11 +183,6 @@ const actions = {
   async mailInfo() {
     if (!(await schemaReady()) || !(await bulkReady())) return { ready: false };
     return { ready: true, ...(await mailInfo()) };
-  },
-
-  async mailLog() {
-    if (!(await schemaReady()) || !(await bulkReady())) return { log: [] };
-    return { log: await mailLog() };
   },
 
   async mailPreview(admin, body, req) {

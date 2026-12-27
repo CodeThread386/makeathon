@@ -7,7 +7,7 @@ import {
 import { importInProgress, renderImport } from './import.js';
 import { renderCheckin } from './checkin.js';
 import { renderJudging } from './judging.js';
-import { STATUS as MAIL_STATUS, renderMail } from './mail.js';
+import { renderMail } from './mail.js';
 import { renderReview } from './review.js';
 import { renderScreen } from './screen.js';
 import { mail, mailReady, showPreview, sendTest } from './welcome.js';
@@ -181,7 +181,6 @@ function renderNav() {
     ${link('screen', 'Big screen', '#/screen')}
     <h3>Email</h3>
     ${link('mail', 'Send email', '#/mail')}
-    ${link('maillog', 'Email log', '#/maillog')}
     <h3>Unstop</h3>
     ${link('import', 'Import from Unstop', '#/import', D.setupDone ? null : '!', 'bad')}
     <h3>Keep an eye on</h3>
@@ -216,10 +215,10 @@ $('#scrim').addEventListener('click', () => menu(false));
 const PAGES = {
   overview: (v) => pOverview(v), participants: (v) => pParticipants(v), teams: (v) => pTeams(v), import: (v) => renderImport(v),
   review: (v) => renderReview(v), checkin: (v) => renderCheckin(v), judging: (v) => renderJudging(v), screen: (v) => renderScreen(v),
-  mail: (v) => renderMail(v), maillog: (v) => pMailLog(v), attention: (v) => pAttention(v), submissions: (v) => pList(v, 'submissions'), components: (v) => pList(v, 'components'),
+  mail: (v) => renderMail(v), attention: (v) => pAttention(v), submissions: (v) => pList(v, 'submissions'), components: (v) => pList(v, 'components'),
   notify: (v) => pList(v, 'notify'), activity: (v) => pActivity(v),
 };
-const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', mail: 'Send email', maillog: 'Email log', review: 'Review and results', checkin: 'Check-in', judging: 'Judging', screen: 'Big screen', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
+const TITLES = { overview: 'Overview', participants: 'Participants', teams: 'Teams', import: 'Import from Unstop', mail: 'Send email', review: 'Review and results', checkin: 'Check-in', judging: 'Judging', screen: 'Big screen', attention: 'Needs attention', submissions: 'Submissions', components: 'Components', notify: 'Notify list', activity: 'Activity' };
 
 function renderView(fresh) {
   menu(false);
@@ -426,58 +425,6 @@ const LISTS = {
     csv: (rows) => [['Email', 'Registered', 'Signed up'], ...rows.map((s) => [s.email, S.I.emails.has(s.email.toLowerCase()) ? 'yes' : 'no', s.createdAt])],
   },
 };
-
-// ----- the email log -----
-// The server gives one row per person for everything sent from "Send email". Welcome emails are remembered on the person.
-let mailRows = null;
-function mailLogRows() {
-  const welcome = S.D.participants.filter((p) => p.welcomeEmailedAt || p.welcomeError).map((p) => ({
-    send: 'welcome', participantId: p.id, email: p.email, name: p.fullName, at: p.welcomeEmailedAt, subject: 'Welcome email', group: 'Imported from Unstop',
-    status: p.welcomeEmailedAt ? 'sent' : 'failed', error: p.welcomeEmailedAt ? '' : p.welcomeError, by: '',
-  }));
-  return [...(mailRows || []), ...welcome];
-}
-// a subject is stored as it was typed; {team_name} is shown as the person's team today
-const mailSubject = (r) => r.subject.replace(/\{team_name\}/g, () => { const p = S.I.p.get(r.participantId); return (p && teamOf(p)?.name) || 'their team'; });
-const mailStatus = (r) => MAIL_STATUS[r.status] || [r.status, ''];
-LISTS.maillog = {
-  title: 'Email log',
-  desc: 'Every email sent to participants from this console: who it went to, when, and whether the mail server accepted it. Sign-in codes and test emails are not listed.',
-  rows: mailLogRows,
-  href: null,
-  cols: () => [
-    { k: 'at', l: 'When', v: (r) => r.at, f: asDate },
-    { k: 'name', l: 'Name', v: (r) => r.name, h: (r) => (S.I.p.has(r.participantId) ? `<a href="#/participants/${r.participantId}">${esc(r.name)}</a>` : esc(r.name)) },
-    { k: 'email', l: 'Email', v: (r) => r.email, c: 'mono' },
-    { k: 'status', l: 'Status', v: (r) => mailStatus(r)[0], h: (r) => `${tag(...mailStatus(r))}${r.error ? ` <span class="faint">${esc(r.error)}</span>` : ''}`, c: 'wrap' },
-    { k: 'subject', l: 'Subject', v: mailSubject, c: 'wrap' },
-    { k: 'group', l: 'Sent to', v: (r) => r.group },
-    { k: 'by', l: 'Sent by', v: (r) => r.by },
-  ],
-  filters: () => [
-    { k: 'send', opts: [['', 'Every email'], ...[...new Map(mailLogRows().map((r) => [String(r.send), r.send === 'welcome' ? r.subject : `${r.subject} · ${fmt(r.started)}`]))]], test: (r, v) => String(r.send) === v },
-    { k: 'status', opts: [['', 'Any status'], ...Object.entries(MAIL_STATUS).map(([k, [l]]) => [k, l])], test: (r, v) => r.status === v },
-  ],
-  text: (r) => `${r.name} ${r.email} ${mailSubject(r)} ${r.group}`.toLowerCase(),
-  sort: { k: 'at', d: -1 },
-  csv: (rows) => [['When', 'Name', 'Email', 'Status', 'Reason', 'Subject', 'Sent to', 'Sent by'], ...rows.map((r) => [fmt(r.at), r.name, r.email, mailStatus(r)[0], r.error || '', mailSubject(r), r.group, r.by])],
-};
-
-async function pMailLog(view) {
-  if (mailRows) pList(view, 'maillog');
-  else view.innerHTML = pageHead({ crumbs: [['Email log']], title: 'Email log' }) + '<div class="muted"><span class="spin"></span> Loading…</div>';
-  const first = !mailRows;
-  try { mailRows = (await api('/api/admin', { action: 'mailLog' })).log; } catch (err) {
-    if (route.name !== 'maillog') return;
-    if (first) {
-      view.innerHTML = pageHead({ crumbs: [['Email log']], title: 'Email log' }) + `<div class="alert bad">${esc(err.message)} <button class="link" type="button" id="ml-again">Try again</button></div>`;
-      $('#ml-again').addEventListener('click', () => pMailLog(view));
-    } else toast(err.message, true);
-    return;
-  }
-  if (route.name !== 'maillog') return;
-  if (first) pList(view, 'maillog'); else listTable('maillog');   // already on screen: only the rows change
-}
 
 function listRows(key) {
   const T = LISTS[key], st = tstate[key], cols = T.cols();
