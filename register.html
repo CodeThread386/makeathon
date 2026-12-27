@@ -375,7 +375,7 @@ body.booting .proc-cta{visibility:hidden}
     <a class="ul" href="/" id="site-link"><span aria-hidden="true">←</span> Site</a>
   </div>
 </header>
-<div class="extended" id="extended" role="note"><b>Registration deadline extended</b><span>New end date: <strong>6 January 2027, 11:59 AM IST</strong>. Already registered? You can edit your earlier responses until then.</span></div>
+<div class="extended" id="extended" role="note"><b>Registration deadline extended</b><span>New end date: <strong>6 January 2027, 11:59 PM IST</strong>. Already registered? You can edit your earlier responses until then.</span></div>
 
 <div class="shell">
   <aside class="rail" aria-label="Registration steps">
@@ -391,7 +391,7 @@ body.booting .proc-cta{visibility:hidden}
     </ol>
     <dl class="facts">
       <div><dt>Team size</dt><dd>3 to 5 members, one team per person</dd></div>
-      <div><dt>Deadline</dt><dd><b class="new-date">Extended</b> Registrations now close on 6 January 2027, 11:59 AM IST</dd></div>
+      <div><dt>Deadline</dt><dd><b class="new-date">Extended</b> Registrations now close on 6 January 2027, 11:59 PM IST</dd></div>
       <div><dt>Venue</dt><dd>Anna Auditorium, VIT Vellore</dd></div>
       <div><dt>Entry</dt><dd>Free for students of all VIT campuses. External: ₹500 per person, paid only after you are shortlisted</dd></div>
       <div><dt>Questions</dt><dd><a class="ul" href="mailto:enquiry@makeathon.in" style="color:var(--mute);text-transform:none;letter-spacing:.02em">enquiry@makeathon.in</a></dd></div>
@@ -419,7 +419,7 @@ body.booting .proc-cta{visibility:hidden}
         <div class="eyebrow">01 / Sign in</div>
         <h2 id="h-verify" tabindex="-1">Register for<br>Makeathon 2027.</h2>
         <p class="lede" id="verify-lede">Sign in with a Google account: personal Gmail, college or work. Registered already? Use the same account to continue.</p>
-        <p class="lede">Open to undergraduate and postgraduate students from any college, VIT included, plus research scholars. Registrations now close on 6 January 2027, 11:59 AM IST.</p>
+        <p class="lede">Open to undergraduate and postgraduate students from any college, VIT included, plus research scholars. Registrations now close on 6 January 2027, 11:59 PM IST.</p>
         <div class="note bad auth-note" id="auth-note" role="alert" hidden></div>
         <div class="note auth-note" id="no-signin" hidden><span>Sign-in is not available right now. Please try again later, or write to <a class="ul" href="mailto:enquiry@makeathon.in" style="text-transform:none;letter-spacing:.02em">enquiry@makeathon.in</a>.</span></div>
         <div class="g-wrap" id="g-wrap" hidden>
@@ -587,7 +587,7 @@ body.booting .proc-cta{visibility:hidden}
       <svg class="proc-line" aria-hidden="true" focusable="false"></svg>
       <ol class="proc-list">
         <li class="cap">
-          <div class="cap-top"><span class="cap-n" aria-hidden="true">01</span><div><span class="cap-tag">Extended · Open until 6 Jan 2027, 11:59 AM</span><h3>Register</h3></div></div>
+          <div class="cap-top"><span class="cap-n" aria-hidden="true">01</span><div><span class="cap-tag">Extended · Open until 6 Jan 2027, 11:59 PM</span><h3>Register</h3></div></div>
           <p>Sign in, then build your entry: add your team of 3 to 5, pick a track and a problem statement, list the hardware you need and submit your idea. A team can send more than one, and can keep refining them until submissions close. No payment is needed to register.</p>
           <ul class="cap-facts" aria-label="What you fill in"><li>Profile</li><li>Team</li><li>Track</li><li>Components</li><li>Idea</li></ul>
         </li>
@@ -614,7 +614,7 @@ body.booting .proc-cta{visibility:hidden}
         <a class="btn proc-cta" href="/api/google?next=register" data-mode="google">Register now <span class="arr" aria-hidden="true">→</span></a>
         <dl class="proc-facts">
           <div><dt>Team size</dt><dd>3 to 5 members</dd></div>
-          <div><dt>Closes (extended)</dt><dd>6 Jan 2027, 11:59 AM IST</dd></div>
+          <div><dt>Closes (extended)</dt><dd>6 Jan 2027, 11:59 PM IST</dd></div>
           <div><dt>Event</dt><dd>19–20 Jan 2027</dd></div>
           <div><dt>Venue</dt><dd>Anna Auditorium, VIT Vellore</dd></div>
         </dl>
@@ -1674,7 +1674,7 @@ function bootDone(answered = true) {
 function showSoon(closed) {
   if (closed) {   // the deadline has passed: the same panel says so
     $('#h-soon').innerHTML = 'Registration<br>closed.';
-    $('#p-soon .lede').textContent = 'Registration for Makeathon 2027 closed on 6 January 2027, 11:59 AM IST. No new registrations are being taken.';
+    $('#p-soon .lede').textContent = 'Registration for Makeathon 2027 closed on 6 January 2027, 11:59 PM IST. No new registrations are being taken.';
     $('#p-soon .note span').textContent = 'Registrations · closed';
   }
   soon = true;
@@ -1685,7 +1685,7 @@ function showSoon(closed) {
   $('#p-soon').hidden = false;
   $$('.proc-cta').forEach((a) => { a.hidden = true; });
   procFirst(false);
-  $('#proc-end-p').textContent = closed ? 'Registration closed on 6 January 2027, 11:59 AM IST.' : 'Registration has not opened yet. The sign-up link will be announced on the site.';
+  $('#proc-end-p').textContent = closed ? 'Registration closed on 6 January 2027, 11:59 PM IST.' : 'Registration has not opened yet. The sign-up link will be announced on the site.';
   document.body.classList.add('signin-view');
   renderSteps();
 }
@@ -1716,7 +1716,7 @@ async function boot() {
   if (closed && !S) {
     $('#h-verify').innerHTML = 'Sign in to<br>your entry.';
     $('#verify-lede').textContent = 'Registered already? Sign in with the same account to see your entry.';
-    $('#verify-lede').nextElementSibling.textContent = 'Registrations closed on 6 January 2027, 11:59 AM IST. New registrations are not being taken.';
+    $('#verify-lede').nextElementSibling.textContent = 'Registrations closed on 6 January 2027, 11:59 PM IST. New registrations are not being taken.';
   }
   bootDone();
   $('#loading').hidden = true;

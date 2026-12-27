@@ -42,7 +42,7 @@ export const TEMPLATES = [
   // The deadline extension of 27 December 2026: one email per situation, each with its own message.
   {
     id: 'extended', label: 'Registration deadline extended', category: 'everyone', audience: 'all',
-    subject: 'Registration deadline extended to 6 January, 11:59 AM',
+    subject: 'Registration deadline extended to 6 January, 11:59 PM',
     body: `Dear {name},\n\nThe registration deadline for Makeathon 2027 has been extended. Registrations now close on ${EVENT.registrationCloses}.\n\nYou can also edit your previous responses until then. Sign in with the same account you registered with to:\n\n- update your profile details\n- change your team's track, problem statement or components (team leader)\n- add to or edit your submitted ideas (team leader)\n\n{link}\n\nIf your team is complete, your idea is submitted and you are happy with both, you do not need to do anything.\n\n${SIGN_OFF}`,
   },
   {
