@@ -295,6 +295,23 @@ export async function retryCampaign(campaignId) {
   return rows.length;
 }
 
+// The Email log: one row per person per send, newest first.
+export async function mailLog() {
+  const rows = await db()`
+    SELECT r.campaign_id, r.participant_id, r.email, r.full_name, r.status, r.error, COALESCE(r.sent_at, r.claimed_at, c.created_at) AS at,
+           c.subject, c.category, c.audience, c.created_by, c.created_at AS started
+    FROM mail_recipients r JOIN mail_campaigns c ON c.id = r.campaign_id
+    ORDER BY at DESC, r.participant_id LIMIT 10000`;
+  const label = (r) => {
+    const c = CATEGORIES.find((x) => x.id === r.category);
+    return `${c?.label ?? r.category}${c?.team && r.audience === 'leader' ? ' (leaders)' : ''}`;
+  };
+  return rows.map((r) => ({
+    send: r.campaign_id, participantId: r.participant_id, email: r.email, name: r.full_name, status: r.status, error: r.error, at: r.at,
+    subject: r.subject, group: label(r), by: r.created_by, started: r.started,
+  }));
+}
+
 export async function campaignDetail(campaignId) {
   const [campaign] = await db()`SELECT * FROM mail_campaigns WHERE id = ${campaignId}`;
   if (!campaign) throw new HttpError(404, 'That send no longer exists');

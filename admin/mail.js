@@ -10,7 +10,7 @@ let root = null;
 
 export const mailBusy = () => job.id !== null && !job.stopped && !job.done;
 const post = (action, extra) => api('/api/admin', { action, ...extra });
-const STATUS = { queued: ['Waiting', 'info'], sending: ['Sending', 'info'], sent: ['Sent', 'ok'], failed: ['Failed', 'bad'], skipped: ['Skipped', 'warn'] };
+export const STATUS = { queued: ['Waiting', 'info'], sending: ['Sending', 'info'], sent: ['Sent', 'ok'], failed: ['Failed', 'bad'], skipped: ['Skipped', 'warn'] };
 const category = (id) => info.categories.find((c) => c.id === id);
 
 async function reload() {
@@ -90,7 +90,7 @@ function paint() {
     <div class="row"><input class="in" type="datetime-local" id="m-deadline" value="${localValue(info.deadline)}" aria-label="Submission deadline" style="flex:0 1 260px"><button class="btn" type="button" id="m-deadline-save">Save deadline</button></div>
   </div></div>
 
-  <div class="card"><h2>Sent and waiting</h2>
+  <div class="card"><h2>Sent and waiting <span class="sub-h"><a href="#/maillog">Open the email log</a></span></h2>
     ${info.campaigns.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th class="plain">When</th><th class="plain">Subject</th><th class="plain">To</th><th class="plain">Result</th><th class="plain">By</th><th class="plain"></th></tr></thead><tbody>
       ${info.campaigns.map((x) => `<tr><td>${esc(fmt(x.createdAt))}</td><td class="wrap">${esc(x.subject)}</td>
         <td>${esc(category(x.category)?.label || x.category)}${category(x.category)?.team && x.audience === 'leader' ? ' (leaders)' : ''}</td>
