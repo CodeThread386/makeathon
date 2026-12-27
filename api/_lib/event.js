@@ -14,9 +14,10 @@ export function adminEmails() {
 
 export const isAdmin = (email) => adminEmails().includes(String(email).toLowerCase());
 
-// Registration and submissions close at the end of 27 December 2026, India time. Nothing has to be deployed for that:
+// Registration and submissions close on 6 January 2027 at 11:59 AM, India time (extended from 27 December 2026).
+// Submissions can also have their own date, set in the console (settings.js). Nothing has to be deployed for closing:
 // the switches below turn themselves off. Move this date (and registrationCloses) to extend the deadline.
-export const REGISTRATION_DEADLINE = '2026-12-27T23:59:59+05:30';
+export const REGISTRATION_DEADLINE = '2027-01-06T11:59:59+05:30';
 export const deadlinePassed = (now = Date.now()) => now > Date.parse(REGISTRATION_DEADLINE);
 
 export const EVENT = {
@@ -27,7 +28,7 @@ export const EVENT = {
   // Shown in the welcome email (api/_lib/welcome-email.js). register.html and the home page carry their own copies of these words.
   dates: '19–20 Jan 2027',
   venue: 'Anna Auditorium, VIT Vellore',
-  registrationCloses: '27 December 2026',
+  registrationCloses: '6 January 2027, 11:59 AM IST',
   prizePool: '₹1,00,000',
   contactEmail: 'enquiry@makeathon.in',
   // Five technical tracks with four problem statements each (from Makeathon27_Problem_Statements_v7), then

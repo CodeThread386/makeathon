@@ -37,7 +37,24 @@ const LATER = 'Available once results are announced';
 // these are all in shortlisted teams, so team placeholders make sense
 const inTeams = (c) => c.team || c.needs === 'results';
 
+const SIGN_OFF = 'Regards,\nTeam Makeathon 2027\nSELECT, VIT Vellore';
 export const TEMPLATES = [
+  // The deadline extension of 27 December 2026: one email per situation, each with its own message.
+  {
+    id: 'extended', label: 'Registration deadline extended', category: 'everyone', audience: 'all',
+    subject: 'Registration deadline extended to 6 January, 11:59 AM',
+    body: `Dear {name},\n\nThe registration deadline for Makeathon 2027 has been extended. Registrations now close on ${EVENT.registrationCloses}.\n\nYou can also edit your previous responses until then. Sign in with the same account you registered with to:\n\n- update your profile details\n- change your team's track, problem statement or components (team leader)\n- add to or edit your submitted ideas (team leader)\n\n{link}\n\nIf your team is complete, your idea is submitted and you are happy with both, you do not need to do anything.\n\n${SIGN_OFF}`,
+  },
+  {
+    id: 'extended_no_team', label: 'Still not in a team (deadline extended)', category: 'no_team', audience: 'all',
+    subject: 'You are still not in a team for Makeathon 2027',
+    body: `Dear {name},\n\nYou have registered for Makeathon 2027, but you are still not in a team. Only teams of ${EVENT.teamMin} to ${EVENT.teamMax} members can take part.\n\nWe are glad to inform you that the registration deadline has been extended to ${EVENT.registrationCloses}, so there is still time. Please do one of these before then:\n\n- Create a team, then share its team code with your friends\n- Join a team, using the code from its team leader\n\n{link}\n\nBoth options are on the Team step after you sign in.\n\n${SIGN_OFF}`,
+  },
+  {
+    id: 'extended_incomplete', label: 'Your team is incomplete (deadline extended)', category: 'incomplete', audience: 'leader',
+    subject: 'Your team is incomplete: {team_name}',
+    body: `Dear {name},\n\nYou lead {team_name}, which has fewer than ${EVENT.teamMin} members. A team needs ${EVENT.teamMin} to ${EVENT.teamMax} members to be considered for Makeathon 2027.\n\nThe registration deadline has been extended to ${EVENT.registrationCloses}, so please add members to your team before then. Share this team code with them:\n\n{invite_code}\n\nThey sign in on the registration page, fill in their profile and enter the code on the Team step. You can see who has joined here:\n{link}\n\n${SIGN_OFF}`,
+  },
   {
     id: 'no_team', label: 'You are not in a team yet', category: 'no_team', audience: 'all',
     subject: 'You are not in a team yet',
