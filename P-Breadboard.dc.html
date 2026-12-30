@@ -2300,7 +2300,7 @@ html.mk-ph3d,html.mk-ph3d body{height:100%;overflow:hidden}
 <div style="margin-top: 20px; border-bottom: 1px solid rgba(237,241,239,0.2)">
 <sc-for list="{{faqs}}" as="f" hint-placeholder-count="6">
 <div style="border-top: 1px solid rgba(237,241,239,0.2)">
-<button class="k-fq" onClick="{{f.toggle}}" aria-expanded="{{f.exp}}" aria-controls="{{f.aid}}" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 32px; align-items: center; width: 100%; padding: 12px 0px; background-color: transparent; border: none; color: {{f.qc}}; font-family: 'Barlow Condensed', sans-serif; text-align: left; cursor: pointer">
+<button class="k-fq" onClick="{{f.toggle}}" aria-expanded="{{f.exp}}" aria-controls="{{f.aid}}" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 32px; align-items: center; width: 100%; padding: 9px 0px; background-color: transparent; border: none; color: {{f.qc}}; font-family: 'Barlow Condensed', sans-serif; text-align: left; cursor: pointer">
 <span class="k-mono k-fqn" style="font-size: 14px; color: #F2B84B">{{f.n}}</span>
 <span class="k-fqq" style="font-size: 26px; font-weight: 500; letter-spacing: 0.03em">{{f.qu}}</span>
 <span class="k-pm {{f.on}}" aria-hidden="true"></span>
@@ -2685,7 +2685,7 @@ for (let i = 0; i < text.length; i++) { const c = text[i]; o += (" ·'’,.:-—
 return o;
 }
 qFaqs() {
-const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014. The registration deadline has been extended: registrations now close on 6 January 2027, 11:59 PM IST."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
+const s = this.state, FAQ = [["What is Makeathon?", "The SELECT Makeathon is a flagship annual innovation program: a 36-hour challenge where students, designers and technology enthusiasts build real-world prototypes for problem statements from industry partners, across hardware and software."], ["When and where is Makeathon 2027?", "19 to 20 January 2027 at Anna Auditorium, VIT Vellore, Tamil Nadu 632014. The registration deadline has been extended: registrations now close on 6 January 2027, 11:59 PM IST."], ["Who can take part?", "Teams of 3 to 5 members: undergraduate and postgraduate students and research scholars."], ["What does it cost?", "Free for VIT students. External participants pay ₹500 per person."], ["Will hardware be provided?", "Yes. We provide all the hardware required for the hack. You have to return it once the hack finishes."], ["What are the tracks?", "FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem."], ["What can we win?", "A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects."], ["How can my organisation partner with Makeathon?", "Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging."]];
 return FAQ.map((f, i) => ({
 n: String(i + 1).padStart(2, '0'), q: f[0], a: f[1], open: s.open === i, exp: s.open === i ? 'true' : 'false',
 sign: s.open === i ? '−' : '+', on: s.open === i ? 'is-open' : '',
@@ -5762,26 +5762,34 @@ faqs
       <div class="mk-mfaq-item">
         <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a4">
           <span class="mk-mfaq-num">05</span>
-          <span class="mk-mfaq-q">What are the tracks?</span>
+          <span class="mk-mfaq-q">Will hardware be provided?</span>
           <span class="mk-mfaq-pm"></span>
         </button>
-        <div id="mk-mfaq-a4" class="mk-mfaq-a"><div><p>FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem.</p></div></div>
+        <div id="mk-mfaq-a4" class="mk-mfaq-a"><div><p>Yes. We provide all the hardware required for the hack. You have to return it once the hack finishes.</p></div></div>
       </div>
       <div class="mk-mfaq-item">
         <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a5">
           <span class="mk-mfaq-num">06</span>
+          <span class="mk-mfaq-q">What are the tracks?</span>
+          <span class="mk-mfaq-pm"></span>
+        </button>
+        <div id="mk-mfaq-a5" class="mk-mfaq-a"><div><p>FaultWatch, Vitalis, Cosmolith, Live Wire, CogniForge and Open Innovation. Each of the five tracks has four problem statements, which you choose when you register. Open Innovation teams bring their own problem.</p></div></div>
+      </div>
+      <div class="mk-mfaq-item">
+        <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a6">
+          <span class="mk-mfaq-num">07</span>
           <span class="mk-mfaq-q">What can we win?</span>
           <span class="mk-mfaq-pm"></span>
         </button>
-        <div id="mk-mfaq-a5" class="mk-mfaq-a"><div><p>A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects.</p></div></div>
+        <div id="mk-mfaq-a6" class="mk-mfaq-a"><div><p>A total prize pool of ₹1,00,000, awarded to teams. Every participating team receives digital certificates, and teams keep full ownership of their projects.</p></div></div>
       </div>
       <div class="mk-mfaq-item mk-mfaq-last">
-        <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a6">
-          <span class="mk-mfaq-num">07</span>
+        <button type="button" class="mk-mfaq-btn" aria-expanded="false" aria-controls="mk-mfaq-a7">
+          <span class="mk-mfaq-num">08</span>
           <span class="mk-mfaq-q">How can my organisation partner with Makeathon?</span>
           <span class="mk-mfaq-pm"></span>
         </button>
-        <div id="mk-mfaq-a6" class="mk-mfaq-a"><div><p>Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging.</p></div></div>
+        <div id="mk-mfaq-a7" class="mk-mfaq-a"><div><p>Write to enquiry@makeathon.in. We will share the partnership deck and the ways to get involved, from contributing problem statements to judging.</p></div></div>
       </div>
     </div>
 
